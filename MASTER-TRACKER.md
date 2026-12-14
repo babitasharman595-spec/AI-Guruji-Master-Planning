@@ -148,3 +148,16 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **PROVISIONAL:** Treat full local LLM inference as memory-constrained on this handset. First deliver durable offline records, queue, cached SOP/search, and deterministic local tools. Keep local LLM optional and benchmark only a small quantized candidate before adoption.
 - **NOT VERIFIED:** Actual RAM variant/free storage, sustained CPU/GPU performance, thermal/battery behavior, LiteRT-LM compatibility, and Hindi response quality on this physical phone.
 - Sources: Geekbench KL8h report https://browser.geekbench.com/v7/cpu/1025542 ; device listing https://soft9.us/devices/tecno/TECNO-KL8h ; KL8h listing https://device.report/tecno/KL8H
+
+
+## Unified execution priority — 2026-12-14
+- **OWNER DECISION:** One AI Guruji master pipeline. Background reliability is the primary workstream; Telegram is a parallel priority and must progress alongside it.
+- **DOCUMENTED:** Added `UNIFIED-EXECUTION-QUEUE-BACKGROUND-TELEGRAM-2026-12-14.md` (new commit recorded in repository history). It defines background engine, durable storage/outbox, nine-channel Telegram registry, bot permissions, test receipts, dashboard approval gate, timers, and acceptance tests.
+- **VERIFIED FROM SOURCE:** Existing app has app-runtime timers and Manual/Auto trigger code, but no proof of Android background execution.
+- **VERIFIED FROM SOURCE:** Health screen still reports Telegram, WhatsApp, and AI Runtime NOT CONNECTED; package dependencies do not include Telegram API client or AI runtime/provider.
+- **CURRENT VERIFIED AI GURUJI TELEGRAM CHANNELS:** 0. Nine channels are a target only; actual channel IDs, bot identities, admin permissions, and live post receipts are not present in the inspected source.
+- **POLICY:** Do not create nine bots blindly. Confirm whether separate bots or one bot with per-channel admin rights is appropriate; keep tokens in secret storage. Auto-post remains OFF until channel ownership, permissions, content approval, and test receipts are verified.
+- **DASHBOARD:** Prior image is conceptual only. Sample 9 active channels/15 devices/100% online are not telemetry. Owner approval remains pending before final UI lock/APK release.
+- **TIMER:** Existing timer is app-runtime based; Android background operation remains NOT VERIFIED. Every task requires timestamps, heartbeat, elapsed time, deadline or NOT SET, status, and evidence.
+- **NEXT:** Build durable local task persistence/outbox and Android background scheduler while implementing Telegram channel registry/API adapter in parallel; then live-test channels one by one after secure credentials and admin permissions are available.
+- **Deadline:** NOT SET. Overall completion remains IN PROGRESS.
