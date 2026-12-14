@@ -5,27 +5,23 @@
 - **Progress:** 90%
 
 ## Implemented in repository
-- Task records include title, status, timestamps, elapsed time, and event history.
-- Start/stop timer and status changes are implemented.
-- Changing a running task to COMPLETE, ERROR, or NOT STARTED stops its timer and records elapsed time.
-- Dashboard calculates task count, completed count, total time, and completion percentage.
-- New tasks accept comma-separated tags; task cards display tags; tag filter narrows the list.
+- Task records, status changes, timers, elapsed time, event history, dashboard counts, tags, and tag filtering are implemented.
 - JSON backup export/import preserves task records and tags.
-- Restore validates AI Guruji backup identity/version, required task fields, statuses, date/time values, elapsed time, tags/events, unique IDs, and the single-running-timer rule before replacing current data.
-- Local storage validation preserves invalid raw data to a timestamped recovery key and displays a warning.
+- Restore validates backup identity/version, required fields, statuses, dates, elapsed time, tags/events, unique IDs, and single-running-timer rule.
+- Invalid local storage is preserved to a timestamped recovery key and a warning is displayed.
+- Timer integrity rejects a task that simultaneously has startedAt and endedAt.
 
 ## Automated verification
-- **VERIFIED:** GitHub Actions run #33, ID `49286625343`, completed with conclusion `success`.
-- Checkout, Node setup, dependency installation, tracker data validation tests, and application build all passed.
-- Existing Node tests cover valid/legacy data, duplicate IDs, invalid status/timestamps/elapsed time, malformed events, multiple running timers, backup envelope validation, malformed roots, blank titles, and missing required fields.
-- Added a guard and regression assertion rejecting a task that simultaneously has `startedAt` and `endedAt`; those states contradict the app's start/stop timer model.
-- **PENDING CI:** new validation and regression test are committed; latest workflow run must pass before marking this change VERIFIED.
-- Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49286625343
+- **VERIFIED:** GitHub Actions run #60, ID 49294993591, completed successfully on 2026-12-14.
+- Web validation tests, application build, Android APK assembly, and artifact upload passed.
+- The contradictory timer-state regression test passed in CI.
+- Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49294993591
+- APK artifact ID: 16754651433; SHA-256: 8b035c42c463309cc48cc2a35ba0a61fd3a5196e3ef588c160d468336ce298cf.
 
 ## Remaining acceptance checks
-- [ ] Real mobile-browser task creation/tag/filter/status/timer/reload test — **BLOCKED:** no authorized browser/device session is connected.
-- [ ] Backup export/import file-picker round-trip, including tags — **NOT VERIFIED:** automated schema tests pass, but browser file-picker round-trip has not been executed.
-- [ ] Real-browser persistence and visible recovery-warning test — **BLOCKED:** no authorized browser/device session is connected.
+- [ ] Real Android task creation, tag/filter, status, timer, and reload test — NOT VERIFIED; requires owner device interaction.
+- [ ] Backup export/import file-picker round-trip, including tags — NOT VERIFIED.
+- [ ] Real-browser persistence and visible recovery-warning test — NOT VERIFIED.
 
 ## Current next action
-Check the CI run triggered by the contradictory-timer guard and regression test. If it passes, record the evidence. Keep real mobile and file-picker acceptance blocked until an authorized AI Guruji-only browser/device session is available. Complete real mobile and file-picker acceptance only when an authorized AI Guruji-only browser/device session is available. Do not mark this ticket COMPLETE based on CI alone.
+Complete real-device and file-picker acceptance checks using the supplied APK. Do not mark COMPLETE based on CI alone.
