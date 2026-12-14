@@ -120,8 +120,20 @@ export default function App() {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      if (!Array.isArray(parsed.tasks) || !parsed.tasks.every(t => t && typeof t.id === 'string' && typeof t.title === 'string' && Array.isArray(t.events))) {
-        throw new Error('यह AI Guruji ट्रैकर बैकअप नहीं है।');
+      const validStatuses = ['NOT STARTED', 'IN PROGRESS', 'COMPLETE', 'ERROR'];
+      const validDate = value => value === null || (typeof value === 'string' && Number.isFinite(Date.parse(value)));
+      const validTask = task => task && typeof task.id === 'string' && task.id.trim() &&
+        typeof task.title === 'string' && task.title.trim() &&
+        validStatuses.includes(task.status) &&
+        validDate(task.createdAt) && validDate(task.startedAt) && validDate(task.endedAt) &&
+        Number.isFinite(task.elapsedMs) && task.elapsedMs >= 0 &&
+        (task.tags === undefined || (Array.isArray(task.tags) && task.tags.every(tag => typeof tag === 'string'))) &&
+        Array.isArray(task.events) && task.events.every(item => item && validDate(item.at) && typeof item.text === 'string');
+      if (parsed.app !== 'AI Guruji Master Tracker' || parsed.version !== 1 ||
+          !Array.isArray(parsed.tasks) || !parsed.tasks.every(validTask) ||
+          new Set(parsed.tasks.map(task => task.id)).size !== parsed.tasks.length ||
+          parsed.tasks.filter(task => task.startedAt && !task.endedAt).length > 1) {
+        throw new Error('बैकअप का प्रारूप या काम का रिकॉर्ड सही नहीं है। मूल सूची सुरक्षित रखी गई है।');
       }
       if (!window.confirm('मौजूदा सूची की जगह बैकअप की सूची लोड करें? पहले वर्तमान सूची का बैकअप डाउनलोड कर लें।')) return;
       setData({ tasks: parsed.tasks });
