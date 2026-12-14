@@ -90,3 +90,20 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **VERIFIED:** Artifact `AI-Guruji-debug-APK`, ID `16768454020`, size 3,765,300 bytes, not expired at checkpoint; expiry `2027-03-14T15:18:00Z`.
 - **NOT VERIFIED:** APK embedded package ID/signature inspection, installation on the owner's phone, runtime, offline behavior, timer/trigger behavior, and backup/restore round-trip.
 - **NEXT:** Inspect the APK artifact's embedded package ID and signing details; preserve the existing app and its data. Then continue with the first incomplete Telegram integration task. No Telegram bot response or live worker is claimed.
+
+
+## Latest continuation checkpoint — 2026-12-14 (supersedes older APK checkpoint)
+- **VERIFIED:** Run #95 artifact ID `16768454020` was downloaded and inspected.
+- **VERIFIED:** APK embedded package ID is `com.aiguruji.appnext.test`, a distinct package from the legacy `com.aiguruji.app`; this supports side-by-side installation without uninstalling the old app.
+- **VERIFIED (certificate metadata):** APK contains a v1 `META-INF/CERT.RSA` certificate identified as Android Debug. Certificate SHA-256 fingerprint: `09:95:DF:57:49:B3:11:70:15:8A:66:82:7B:03:4D:4A:C2:57:89:9C:03:E5:0F:5D:67:AC:95:86:73:83:1E:87`. Full APK signature-scheme verification and comparison with the old installed app certificate are NOT VERIFIED.
+- **NOT VERIFIED:** Installation on the owner's phone, runtime, offline behavior, timer/trigger behavior, backup/restore round-trip, and Telegram bot response.
+- **IMPORTANT:** Preserve the legacy app and its data. Do not instruct the owner to uninstall it.
+
+## Human workforce plan — 2026-12-14
+- **DOCUMENTED / PLANNED:** Added `WORKFORCE-15-DEVICE-PLAN.md` (commit `b0539d65e61d5afd529f81d9bbc9a894073a8543`).
+- Initial team: 5 office-based workers, 15 devices total, provisionally 3 devices per worker; 8-hour daily work target.
+- Training: 7 days; following 15 days assigned to a defined work scope. No recruitment/training/work-allocation fee charged to workers.
+- AI device agents are intended to guide training, assist approved repetitive tasks, track progress/errors, and support offline local tasks with safe synchronization after reconnecting.
+- Worker records, individual access, separate work orders, device assignments, approvals, privacy safeguards, and payroll access controls are specified.
+- **NOT IMPLEMENTED / NOT VERIFIED:** Worker accounts, 15-device fleet, bots, offline model, payroll module, training workflow, and employment compliance review.
+- Deadline: NOT SET. Owner approval required before purchasing devices/services, enabling external integrations, or deploying automation.
