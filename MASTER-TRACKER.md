@@ -24,10 +24,10 @@
 | 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup validation, and local-storage recovery protection implemented; automated tests and web build pass in run `49289066818`; real-device and file-picker tests remain unverified |
 | 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
 | 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — local JSON backup/restore code exists; restore round-trip and separation tests remain |
-| 7 | AIJ-007 | Test, verify, and prepare launch | ERROR / FIX IN PROGRESS — owner reported blank white screen on installed APK; relative-asset fix committed; corrected APK build and artifact upload verified in run `49289066818`; phone retest pending |
+| 7 | AIJ-007 | Test, verify, and prepare launch | IN PROGRESS — relative-asset fix and Guruji image source committed; latest APK build/upload verified in run #53; phone retest pending |
 
 ## Current position
-**Current step: Step 7 — Android launch and Guruji profile image. Relative-asset fix is committed and the corrected APK build/upload passed, but phone retest is pending. The Guruji profile image is now referenced on the welcome screen using the Dropbox shared image URL (`raw=1`); a fresh CI build and phone image-load test are pending.**
+**Current verification position: Step 7 — Android launch and Guruji profile image. Latest run #53 (`49291131450`) passed web tests/build and Android APK assembly/upload. Artifact `16753017825` is available. Phone installation, dashboard rendering, and remote image loading remain NOT VERIFIED. After phone acceptance, resume the first incomplete roadmap task; do not claim project completion.**
 
 Recent verified milestone:
 - **VERIFIED:** GitHub Actions run #40, ID `49287210419`, completed successfully.
@@ -41,8 +41,14 @@ Recent verified milestone:
 - The app references the shared image URL directly (`raw=1`), so the phone needs internet access and the Dropbox shared link must remain accessible. The image load itself is NOT VERIFIED yet.
 - Commits: App `c0c9a28351be75106780337f84c0f0c4527d3da8`; CSS `6035101328d56a0640a5ff2e8a706a44d424e516`.
 
+## Latest verified build — 2026-12-14
+- **VERIFIED:** GitHub Actions run #53, ID `49291131450`: web validation tests/build and Android debug APK assembly/upload all succeeded.
+- **VERIFIED:** artifact `AI-Guruji-debug-APK`, ID `16753017825`, size 3,759,129 bytes; SHA-256 `acdff45b1acace95d845973280527907ee19f73aca6e4c4bfbed958c09a1af0d`.
+- Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49291131450
+- **NOT VERIFIED:** phone installation, blank-screen resolution, dashboard behavior, and Dropbox avatar loading.
+
 ## Next action
-Wait for the new GitHub Actions build triggered by the Guruji image change; verify the build and APK artifact, then test on the owner's Android phone that both the dashboard and Guruji image appear. If the image does not load, obtain the actual image bytes through an available authorized route rather than asking the owner to repeat the download/upload task. Then verify backup export/import and workspace separation. Do not deploy under EarnReferIndia or use paid services.
+Complete real-device acceptance on the owner's Android phone using the latest artifact from run #53. Do not uninstall the prior app before considering local data. If the dashboard still appears white or the avatar is missing, capture the exact on-device result and diagnose from evidence. Then continue the first incomplete roadmap tasks, verify backup export/import and workspace separation, and only then assess AI chat/memory/automation scope. Do not deploy under EarnReferIndia or use paid services.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
