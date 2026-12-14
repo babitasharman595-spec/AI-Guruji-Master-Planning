@@ -27,9 +27,16 @@ test('falls back to memory when local storage is blocked', () => {
   assert.equal(storage.getStatus().mode, 'MEMORY');
 });
 
-test('creates automatic backup snapshots and retains no more than three', () => {
+test('runs the auto-backup callback and retains no more than three snapshots', () => {
   const storage = createSafeStorage({ storage: memoryStore() });
-  for (let i = 1; i <= 5; i += 1) storage.createBackup('x', { value: i });
+  const originalSetInterval = globalThis.setInterval;
+  let scheduled;
+  globalThis.setInterval = callback => { scheduled = callback; return 123; };
+  const stop = storage.startAutoBackup('x', () => ({ value: 1 }));
+  scheduled();
+  stop();
+  globalThis.setInterval = originalSetInterval;
+  for (let i = 2; i <= 5; i += 1) storage.createBackup('x', { value: i });
   assert.equal(storage.getBackupKeys().length, 3);
   assert.deepEqual(JSON.parse(storage.getItem(storage.getBackupKeys()[0])).data, { value: 3 });
 });
