@@ -21,22 +21,23 @@
 | 1 | AIJ-001 | Separate workspace and repository | PARTIAL — repository exists; remaining workspace/file separation checks not fully evidenced |
 | 2 | AIJ-002 | AI Studio planning | PAUSED — not a prerequisite for continuing the existing dashboard |
 | 3 | AIJ-003 | Phone-first planning dashboard | PARTIAL — dashboard and local tracker/backup code exist; mobile acceptance tests remain |
-| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup validation, local-storage recovery protection, and five automated validation tests implemented; GitHub Actions run #33 passed; real-device and file-picker tests remain blocked/unverified |
+| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup validation, and local-storage recovery protection implemented; seven automated test cases and web build passed in run #40; real-device and file-picker tests remain unverified |
 | 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
 | 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — local JSON backup/restore code exists; restore round-trip and separation tests remain |
-| 7 | AIJ-007 | Test, verify, and prepare launch | NOT STARTED |
+| 7 | AIJ-007 | Test, verify, and prepare launch | IN PROGRESS — web tests/build and Android debug APK build/artifact verified; phone installation and acceptance tests pending |
 
 ## Current position
-**Current step: Step 4 — continue code-level verification and coverage; real mobile-browser and backup file-picker acceptance remain blocked.**
+**Current step: Step 4 — continue code-level verification and coverage; Android debug APK is built, while phone installation, mobile acceptance, and backup file-picker round-trip remain unverified.**
 
 Recent verified milestone:
-- **VERIFIED:** GitHub Actions run #33, ID `49286625343`, completed successfully.
-- Checkout, Node setup, dependency installation, five tracker data validation tests, and application build all passed.
-- Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49286625343
-- This verifies automated validation and build only; it does not verify real mobile browser behavior or backup export/import through a file picker.
+- **VERIFIED:** GitHub Actions run #40, ID `49287210419`, completed successfully.
+- Seven automated tracker data test cases and the web application build passed.
+- Android debug APK assembled and uploaded as artifact `AI-Guruji-debug-APK` (artifact ID `16751655385`).
+- Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49287210419
+- This verifies CI tests/build and APK assembly/upload only; it does not verify phone installation, real-device behavior, or backup export/import through a file picker.
 
 ## Next action
-Continue from Step 4 without restarting prior work. Review the current app and test coverage for compatibility and data-loss risks; add automated coverage where useful. Real mobile-browser and file-picker round-trip acceptance require an authorized AI Guruji-only browser/device session. Do not deploy under EarnReferIndia or use paid services.
+Continue from Step 4 without restarting prior work. Continue code-level verification and coverage; owner installs the generated debug APK for real-device acceptance. Verify backup export/import and workspace separation. Do not deploy under EarnReferIndia or use paid services.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
