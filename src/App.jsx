@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import PageReceipt from './PageReceipt';
 import Health from './Health';
 import { safeStorage, STORAGE_KEYS } from './storage';
@@ -32,6 +32,8 @@ const stamp = (value) => value ? new Date(value).toLocaleString('hi-IN', { dateS
 
 export default function App() {
   const [data, setData] = useState(readStore);
+  const dataRef = useRef(data);
+  dataRef.current = data;
   const [activeId, setActiveId] = useState(() => data.tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
   const [tick, setTick] = useState(Date.now());
   const [draft, setDraft] = useState('');
@@ -55,7 +57,7 @@ export default function App() {
     }
   }, [data]);
 
-  useEffect(() => safeStorage.startAutoBackup(STORE_KEY, () => data), [data]);
+  useEffect(() => safeStorage.startAutoBackup(STORE_KEY, () => dataRef.current), []);
 
   useEffect(() => {
     const timer = window.setInterval(() => setTick(Date.now()), 1000);
