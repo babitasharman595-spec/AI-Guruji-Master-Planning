@@ -2,6 +2,7 @@ const BACKUP_PREFIX = 'ai-guruji-auto-backup-v1-';
 const CORRUPT_PREFIX = 'ai-guruji-corrupt-v1-';
 const MAX_BACKUPS = 3;
 const DEFAULT_INTERVAL = 5 * 60 * 1000;
+let backupSequence = 0;
 
 function makeMemoryStorage() {
   const values = new Map();
@@ -112,7 +113,7 @@ export function createSafeStorage(options = {}) {
 
   function createBackup(key, value) {
     const raw = JSON.stringify({ app: 'AI Guruji', key, createdAt: now(), data: value });
-    const backupKey = BACKUP_PREFIX + Date.now();
+    const backupKey = BACKUP_PREFIX + Date.now() + '-' + (++backupSequence);
     const result = setItem(backupKey, raw);
     if (!result.ok) return result;
     const backups = keys().filter(item => item.startsWith(BACKUP_PREFIX)).sort();
