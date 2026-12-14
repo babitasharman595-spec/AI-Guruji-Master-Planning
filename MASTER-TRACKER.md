@@ -35,7 +35,7 @@ Recent repository changes:
 - **VERIFIED:** GitHub Actions run `49284927077` (run #10) completed successfully; checkout, Node setup, dependency installation, and application build all passed. This run is associated with the latest tracker commit, which includes the tag changes.
 
 ## Next action
-Obtain an authorized AI Guruji-only browser/device session, then test task creation, tag filtering, timer/status updates, reload persistence, and backup restore. Build is already VERIFIED; do not repeat that step. Desktop Commander currently reports no connected devices. Do not deploy under EarnReferIndia or use paid services. Do not ask the owner to search files or send screenshots.
+Obtain an authorized AI Guruji-only browser/device session, then test task creation, tag filtering, timer/status updates, reload persistence, and backup restore. Build was VERIFIED before the latest timer fix; a fresh build is still required. A timer edge-case fix is now committed: leaving IN PROGRESS automatically stops and records the timer. Desktop Commander currently reports no connected devices. Do not deploy under EarnReferIndia or use paid services. Do not ask the owner to search files or send screenshots.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
