@@ -5,9 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f7fb" />
     <title>AI Guruji — काम और समय ट्रैकर</title>
+    <style>
+      body{margin:0;background:#f4f6fa;color:#202638;font-family:system-ui,sans-serif}
+      #boot-status{margin:24px auto;padding:20px;max-width:520px;background:#fff;border:1px solid #e3e8f0;border-radius:14px}
+      #boot-status h1{font-size:20px;margin:0 0 8px}
+      #boot-status p{font-size:14px;line-height:1.5}
+      #boot-error{color:#a22;white-space:pre-wrap;overflow-wrap:anywhere}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="boot-status">
+        <h1>AI गुरुजी शुरू हो रहे हैं…</h1>
+        <p>कृपया कुछ क्षण प्रतीक्षा करें।</p>
+        <p id="boot-error" role="alert"></p>
+      </main>
+    </div>
+    <script>
+      window.addEventListener('error', function(event) {
+        if (event.target && event.target.tagName === 'SCRIPT') {
+          var box = document.getElementById('boot-error');
+          if (box) box.textContent = 'JavaScript फाइल लोड नहीं हुई: ' + (event.target.src || 'unknown script');
+        } else if (event.message) {
+          var box = document.getElementById('boot-error');
+          if (box) box.textContent = 'JavaScript त्रुटि: ' + event.message;
+        }
+      }, true);
+      window.addEventListener('unhandledrejection', function(event) {
+        var box = document.getElementById('boot-error');
+        if (box) box.textContent = 'ऐप की async त्रुटि: ' + String(event.reason || 'unknown').slice(0, 500);
+      });
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
