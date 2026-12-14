@@ -88,13 +88,15 @@ export default function App() {
   };
   const changeStatus = (task, status) => {
     const finishingAt = Date.now();
-    const finishPatch = status === 'COMPLETE' ? {
-      endedAt: task.endedAt || new Date(finishingAt).toISOString(),
+    const isRunning = !!(task.startedAt && !task.endedAt);
+    const shouldStopTimer = isRunning && status !== 'IN PROGRESS';
+    const finishPatch = shouldStopTimer ? {
+      endedAt: new Date(finishingAt).toISOString(),
       startedAt: null,
-      elapsedMs: task.elapsedMs + (task.startedAt && !task.endedAt ? Math.max(0, finishingAt - new Date(task.startedAt).getTime()) : 0)
+      elapsedMs: task.elapsedMs + Math.max(0, finishingAt - new Date(task.startedAt).getTime())
     } : {};
-    updateTask(task.id, { status, ...finishPatch }, 'स्थिति बदली: ' + status);
-    if (status === 'COMPLETE' && activeId === task.id) setActiveId(null);
+    updateTask(task.id, { status, ...finishPatch }, 'स्थिति बदली: ' + status + (shouldStopTimer ? ' · टाइमर अपने-आप रोका गया।' : ''));
+    if (shouldStopTimer && activeId === task.id) setActiveId(null);
   };
   const addTask = (event) => {
     event.preventDefault();
