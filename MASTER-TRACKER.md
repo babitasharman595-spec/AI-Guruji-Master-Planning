@@ -129,3 +129,15 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **CUSTOMER WORK ORDERS:** Customer video 1 (BDG Game Team Fighter UI/30-second panel/404) and video 2 (Telegram earning-group UI/message flow) have safe analysis scopes documented separately. Source-video frame-by-frame review and customer deliverables remain NOT VERIFIED. No betting or money operations.
 - **Deadline:** NOT SET. External provider, database, paid tools, publishing, deployment, and account changes remain blocked pending owner approval.
 - Full design: `STEP-2-OFFLINE-AI-ENGINE-BLUEPRINT.md`.
+
+
+## Customer video evidence + latest CI recheck (2026-12-14)
+- **VERIFIED:** Located source videos in the user's Library and reviewed sampled frames at approximately 1 fps.
+- **Customer 1:** `VID-20261214-WA0002.mp4`, approx. 133.34 sec, 576×1280. **VERIFIED:** At approx. 91 sec, visible UI message reads: “404 Betting for the current issue has stopped.” Also observed a floating Team Fighter panel, running/pause state, configuration screen, overlapping UI, and clipped labels. **NOT VERIFIED:** backend/root cause; no source code, request/response, or server logs. Review is UI-only; no wagering/money operation.
+- **Customer 2:** `1000019729.mp4`, approx. 114.64 sec, 576×1280. **VERIFIED:** Telegram header “Earning Group Family 30s”, approx. 3.9K subscribers at capture, pinned-message strip, repeated templated posts, and links to related 1-minute/3-minute groups and an official-channel destination. **NOT VERIFIED:** ownership, link authenticity, automation, and delivery. Betting/return claims were not validated or reproduced.
+- **VERIFIED:** Two separate Dropbox Paper customer reports created under `/Paper Docs`: Customer 1 BDG UI Technical Review; Customer 2 Telegram Group UI Technical Review. Both are PARTIAL and ready for customer review; backend/authentication checks remain outstanding.
+- Customer 1 Paper: https://www.dropbox.com/scl/fi/r155f4eph19tjlukolld9/Customer-1-BDG-Game-UI-Technical-Review-Safe-Scope.paper?rlkey=x7fs2dxyt44kkgmvx1hn2o996&dl=0
+- Customer 2 Paper: https://www.dropbox.com/scl/fi/u8hy6umazwr5hjqf20ngv/Customer-2-Telegram-Group-UI-Technical-Review-Safe-Scope.paper?rlkey=vbav2nebcjyc67jobvkvwoax8&dl=0
+- **VERIFIED:** Master Step-2 Paper blueprint updated to revision 2 and includes customer video findings.
+- **CI Run #102:** Web tests/build/headless Chromium render PASSED. Android job FAILED on rerun due Maven Central HTTP 429 rate limiting while resolving `com.google.errorprone:error_prone_annotations:2.3.1` (and 8 similar dependency fetches). This is an external dependency-fetch failure; it does not prove an app source-code defect. No artifact is listed for Run #102. Prior Run #99 remains the latest fully successful two-job run.
+- Deadline: NOT SET. Third customer scope not yet supplied.
