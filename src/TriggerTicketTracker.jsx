@@ -9,13 +9,13 @@ const initial = {
   intervalMinutes: 30, mode: 'MANUAL', running: false, startedAt: null,
   nextTriggerAt: null, lastCheckAt: null, lastTriggerAt: null,
   ticketStatus: 'OPEN', step2Output: '', step3Status: 'BLOCKED',
-  events: [{ at: iso(), text: 'PAGE-3 Trigger Timer और PAGE-4 Ticket Tracker प्रारंभ।' }]
+  receiptStatus: 'IN PROGRESS', events: [{ at: iso(), text: 'PAGE-3 Trigger Timer और PAGE-4 Ticket Tracker प्रारंभ।' }]
 };
 const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
   ['MANUAL','AUTO'].includes(v.mode) && typeof v.running === 'boolean' &&
   ['OPEN','IN PROGRESS','BLOCKED','COMPLETE','ERROR'].includes(v.ticketStatus) &&
   typeof v.step2Output === 'string' && Array.isArray(v.events));
-const load = () => safeStorage.readJSON(KEY, initial, valid).value;
+const load = () => { const value = safeStorage.readJSON(KEY, initial, valid).value; return { ...value, receiptStatus: value.receiptStatus || 'IN PROGRESS' }; };
 const stamp = value => value ? new Date(value).toLocaleString('hi-IN', { dateStyle:'short', timeStyle:'short' }) : 'अभी नहीं';
 const duration = ms => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -24,7 +24,8 @@ const duration = ms => {
 export default function TriggerTicketTracker() {
   const [data, setData] = useState(load);
   const [now, setNow] = useState(Date.now());
-  const [receipt, setReceipt] = useState('IN PROGRESS');
+  const receipt = data.receiptStatus || 'IN PROGRESS';
+  const setReceipt = status => setData(prev => ({ ...prev, receiptStatus: status }));
   const [error, setError] = useState('');
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(id); }, []);
   useEffect(() => {
