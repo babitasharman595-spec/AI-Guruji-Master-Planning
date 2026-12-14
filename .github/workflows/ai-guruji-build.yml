@@ -27,6 +27,26 @@ jobs:
         run: npm test
       - name: Build application
         run: npm run build
+      - name: Render built app in headless Chromium
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          npm run preview -- --host 127.0.0.1 > /tmp/ai-guruji-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4173/ >/dev/null
+          "$CHROME" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom http://127.0.0.1:4173/ > /tmp/ai-guruji-rendered.html
+          if grep -q 'id="boot-status"' /tmp/ai-guruji-rendered.html; then
+            echo "FAIL: React app did not replace the startup screen."
+            cat /tmp/ai-guruji-rendered.html
+            exit 1
+          fi
+          grep -q 'मास्टर काम और समय ट्रैकर' /tmp/ai-guruji-rendered.html
+          echo "PASS: Built app rendered in headless Chromium."
 
   android-apk:
     name: Build Android debug APK
