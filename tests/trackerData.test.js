@@ -29,6 +29,7 @@ test('rejects invalid status, timestamps, and negative elapsed time', () => {
   assert.equal(isValidStoredData({ tasks: [task({ createdAt: 'not-a-date' })] }), false);
   assert.equal(isValidStoredData({ tasks: [task({ startedAt: 'not-a-date' })] }), false);
   assert.equal(isValidStoredData({ tasks: [task({ endedAt: 'not-a-date' })] }), false);
+  assert.equal(isValidStoredData({ tasks: [task({ startedAt: '2026-12-14T10:05:00Z', endedAt: '2026-12-14T10:10:00Z' })] }), false);
   assert.equal(isValidStoredData({ tasks: [task({ elapsedMs: -1 })] }), false);
 });
 test('rejects malformed tags and event history', () => {
