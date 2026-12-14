@@ -10,6 +10,7 @@
 - [VERIFIED] Default branch: main.
 - [VERIFIED] Repository visibility was checked as Public, as owner chose for the initial run.
 - [VERIFIED] README was present when repository was checked.
+- [VERIFIED] GitHub code search of the current default branch returned no matches for `EarnReferIndia`, `supabase`, or `telegram bot token`; this is source-repository evidence only, not proof about external account connections or secrets.
 - [NOT VERIFIED] No AI Guruji app code or AI Studio project has yet been confirmed in this ticket.
 
 ## Completion checklist
