@@ -21,7 +21,7 @@
 | 1 | AIJ-001 | Separate workspace and repository | PARTIAL — repository exists; remaining workspace/file separation checks not fully evidenced |
 | 2 | AIJ-002 | AI Studio planning | PAUSED — not a prerequisite for continuing the existing dashboard |
 | 3 | AIJ-003 | Phone-first planning dashboard | PARTIAL — dashboard and local tracker/backup code exist; mobile acceptance tests remain |
-| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup validation, and local-storage recovery protection implemented; automated tests and web build pass in run `49289066818`; real-device and file-picker tests remain unverified |
+| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup validation, local-storage recovery protection, and contradictory timer-state validation implemented; latest regression CI pending; real-device and file-picker tests remain unverified |
 | 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
 | 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — local JSON backup/restore code exists; restore round-trip and separation tests remain |
 | 7 | AIJ-007 | Test, verify, and prepare launch | IN PROGRESS — relative-asset fix and Guruji image source committed; latest APK build/upload verified in run #53; phone retest pending |
