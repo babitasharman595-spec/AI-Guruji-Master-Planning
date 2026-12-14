@@ -1,27 +1,27 @@
 # AIJ-003 — Review and build planning dashboard
 
 - **Step:** 3 of 7
-- **Status:** BLOCKED — waiting for AIJ-002 evidence and owner approval
-- **Progress:** 0%
+- **Status:** PARTIAL
+- **Progress:** 60%
 
-## Planned dashboard sections
-1. Home Dashboard
-2. AI Guruji Chat
-3. Master Planning
-4. Task Manager
-5. Progress Tracker
-6. Tags and Categories
-7. Files and Documents
-8. Login and Security (planning placeholder only)
-9. Separate Reports
-10. Settings and Backup (planning placeholder only)
+## Implemented and verified from repository
+- React 18 + Vite dashboard exists in `src/App.jsx`.
+- Home/owner control area and platform status placeholders are present.
+- Task list, task status changes, elapsed-time timer, event history, and progress summary are implemented.
+- Browser-local persistence and JSON backup export/import are implemented.
+- Phone-width CSS breakpoints are present in `src/styles.css`.
+- GitHub Actions build previously completed successfully (run 49252672270).
 
-## Checklist
-- [ ] Review AI Studio's first response.
-- [ ] Confirm the project remains separate from EarnReferIndia.
-- [ ] Obtain owner approval for dashboard implementation.
-- [ ] Build the planning dashboard.
-- [ ] Test the phone layout and navigation.
+## Remaining acceptance checks
+- [ ] Run the app in a real mobile browser and test layout/navigation.
+- [ ] Verify task create/update, timer, reload persistence, and backup restore on mobile.
+- [ ] Verify page receipt save/read-back and visible error handling.
+- [ ] Record any defects and corrections.
+
+## Boundaries
+- AI Studio planning is paused; it is not a prerequisite for continuing the existing dashboard.
+- No deployment under the EarnReferIndia Vercel team. Keep projects fully separate.
+- Telegram/WhatsApp integrations remain NOT VERIFIED and require their own approved, secure connection work.
 
 ## Next action
-Do not start until AIJ-002 has evidence and the owner approves the next build action.
+Run a mobile browser acceptance test through an approved AI Guruji-only preview/runtime. Do not claim mobile verification until the test evidence exists.
