@@ -55,3 +55,12 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - Continue from the first incomplete step; do not ask the owner to repeat manual file discovery.
 - Give concise results grounded in evidence.
 - Update the matching task file and this tracker after verified work.
+
+## AIJ-008 — APK install conflict investigation (2026-12-14)
+- **VERIFIED:** Run #82 artifact ID 16760314945 contains app-debug.apk (4,121,833 bytes), SHA-256 `1f8eb7955520131cc7dff8811b8492a3a33dc778f87119aaa11b5009e3e7c9ac`.
+- **VERIFIED:** Run #83 artifact ID 16761387606 contains app-debug.apk (4,121,831 bytes), SHA-256 `24d233266e05c312544b4a6c37102391cd3fae7bd3a8dfbdbc0d5cdd545cd314`.
+- **VERIFIED:** Both APKs use package ID `com.aiguruji.app`, but their embedded Android Debug signing certificate SHA-256 fingerprints differ: Run #82 `BB:1C:5E:A0:47:FB:6C:48:DF:41:D8:88:59:1F:30:C4:23:CD:B8:36:81:60:31:61:8A:32:D8:03:22:89:8B:E8`; Run #83 `BF:42:53:8C:2A:7F:D7:C9:4F:63:D0:16:B6:79:2D:88:D8:05:12:6A:38:CF:FD:46:CA:BF:17:35:7B:38:48:AA`.
+- **ROOT CAUSE VERIFIED FOR RUN #82 → #83:** Android refuses an in-place update because the same package ID is signed with different certificates. Workflow generates a fresh Android project on each ephemeral GitHub runner; no persistent keystore/signing configuration is present in the repository. The old private signing key cannot be reconstructed from the APK certificate.
+- **BLOCKED:** Updating the already-installed Run #82 app in place is not possible unless its original private keystore is recovered. Do not uninstall the old app or delete its data.
+- **NEXT SAFE PATH (approval required before changing package identity):** Keep the old app installed; use the app's text backup/export to preserve user data, create a successor build with a new application ID for side-by-side installation, then restore the text backup into the successor. Alternatively, if the original keystore is found, configure it as a protected GitHub secret and continue same-package updates.
+- **NOT VERIFIED:** Which exact build is currently installed on the user's phone; this diagnosis is conclusive for Run #82 APK versus Run #83 APK.
