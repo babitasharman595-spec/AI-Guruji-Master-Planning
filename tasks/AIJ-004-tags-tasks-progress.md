@@ -2,11 +2,12 @@
 
 - **Step:** 4 of 7
 - **Status:** PARTIAL
-- **Progress:** 75%
+- **Progress:** 78%
 
 ## Implemented in repository
 - Task records include title, status, timestamps, elapsed time, and event history.
 - Start/stop timer and status changes are implemented.
+- **Code fix committed:** changing a running task to COMPLETE, ERROR, or NOT STARTED now stops its timer and records elapsed time, preventing a hidden timer from continuing.
 - Dashboard calculates task count, completed count, total time, and completion percentage.
 - New tasks accept comma-separated tags.
 - Existing task cards display tags.
