@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import PageReceipt from './PageReceipt';
+import Health from './Health';
+import { safeStorage, STORAGE_KEYS } from './storage';
 import { isValidStoredData, isValidBackup } from './trackerData';
 
-const STORE_KEY = 'ai-guruji-work-tracker-v1';
+const STORE_KEY = STORAGE_KEYS.tracker;
 const nowIso = () => new Date().toISOString();
 const makeId = () => globalThis.crypto?.randomUUID?.() || 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 const initialTask = () => ({
@@ -13,25 +15,11 @@ const initialTask = () => ({
 let storageRecoveryNotice = '';
 
 const readStore = () => {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return { tasks: [initialTask()] };
-    const parsed = JSON.parse(raw);
-    if (!isValidStoredData(parsed)) throw new Error('ट्रैकर डेटा का प्रारूप सही नहीं है।');
-    return parsed;
-  } catch (error) {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
-        const recoveryKey = STORE_KEY + '-recovery-' + new Date().toISOString().replace(/[:.]/g, '-');
-        localStorage.setItem(recoveryKey, raw);
-        storageRecoveryNotice = 'पुराना रिकॉर्ड पढ़ने में समस्या आई। मूल डेटा की सुरक्षित कॉपी इस डिवाइस में रखी गई है (' + recoveryKey + ')। सुरक्षित कॉपी को हटाएँ नहीं।';
-      }
-    } catch {
-      storageRecoveryNotice = 'पुराना रिकॉर्ड पढ़ने में समस्या आई और सुरक्षित कॉपी नहीं बन सकी। ब्राउज़र डेटा साफ न करें।';
-    }
-    return { tasks: [initialTask()] };
-  }
+  const result = safeStorage.readJSON(STORE_KEY, { tasks: [initialTask()] }, isValidStoredData);
+  if (result.recovered) storageRecoveryNotice = result.corruptKey
+    ? 'पुराना रिकॉर्ड खराब था। मूल डेटा की अलग सुरक्षित कॉपी बनाई गई और उपलब्ध बैकअप से रिकवरी की गई।'
+    : 'पुराना रिकॉर्ड पढ़ा नहीं जा सका। सुरक्षित बैकअप उपलब्ध न होने पर नया खाली रिकॉर्ड शुरू हुआ।';
+  return result.value;
 };
 const duration = (ms) => {
   const seconds = Math.max(0, Math.floor(ms / 1000));
@@ -51,18 +39,23 @@ export default function App() {
   const [filterTag, setFilterTag] = useState('ALL');
   const [saveState, setSaveState] = useState('जाँच जारी');
   const [saveError, setSaveError] = useState('');
+  const [backupText, setBackupText] = useState('');
+  const [healthOpen, setHealthOpen] = useState(false);
   const [loadWarning] = useState(storageRecoveryNotice);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(data));
-      setSaveState('इस डिवाइस में सेव');
-      setSaveError('');
+      const result = safeStorage.writeJSON(STORE_KEY, data);
+      if (!result.ok) throw new Error(result.error || 'सेव नहीं हुआ');
+      setSaveState(result.mode === 'MEMORY' ? 'अस्थायी मेमोरी में सेव' : 'इस डिवाइस में सेव');
+      setSaveError(result.warning || '');
     } catch (error) {
       setSaveState('सेव नहीं हुआ');
       setSaveError(error?.message || 'ब्राउज़र स्टोरेज उपलब्ध नहीं है। बैकअप डाउनलोड करें।');
     }
   }, [data]);
+
+  useEffect(() => safeStorage.startAutoBackup(STORE_KEY, () => data), [data]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setTick(Date.now()), 1000);
@@ -122,12 +115,34 @@ export default function App() {
     setTagDraft('');
   };
   const exportBackup = () => {
-    const backup = { app: 'AI Guruji Master Tracker', version: 1, exportedAt: nowIso(), tasks: data.tasks };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'ai-guruji-tracker-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-    a.click(); URL.revokeObjectURL(url);
+    const text = safeStorage.exportBackupText(STORE_KEY, data);
+    setBackupText(text);
+    safeStorage.createBackup(STORE_KEY, data);
+  };
+  const copyBackup = async () => {
+    const text = backupText || safeStorage.exportBackupText(STORE_KEY, data);
+    if (!backupText) setBackupText(text);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const field = document.getElementById('backup-text');
+        field.focus(); field.select();
+        if (!document.execCommand('copy')) throw new Error('कॉपी उपलब्ध नहीं');
+      }
+      setSaveState('बैकअप कॉपी हुआ');
+    } catch {
+      const field = document.getElementById('backup-text');
+      field.focus(); field.select();
+      setSaveError('कॉपी नहीं हुआ। टेक्स्ट चुनकर Copy करें।');
+    }
+  };
+  const loadPastedBackup = () => {
+    const result = safeStorage.restoreBackupText(backupText, STORE_KEY, value => isValidStoredData(value));
+    if (!result.ok) { setSaveError(result.error); return; }
+    setData(result.data);
+    setActiveId(result.data.tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
+    setSaveError('');
+    setSaveState('बैकअप वापस लोड हुआ');
   };
   const importBackup = async (event) => {
     const file = event.target.files?.[0];
@@ -153,6 +168,9 @@ export default function App() {
       <div><div className="eyebrow">AI GURUJI</div><h1>मास्टर काम और समय ट्रैकर</h1><p>हर काम का स्टेटस, समय और इतिहास।</p></div>
       <div className="live"><span className={activeTask ? 'dot running' : 'dot'}></span>{activeTask ? 'टाइमर चालू' : 'टाइमर रुका हुआ'}</div>
     </header>
+
+    <div className="health-toggle-row"><button type="button" onClick={() => setHealthOpen(value => !value)}>{healthOpen ? 'Health बंद करें' : 'Health स्थिति देखें'}</button></div>
+    {healthOpen && <Health storageStatus={safeStorage.getStatus().mode} saveStatus={saveState} />}
 
     <section className="welcome-card">
       <div className="guruji-profile">
@@ -217,10 +235,14 @@ export default function App() {
         <div className="tag-entry"><input aria-label="काम के टैग" value={tagDraft} onChange={e => setTagDraft(e.target.value)} placeholder="टैग लिखें (कॉमा से अलग करें)" /></div>
       </form>
       <div className="backup-row">
-        <button type="button" onClick={exportBackup}>बैकअप डाउनलोड</button>
-        <label className="restore-button" htmlFor="restore-backup">बैकअप वापस लाएँ</label>
+        <button type="button" onClick={exportBackup}>बैकअप बनाएँ</button>
+        <button type="button" onClick={copyBackup}>कॉपी करें</button>
+        <button type="button" onClick={loadPastedBackup}>चिपकाया बैकअप लोड करें</button>
+        <label className="restore-button" htmlFor="restore-backup">फ़ाइल बैकअप वापस लाएँ</label>
         <input id="restore-backup" className="file-input" type="file" accept="application/json,.json" onChange={importBackup} />
       </div>
+      <label htmlFor="backup-text">बैकअप टेक्स्ट (कॉपी/पेस्ट करें)</label>
+      <textarea id="backup-text" value={backupText} onChange={event => setBackupText(event.target.value)} rows={7} placeholder="बैकअप बनाएँ या यहाँ JSON पेस्ट करें" />
       <p className="save-state" role="status">रिकॉर्ड स्थिति: {saveState}</p>
       {loadWarning && <p className="save-error" role="alert">रिकॉर्ड सुरक्षा: {loadWarning}</p>}
       {saveError && <p className="save-error" role="alert">ध्यान दें: {saveError}</p>}
