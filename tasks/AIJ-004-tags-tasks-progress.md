@@ -13,7 +13,7 @@
 - Existing task cards display tags.
 - Tag filter allows viewing all tasks or tasks matching one tag.
 - JSON backup export/import preserves task records and their tags.
-- **Code change committed (build not yet verified):** restore now checks the AI Guruji backup identity/version, required task fields, allowed statuses, date/time values, non-negative elapsed time, tag/event shapes, unique task IDs, and at most one running timer. Invalid files are rejected before replacing the current list.
+- **Code change committed and build VERIFIED:** restore now checks the AI Guruji backup identity/version, required task fields, allowed statuses, date/time values, non-negative elapsed time, tag/event shapes, unique task IDs, and at most one running timer. Invalid files are rejected before replacing the current list.
 
 ## Build verification
 - **VERIFIED:** Latest timer-fix commit passed GitHub Actions run `49285411497` (run #17), conclusion `success`.
@@ -27,7 +27,7 @@
 - [ ] Test add/tag/filter/status/timer/reload on a real mobile browser. **BLOCKED:** no Desktop Commander test device is connected; no real mobile browser session is available.
 - [ ] Test backup export and restore, including tags. **NOT VERIFIED:** code path exists, but no browser file-picker session is available to execute the round trip.
 - [ ] Verify persistence read-back and error handling.
-- [ ] Verify the latest backup-validation commit with GitHub Actions; no workflow run or status check is currently reported for commit `ef4e3875206d9253d271fcce2dce2beab6fe6f25`.
+- [x] Build verification for backup-validation code: GitHub Actions run `49285680137` (run #22) on the subsequent tracker commit completed successfully; the job checked out the current branch (including backup-validation code), installed dependencies, and built the application successfully.
 
 ## Next action
 Next: verify the backup-validation commit build, then execute mobile acceptance and backup/restore tests when an authorized browser/device session is connected. Do not mark COMPLETE until these tests pass.
