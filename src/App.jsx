@@ -134,12 +134,12 @@ export default function App() {
     <section className="welcome-card">
       <div className="section-kicker">OWNER CONTROL CENTER</div>
       <h2>नमस्ते। आज का काम यहीं से देखें।</h2>
-      <p>AI Guruji का डेमो कंट्रोल पैनल — असली कनेक्शन और डेमो जानकारी अलग-अलग दिखाई गई है।</p>
+      <p>AI Guruji का मुख्य नियंत्रण केंद्र। वास्तविक कनेक्शन की स्थिति केवल जाँच के प्रमाण के बाद बदलेगी।</p>
       <div className="welcome-pills"><span>मोबाइल-फ्रेंडली</span><span>मालिक की अनुमति जरूरी</span><span>कोई वित्तीय लेन-देन नहीं</span></div>
     </section>
 
     <section className="panel-section">
-      <div className="section-heading"><div><div className="section-kicker">PLATFORM STATUS</div><h2>प्लेटफॉर्म कनेक्शन</h2></div><span className="demo-tag">लाइव कनेक्शन जाँचना बाकी</span></div>
+      <div className="section-heading"><div><div className="section-kicker">PLATFORM STATUS</div><h2>प्लेटफॉर्म कनेक्शन</h2></div><span className="demo-tag">कनेक्शन जाँच लंबित</span></div>
       <div className="platform-grid">
         <article className="platform-card"><span className="platform-icon">TG</span><div><strong>Telegram</strong><small>मुख्य प्लेटफॉर्म</small></div><b className="state pending">NOT VERIFIED</b></article>
         <article className="platform-card"><span className="platform-icon">WA</span><div><strong>WhatsApp</strong><small>बैकअप चैनल</small></div><b className="state pending">NOT CONNECTED</b></article>
@@ -152,11 +152,11 @@ export default function App() {
       <div className="section-kicker">AI WORK PLANNER</div>
       <h2>काम की अगली प्राथमिकताएँ</h2>
       <ol className="planner-list">
-        <li><span className="planner-number">1</span><div><strong>मोबाइल डैशबोर्ड तैयार करना</strong><small>मौजूदा ट्रैकर को सुरक्षित रखते हुए</small></div><b className="state in-progress-label">IN PROGRESS</b></li>
-        <li><span className="planner-number">2</span><div><strong>डेमो बिल्ड और स्क्रीन टेस्ट</strong><small>बिल्ड चलाकर परिणाम दर्ज करना</small></div><b className="state pending">PENDING</b></li>
+        <li><span className="planner-number">1</span><div><strong>मुख्य मोबाइल डैशबोर्ड</strong><small>मौजूदा ट्रैकर को सुरक्षित रखते हुए</small></div><b className="state in-progress-label">IN PROGRESS</b></li>
+        <li><span className="planner-number">2</span><div><strong>ऐप बिल्ड और मोबाइल स्क्रीन टेस्ट</strong><small>बिल्ड चलाकर परिणाम दर्ज करना</small></div><b className="state pending">PENDING</b></li>
         <li><span className="planner-number">3</span><div><strong>Telegram/WhatsApp कनेक्शन जाँच</strong><small>सुरक्षित आधिकारिक अनुमति के बाद</small></div><b className="state neutral">BLOCKED</b></li>
       </ol>
-      <p className="demo-note">यह प्राथमिकता सूची डेमो प्लान है; इसे अपने-आप चलने वाला AI एजेंट न समझें।</p>
+      <p className="demo-note">ये AI Guruji की वर्तमान निर्माण प्राथमिकताएँ हैं। स्वचालित काम केवल वास्तविक कनेक्शन और अनुमति मिलने के बाद सक्रिय होगा।</p>
     </section>
 
     <section className="panel-section">
