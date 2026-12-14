@@ -73,7 +73,13 @@ export default function App() {
     setActiveId(null);
   };
   const changeStatus = (task, status) => {
-    updateTask(task.id, { status, ...(status === 'COMPLETE' ? { endedAt: task.endedAt || nowIso(), startedAt: null } : {}) }, 'स्थिति बदली: ' + status);
+    const finishingAt = Date.now();
+    const finishPatch = status === 'COMPLETE' ? {
+      endedAt: task.endedAt || new Date(finishingAt).toISOString(),
+      startedAt: null,
+      elapsedMs: task.elapsedMs + (task.startedAt && !task.endedAt ? Math.max(0, finishingAt - new Date(task.startedAt).getTime()) : 0)
+    } : {};
+    updateTask(task.id, { status, ...finishPatch }, 'स्थिति बदली: ' + status);
     if (status === 'COMPLETE' && activeId === task.id) setActiveId(null);
   };
   const addTask = (event) => {
