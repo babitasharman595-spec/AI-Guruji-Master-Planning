@@ -2,7 +2,7 @@
 
 - **Step:** 4 of 7
 - **Status:** PARTIAL
-- **Progress:** 88%
+- **Progress:** 90%
 
 ## Implemented in repository
 - Task records include title, status, timestamps, elapsed time, and event history.
@@ -17,7 +17,9 @@
 ## Automated verification
 - **VERIFIED:** GitHub Actions run #33, ID `49286625343`, completed with conclusion `success`.
 - Checkout, Node setup, dependency installation, tracker data validation tests, and application build all passed.
-- Five Node tests cover valid data, duplicate IDs, invalid status/timestamps/elapsed time, malformed events/multiple running timers, and backup envelope validation.
+- Existing Node tests cover valid/legacy data, duplicate IDs, invalid status/timestamps/elapsed time, malformed events, multiple running timers, backup envelope validation, malformed roots, blank titles, and missing required fields.
+- Added a guard and regression assertion rejecting a task that simultaneously has `startedAt` and `endedAt`; those states contradict the app's start/stop timer model.
+- **PENDING CI:** new validation and regression test are committed; latest workflow run must pass before marking this change VERIFIED.
 - Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49286625343
 
 ## Remaining acceptance checks
@@ -26,4 +28,4 @@
 - [ ] Real-browser persistence and visible recovery-warning test — **BLOCKED:** no authorized browser/device session is connected.
 
 ## Current next action
-Continue code-level review and automated coverage where possible. Complete real mobile and file-picker acceptance only when an authorized AI Guruji-only browser/device session is available. Do not mark this ticket COMPLETE based on CI alone.
+Check the CI run triggered by the contradictory-timer guard and regression test. If it passes, record the evidence. Keep real mobile and file-picker acceptance blocked until an authorized AI Guruji-only browser/device session is available. Complete real mobile and file-picker acceptance only when an authorized AI Guruji-only browser/device session is available. Do not mark this ticket COMPLETE based on CI alone.
