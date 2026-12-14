@@ -155,6 +155,10 @@ export default function App() {
     </header>
 
     <section className="welcome-card">
+      <div className="guruji-profile">
+        <img className="guruji-avatar" src="https://www.dropbox.com/scl/fi/r9kt1q69r85mefwrl13ex/AI_Guruji_DP.png?rlkey=fr1mzzisjqyadz2mqqhvcgdls&raw=1" alt="AI Guruji" loading="eager" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+        <div className="guruji-profile-label"><strong>AI गुरुजी</strong><span>आपके काम का साथी</span></div>
+      </div>
       <div className="section-kicker">OWNER CONTROL CENTER</div>
       <h2>नमस्ते। आज का काम यहीं से देखें।</h2>
       <p>AI Guruji का मुख्य नियंत्रण केंद्र। वास्तविक कनेक्शन की स्थिति केवल जाँच के प्रमाण के बाद बदलेगी।</p>
