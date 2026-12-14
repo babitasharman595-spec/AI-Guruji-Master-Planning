@@ -159,6 +159,7 @@ export function createSafeStorage(options = {}) {
   return {
     getItem, setItem, removeItem, readJSON, writeJSON, createBackup,
     restoreLatestBackup, restoreBackupText, exportBackupText, startAutoBackup,
+    getBackupKeys: () => keys().filter(item => item.startsWith(BACKUP_PREFIX)).sort(),
     getStatus: () => ({ mode: storageMode, persistent: !!persistent })
   };
 }
