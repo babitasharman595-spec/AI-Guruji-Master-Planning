@@ -64,3 +64,10 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **BLOCKED:** Updating the already-installed Run #82 app in place is not possible unless its original private keystore is recovered. Do not uninstall the old app or delete its data.
 - **NEXT SAFE PATH (approval required before changing package identity):** Keep the old app installed; use the app's text backup/export to preserve user data, create a successor build with a new application ID for side-by-side installation, then restore the text backup into the successor. Alternatively, if the original keystore is found, configure it as a protected GitHub secret and continue same-package updates.
 - **NOT VERIFIED:** Which exact build is currently installed on the user's phone; this diagnosis is conclusive for Run #82 APK versus Run #83 APK.
+
+
+## AIJ-008 — Approved safe parallel-install continuation (2026-12-14)
+- Owner command `/Continue` authorizes continuing with the safe parallel-install path; preserve the existing app and its data.
+- Successor Android application ID selected: `com.aiguruji.appnext` (distinct from existing `com.aiguruji.app`).
+- This allows side-by-side installation and does not overwrite/uninstall the old app. It does not automatically migrate private app storage; use the old app's built-in text backup/export and restore it in the successor after installation.
+- **PENDING:** commit application ID change, CI validation, APK build, artifact download and signing/package verification, then real-phone install and restore acceptance.
