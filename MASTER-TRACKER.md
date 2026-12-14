@@ -3,7 +3,7 @@
 **Project:** AI Guruji (separate project)  
 **Repository:** babitasharman595-spec/AI-Guruji-Master-Planning  
 **Default branch:** main  
-**Last tracker update:** 2026-12-12
+**Last tracker update:** 2026-12-14
 
 ## Non-negotiable work rules
 1. **One task = one ticket = one file** under `tasks/`.
@@ -18,28 +18,24 @@
 
 | Step | Ticket | Work | Status |
 |---|---|---|---|
-| 1 | AIJ-001 | Separate workspace and repository | PARTIAL — repository verified; project files still to be added |
-| 2 | AIJ-002 | Open AI Studio and run the planning prompt | NOT VERIFIED — waiting for user screenshot/result |
-| 3 | AIJ-003 | Review response and build phone-first planning dashboard | BLOCKED — starts after Step 2 evidence and owner approval |
-| 4 | AIJ-004 | Add tags, task manager, and progress tracking | NOT STARTED |
-| 5 | AIJ-005 | Plan AI chat, memory, and automation | NOT STARTED |
-| 6 | AIJ-006 | Plan separate reports, files, and backup | NOT STARTED |
+| 1 | AIJ-001 | Separate workspace and repository | PARTIAL — repository exists; remaining workspace/file separation checks not fully evidenced |
+| 2 | AIJ-002 | AI Studio planning | PAUSED — not a prerequisite for continuing the existing dashboard |
+| 3 | AIJ-003 | Phone-first planning dashboard | PARTIAL — dashboard, task timer, local save, and JSON backup code exist; mobile acceptance tests remain |
+| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — basic task list/status/timer/progress exist; tags, filtering, and full acceptance tests remain |
+| 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
+| 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — local JSON backup/restore code exists; separate reports and restore acceptance tests remain |
 | 7 | AIJ-007 | Test, verify, and prepare launch | NOT STARTED |
 
 ## Current position
-**Current step: Step 2 — AI Studio planning prompt.**  
-Do not go back to Step 1 unless repository access or separation is actually broken.
+**Current step: Step 3 — finish and test the existing dashboard.**
 
-### Next action for the owner
-1. Open https://aistudio.google.com/
-2. Choose **Build**.
-3. Paste the AI Guruji planning-dashboard prompt already provided in the conversation.
-4. Run it and send a screenshot of the result here.
+The current repository contains a working-build React/Vite dashboard and task tracker. The previous GitHub Actions build passed (run 49252672270). This is build evidence only; it does not prove real-device mobile behavior, persistence read-back, or backup restoration.
+
+### Next action
+Run the existing app in an AI Guruji-only mobile preview/runtime and execute the mobile acceptance checks. Do not use the EarnReferIndia Vercel team or any EarnReferIndia resources. If no free, separate preview/runtime is available, keep the mobile test marked BLOCKED and continue with repository-level checks without asking the owner to search files manually.
 
 ### Handover rule for AI
-At the beginning of every work session:
-- Read `MASTER-TRACKER.md`.
-- Open the current ticket file listed above.
-- State the current step and one next action.
-- Do not repeat completed work.
-- After doing work, update the relevant ticket file with evidence and next action.
+- Read this tracker and the current ticket before work.
+- Continue from the first incomplete step; do not ask the owner for screenshots or repeat manual file discovery.
+- Give the owner only a concise result when there is a genuine blocker or a completed, evidence-backed milestone.
+- Update the matching ticket and this tracker after verified work.
