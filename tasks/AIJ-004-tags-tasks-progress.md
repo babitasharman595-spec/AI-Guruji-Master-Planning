@@ -2,7 +2,7 @@
 
 - **Step:** 4 of 7
 - **Status:** PARTIAL
-- **Progress:** 65%
+- **Progress:** 75%
 
 ## Implemented in repository
 - Task records include title, status, timestamps, elapsed time, and event history.
@@ -13,17 +13,16 @@
 - Tag filter allows viewing all tasks or tasks matching one tag.
 - JSON backup export/import preserves task records and their tags.
 
-## Evidence
-- Code changes committed on main:
-  - `src/App.jsx`: task tags and tag filtering.
-  - `src/styles.css`: tag display and filter styling.
-- GitHub read-back confirmed the committed CSS change. No CI result has yet been observed for these new commits.
+## Build verification
+- **VERIFIED:** GitHub Actions run 49284927077 — AI Guruji Build Check, run #10, completed with conclusion success.
+- Job Install and build AI Guruji completed successfully.
+- Checkout, Node setup, dependency installation, and application build all completed successfully.
+- This run is associated with the latest tracker commit and confirms the committed tag changes are included in a successful repository build.
 
-## Remaining checks
-- [ ] Confirm a fresh GitHub Actions build for the new commits.
+## Remaining acceptance checks
 - [ ] Test add/tag/filter/status/timer/reload on a real mobile browser.
 - [ ] Test backup export and restore, including tags.
-- [ ] Verify error handling and persistence read-back.
+- [ ] Verify persistence read-back and error handling.
 
 ## Next action
-Verify the new commit build, then continue the mobile acceptance tests. Do not mark COMPLETE until these tests pass.
+Complete mobile acceptance and backup/restore tests. Do not mark COMPLETE until these tests pass.
