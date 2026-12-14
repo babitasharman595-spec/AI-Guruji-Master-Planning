@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import PageReceipt from './PageReceipt';
 
 const STORE_KEY = 'ai-guruji-work-tracker-v1';
 const nowIso = () => new Date().toISOString();
@@ -168,6 +169,8 @@ export default function App() {
         <div><strong>पासवर्ड / OTP / सीक्रेट</strong><small>चैट में साझा नहीं करना</small></div>
       </div>
     </section>
+
+    <PageReceipt />
 
     <section className="summary">
       <article><span>कुल काम</span><strong>{total}</strong></article>
