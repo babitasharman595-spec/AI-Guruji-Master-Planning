@@ -21,7 +21,8 @@ const readStore = () => {
       typeof task.title === 'string' && task.title.trim() &&
       validStatuses.includes(task.status) &&
       Number.isFinite(task.elapsedMs) && task.elapsedMs >= 0 &&
-      Array.isArray(task.events);
+      (task.tags === undefined || (Array.isArray(task.tags) && task.tags.every(tag => typeof tag === 'string'))) &&
+      Array.isArray(task.events) && task.events.every(item => item && typeof item.text === 'string' && typeof item.at === 'string' && Number.isFinite(Date.parse(item.at)));
     if (!parsed || !Array.isArray(parsed.tasks) || !parsed.tasks.every(validTask) ||
         new Set(parsed.tasks.map(task => task.id)).size !== parsed.tasks.length ||
         parsed.tasks.filter(task => task.startedAt && !task.endedAt).length > 1) {
@@ -53,7 +54,7 @@ const stamp = (value) => value ? new Date(value).toLocaleString('hi-IN', { dateS
 
 export default function App() {
   const [data, setData] = useState(readStore);
-  const [activeId, setActiveId] = useState(() => readStore().tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
+  const [activeId, setActiveId] = useState(() => data.tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
   const [tick, setTick] = useState(Date.now());
   const [draft, setDraft] = useState('');
   const [tagDraft, setTagDraft] = useState('');
