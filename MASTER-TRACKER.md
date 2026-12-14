@@ -161,3 +161,14 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **TIMER:** Existing timer is app-runtime based; Android background operation remains NOT VERIFIED. Every task requires timestamps, heartbeat, elapsed time, deadline or NOT SET, status, and evidence.
 - **NEXT:** Build durable local task persistence/outbox and Android background scheduler while implementing Telegram channel registry/API adapter in parallel; then live-test channels one by one after secure credentials and admin permissions are available.
 - **Deadline:** NOT SET. Overall completion remains IN PROGRESS.
+
+
+## New owner-directed continuation — Telegram board + unified engine (2026-12-15)
+- **OWNER COMMAND:** Build missing components for a dedicated AI Guruji / ArunDIA system; keep continuing until all acceptance gates are verified. Telegram is a parallel priority alongside the primary background/runtime workstream.
+- **ADDED TO REPOSITORY:** `TELEGRAM-9-CHANNEL-COMMAND-BOARD.md` (commit `7282f6eb0fa7ddf11fe6e5d838e587a7dc2fb912`). Includes nine proposed channel names, suggested usernames (availability unverified), a central-bot architecture, DP creative directions, least-privilege permissions, draft-only launch, and channel-by-channel acceptance tests.
+- **ADDED TO REPOSITORY:** `UNIFIED-RUNTIME-BACKGROUND-ENGINE-BLUEPRINT.md` (commit `60df4ebd0eb22409d6082c7b370d1ba0afe2877d`). Specifies Kotlin/WorkManager, Room/SQLite, durable outbox, secure backend, Telegram webhook, AI/search adapters, audit/approval controls, and build order.
+- **RECOMMENDATION INCLUDED:** Start with one central Telegram bot connected to all nine channels via a server-side allow-listed registry. Benefit: one token/identity to secure and rotate, fewer moving parts, shared audit trail, and simpler maintenance. Separate bots can be added later if a real requirement emerges.
+- **PLUGIN DISCOVERY:** No Telegram connector was returned in the available plugin search. No Telegram channel or bot was created through this chat.
+- **CURRENT STATUS:** Documentation ADDED; actual Telegram provisioning NOT VERIFIED; Java/Kotlin engine NOT IMPLEMENTED; secure backend NOT CONFIGURED; APK NOT BUILT from these new blueprints.
+- **NEXT IMPLEMENTATION ORDER:** (1) inspect current Android project/build workflow and establish stable signing/build path; (2) implement local Room persistence and outbox; (3) add WorkManager scheduler and tests; (4) implement Telegram backend/webhook adapter and registry; (5) test each channel privately; (6) integrate dashboard telemetry; (7) produce APK and verify on handset.
+- **DEADLINE:** NOT SET. Overall project remains IN PROGRESS; no 100% claim until real-device and live Telegram tests pass.
