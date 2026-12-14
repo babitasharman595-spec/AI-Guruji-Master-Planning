@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { safeStorage } from './storage';
 
 const KEY = 'ai-guruji-page-receipts-v1';
 const initial = [
@@ -8,17 +9,15 @@ const initial = [
 
 export default function PageReceipt() {
   const [items, setItems] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY));
-      return Array.isArray(saved) ? saved : initial;
-    } catch { return initial; }
+    return safeStorage.readJSON(KEY, initial, Array.isArray).value;
   });
   const [saved, setSaved] = useState('जाँच जारी');
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(items));
-      setSaved('इस डिवाइस में सेव');
+      const result = safeStorage.writeJSON(KEY, items);
+      if (!result.ok) throw new Error(result.error || 'Storage unavailable');
+      setSaved(result.mode === 'MEMORY' ? 'अस्थायी मेमोरी में सेव' : 'इस डिवाइस में सेव');
     } catch {
       setSaved('सेव नहीं हुआ');
     }
