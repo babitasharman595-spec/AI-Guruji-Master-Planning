@@ -115,3 +115,17 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NOT IMPLEMENTED / NOT VERIFIED:** Device agent, scheduler, offline model, cloud sync endpoint, workforce UI, worker accounts, device fleet, Android background execution, and end-to-end automation.
 - Existing app remains a local task tracker; it is not yet an autonomous multi-device coordinator.
 - Deadline: NOT SET. No purchase, paid service, deployment, or external publishing authorized.
+
+
+## Step-2 AI Studio + Offline Engine — master recheck (2026-12-14)
+- **VERIFIED:** Latest repository commit containing the 15-device blueprint triggered GitHub Actions Run #99 (ID `49353473095`); both jobs passed: Web tests/build/headless Chromium render and Android debug APK assembly/SHA-256/artifact upload.
+- **VERIFIED:** Existing app source contains local task tracking, timer, safeStorage, local backups, backup export/restore, Health panel, and trigger/ticket tracker.
+- **VERIFIED:** `safeStorage` uses localStorage when available and in-memory fallback when it is not. In-memory fallback is not durable across process exit.
+- **VERIFIED:** App footer says records stay on this device and do not automatically sync to another device/cloud. Platform panel still shows Telegram NOT VERIFIED and WhatsApp/Facebook NOT CONNECTED.
+- **VERIFIED:** package.json has React, Capacitor, and Vite only; no AI runtime, AI provider, search provider, Telegram API, or sync client dependency.
+- **RESEARCHED:** Android offline-first guidance recommends a persistent local source of truth, queued writes, network-aware sync, and conflict resolution. Google AI Edge recommends LiteRT-LM for new on-device LLM work; older MediaPipe LLM Inference API is maintenance-only.
+- **DECISION:** Step-2 architecture/research documentation is COMPLETE. LiteRT-LM is the candidate local inference engine, subject to handset and worker-device compatibility benchmarks. No runtime added yet.
+- **NOT IMPLEMENTED / NOT VERIFIED:** durable local DB, offline AI model, local search index, sync outbox, conflict review, cloud sync endpoint, AI provider, Telegram, and real-device airplane-mode behavior.
+- **CUSTOMER WORK ORDERS:** Customer video 1 (BDG Game Team Fighter UI/30-second panel/404) and video 2 (Telegram earning-group UI/message flow) have safe analysis scopes documented separately. Source-video frame-by-frame review and customer deliverables remain NOT VERIFIED. No betting or money operations.
+- **Deadline:** NOT SET. External provider, database, paid tools, publishing, deployment, and account changes remain blocked pending owner approval.
+- Full design: `STEP-2-OFFLINE-AI-ENGINE-BLUEPRINT.md`.
