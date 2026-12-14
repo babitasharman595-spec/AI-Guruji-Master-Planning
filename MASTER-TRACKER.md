@@ -21,13 +21,13 @@
 | 1 | AIJ-001 | Separate workspace and repository | PARTIAL — repository exists; remaining workspace/file separation checks not fully evidenced |
 | 2 | AIJ-002 | AI Studio planning | PAUSED — not a prerequisite for continuing the existing dashboard |
 | 3 | AIJ-003 | Phone-first planning dashboard | PARTIAL — dashboard and local tracker/backup code exist; mobile acceptance tests remain |
-| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter and backup-import validation implemented; prior GitHub Actions build VERIFIED; backup-validation code included in successful GitHub Actions run `49285680137` (run #22); real-device and backup round-trip tests BLOCKED pending an authorized browser/device session |
+| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup-import validation, and local-storage recovery protection implemented; GitHub Actions run `49286314346` (run #26) passed; real-device and backup round-trip tests BLOCKED pending an authorized browser/device session |
 | 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
 | 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — local JSON backup/restore code exists; restore and separation tests remain |
 | 7 | AIJ-007 | Test, verify, and prepare launch | NOT STARTED |
 
 ## Current position
-**Current step: Step 4 — verify the new tag features and complete mobile acceptance testing.**
+**Current step: Step 4 — complete real mobile-browser acceptance and backup export/import round-trip.**
 
 Recent repository changes:
 - `src/App.jsx`: added comma-separated task tags, tag display, and tag filtering.
@@ -35,7 +35,7 @@ Recent repository changes:
 - **VERIFIED:** GitHub Actions run `49284927077` (run #10) completed successfully; checkout, Node setup, dependency installation, and application build all passed. This run is associated with the latest tracker commit, which includes the tag changes.
 
 ## Next action
-Obtain an authorized AI Guruji-only browser/device session, then test task creation, tag filtering, timer/status updates, reload persistence, and backup restore. **VERIFIED:** the latest timer-fix commit passed GitHub Actions run `49285411497` (run #17); checkout, Node setup, dependency installation, and application build all succeeded. A timer edge-case fix is committed: leaving IN PROGRESS automatically stops and records the timer. Backup restore now validates the backup envelope and task records before replacing local data; backup-validation code is included in successful GitHub Actions run `49285680137` (run #22): checkout, dependency install, and application build all passed. Desktop Commander currently reports no connected devices, so mobile browser and backup-file round-trip acceptance remain blocked. Do not deploy under EarnReferIndia or use paid services. Do not ask the owner to search files or send screenshots.
+Obtain an authorized AI Guruji-only browser/device session, then test task creation, tag filtering, timer/status updates, reload persistence, and backup restore. **VERIFIED:** the latest timer-fix commit passed GitHub Actions run `49285411497` (run #17); checkout, Node setup, dependency installation, and application build all succeeded. A timer edge-case fix is committed: leaving IN PROGRESS automatically stops and records the timer. Backup restore now validates the backup envelope and task records before replacing local data; backup-validation code passed run `49285680137` (run #22); local-storage recovery protection passed run `49286056509` (run #25) and validation/double-read fix passed run `49286314346` (run #26): checkout, dependency installation, and application build all passed. Desktop Commander currently reports no connected devices, so mobile browser and backup-file round-trip acceptance remain blocked. Do not deploy under EarnReferIndia or use paid services. Do not ask the owner to search files or send screenshots.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
