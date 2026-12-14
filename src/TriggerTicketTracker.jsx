@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
+import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
 const INTERVALS = [5, 15, 30];
@@ -33,8 +34,7 @@ export default function TriggerTicketTracker() {
   }, [data]);
   const elapsed = data.startedAt ? Math.max(0, now - Date.parse(data.startedAt)) : 0;
   const remaining = data.nextTriggerAt ? Math.max(0, Date.parse(data.nextTriggerAt) - now) : 0;
-  const speedGap = data.lastTriggerAt && data.startedAt
-    ? Date.parse(data.lastTriggerAt) - (Date.parse(data.startedAt) + data.intervalMinutes * 60000) : null;
+  const speedGap = data.lastTriggerAt && data.lastTargetAt ? calculateSpeedGap(data.lastTriggerAt, data.lastTargetAt) : null;
   const log = (text, patch = {}) => setData(prev => ({ ...prev, ...patch, events: [...prev.events, { at: iso(), text }] }));
   const start = () => {
     const at = Date.now();
@@ -48,10 +48,10 @@ export default function TriggerTicketTracker() {
   const stop = () => { log('ट्रिगर टाइमर मैनुअली रोका।', { running:false, nextTriggerAt:null }); };
   const trigger = (automatic = false) => {
     const at = Date.now();
-    const target = data.startedAt ? Date.parse(data.startedAt) + data.intervalMinutes * 60000 : at;
+    const target = data.nextTriggerAt ? Date.parse(data.nextTriggerAt) : (data.startedAt ? Date.parse(data.startedAt) + data.intervalMinutes * 60000 : at);
     const gap = at - target;
     log((automatic ? 'AUTO' : 'MANUAL') + ' TRIGGER दर्ज। Speed-Gap: ' + (gap >= 0 ? '+' : '') + Math.round(gap/1000) + ' सेकंड।', {
-      lastTriggerAt: new Date(at).toISOString(),
+      lastTriggerAt: new Date(at).toISOString(), lastTargetAt: new Date(target).toISOString(),
       nextTriggerAt: data.running && data.mode === 'AUTO' ? new Date(at + data.intervalMinutes * 60000).toISOString() : data.nextTriggerAt
     });
   };
@@ -64,7 +64,7 @@ export default function TriggerTicketTracker() {
   useEffect(() => {
     if (!data.running || !data.startedAt) return;
     const last = data.lastCheckAt ? Date.parse(data.lastCheckAt) : Date.parse(data.startedAt);
-    if (now - last < 30 * 60000) return;
+    if (!shouldRunThirtyMinuteCheck(now, last)) return;
     log('30-मिनट सुरक्षा जाँच पूरी। Step-2 output: ' + (data.step2Output.trim() ? 'मौजूद' : 'खाली') + '.', {
       lastCheckAt: new Date(now).toISOString(),
       ticketStatus: data.step2Output.trim() ? 'IN PROGRESS' : 'BLOCKED',
@@ -74,7 +74,7 @@ export default function TriggerTicketTracker() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, data.running, data.startedAt, data.lastCheckAt, data.step2Output]);
   const saveStep2 = value => {
-    const ready = Boolean(value.trim());
+    const ready = canAdvanceStep3(value);
     log(ready ? 'Step-2 output दर्ज; Step-3 आगे बढ़ सकता है।' : 'Step-2 output खाली; Step-3 BLOCKED रहेगा।', {
       step2Output:value, ticketStatus:ready ? 'IN PROGRESS' : 'BLOCKED',
       step3Status:ready ? 'NOT STARTED' : 'BLOCKED'
@@ -107,9 +107,9 @@ export default function TriggerTicketTracker() {
       <h3>PAGE-4 · Ticket #{KEY.slice(-4)}</h3>
       <p>Ticket स्थिति: <b>{data.ticketStatus}</b> · Step-3: <b>{data.step3Status}</b></p>
       <label htmlFor="step2-output">Step-2 का परिणाम / Output</label>
-      <textarea id="step2-output" rows="3" value={data.step2Output} onChange={e=>saveStep2(e.target.value)} placeholder="Step-2 का वास्तविक परिणाम यहाँ लिखें" />
-      <button onClick={completeStep3} disabled={!data.step2Output.trim() || data.step3Status === 'COMPLETE'}>Step-3 आगे बढ़ाएँ</button>
-      {!data.step2Output.trim() && <p className="save-error">Step-2 output खाली है — Step-3 BLOCKED रहेगा।</p>}
+      <textarea id="step2-output" rows="3" value={data.step2Output} onChange={e=>setData(p=>({...p,step2Output:e.target.value}))} onBlur={e=>saveStep2(e.target.value)} placeholder="Step-2 का वास्तविक परिणाम यहाँ लिखें" />
+      <button onClick={completeStep3} disabled={!canAdvanceStep3(data.step2Output) || data.step3Status === 'COMPLETE'}>Step-3 आगे बढ़ाएँ</button>
+      {!canAdvanceStep3(data.step2Output) && <p className="save-error">Step-2 output खाली है — Step-3 BLOCKED रहेगा।</p>}
       <p className="demo-note">आखिरी 30-मिनट जाँच: {stamp(data.lastCheckAt)}</p>
     </div>
     {error && <p className="save-error" role="alert">{error}</p>}
