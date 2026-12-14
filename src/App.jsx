@@ -9,14 +9,36 @@ const initialTask = () => ({
   createdAt: nowIso(), startedAt: null, endedAt: null, elapsedMs: 0,
   events: [{ at: nowIso(), text: 'टिकट बनाया गया; वास्तविक टेस्ट बाकी है।' }]
 });
+let storageRecoveryNotice = '';
+
 const readStore = () => {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return { tasks: [initialTask()] };
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.tasks)) throw new Error('ट्रैकर डेटा का प्रारूप सही नहीं है।');
+    const validStatuses = ['NOT STARTED', 'IN PROGRESS', 'COMPLETE', 'ERROR'];
+    const validTask = task => task && typeof task.id === 'string' && task.id.trim() &&
+      typeof task.title === 'string' && task.title.trim() &&
+      validStatuses.includes(task.status) &&
+      Number.isFinite(task.elapsedMs) && task.elapsedMs >= 0 &&
+      Array.isArray(task.events);
+    if (!parsed || !Array.isArray(parsed.tasks) || !parsed.tasks.every(validTask) ||
+        new Set(parsed.tasks.map(task => task.id)).size !== parsed.tasks.length ||
+        parsed.tasks.filter(task => task.startedAt && !task.endedAt).length > 1) {
+      throw new Error('ट्रैकर डेटा का प्रारूप सही नहीं है।');
+    }
     return parsed;
-  } catch {
+  } catch (error) {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const recoveryKey = STORE_KEY + '-recovery-' + new Date().toISOString().replace(/[:.]/g, '-');
+        localStorage.setItem(recoveryKey, raw);
+        storageRecoveryNotice = 'पुराना रिकॉर्ड पढ़ने में समस्या आई। मूल डेटा की सुरक्षित कॉपी इस डिवाइस में रखी गई है (' + recoveryKey + ')। सुरक्षित कॉपी को हटाएँ नहीं।';
+      }
+    } catch {
+      storageRecoveryNotice = 'पुराना रिकॉर्ड पढ़ने में समस्या आई और सुरक्षित कॉपी नहीं बन सकी। ब्राउज़र डेटा साफ न करें।';
+    }
     return { tasks: [initialTask()] };
   }
 };
@@ -38,6 +60,7 @@ export default function App() {
   const [filterTag, setFilterTag] = useState('ALL');
   const [saveState, setSaveState] = useState('जाँच जारी');
   const [saveError, setSaveError] = useState('');
+  const [loadWarning] = useState(storageRecoveryNotice);
 
   useEffect(() => {
     try {
@@ -216,6 +239,7 @@ export default function App() {
         <input id="restore-backup" className="file-input" type="file" accept="application/json,.json" onChange={importBackup} />
       </div>
       <p className="save-state" role="status">रिकॉर्ड स्थिति: {saveState}</p>
+      {loadWarning && <p className="save-error" role="alert">रिकॉर्ड सुरक्षा: {loadWarning}</p>}
       {saveError && <p className="save-error" role="alert">ध्यान दें: {saveError}</p>}
     </section>
 
