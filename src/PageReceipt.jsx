@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 const KEY = 'ai-guruji-page-receipts-v1';
 const initial = [
   { id: 'PAGE-01', name: 'मुख्य डैशबोर्ड', status: 'PARTIAL', evidence: 'मौजूदा React/Vite डैशबोर्ड और task tracker repository में मौजूद हैं। Build और मोबाइल टेस्ट बाकी हैं।' },
-  { id: 'PAGE-02', name: 'पेज प्रगति रसीद और Error Tracker', status: 'IN PROGRESS', evidence: 'रसीद UI जोड़ी जा रही है; वास्तविक persistence और acceptance test बाकी हैं।' }
+  { id: 'PAGE-02', name: 'पेज प्रगति रसीद और Error Tracker', status: 'IN PROGRESS', evidence: 'GitHub Actions में npm install और npm run build सफल; वास्तविक मोबाइल UI, save/read-back और acceptance test बाकी हैं।' }
 ];
 
 export default function PageReceipt() {
