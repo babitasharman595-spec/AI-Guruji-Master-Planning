@@ -27,7 +27,7 @@
 | 7 | AIJ-007 | Test, verify, and prepare launch | ERROR / FIX IN PROGRESS — owner reported blank white screen on installed APK; relative-asset fix committed; corrected APK build and artifact upload verified in run `49289066818`; phone retest pending |
 
 ## Current position
-**Current step: Step 7 — recover Android launch. Owner reported a blank white screen. A likely build-configuration cause was identified: Vite's root-relative assets for Capacitor's local `file://` origin. Fix committed (`vite.config.js` sets `base: './'`). Corrected APK build and upload are verified; real-phone retest is pending.**
+**Current step: Step 7 — Android launch and Guruji profile image. Relative-asset fix is committed and the corrected APK build/upload passed, but phone retest is pending. The Guruji profile image is now referenced on the welcome screen using the Dropbox shared image URL (`raw=1`); a fresh CI build and phone image-load test are pending.**
 
 Recent verified milestone:
 - **VERIFIED:** GitHub Actions run #40, ID `49287210419`, completed successfully.
@@ -36,8 +36,13 @@ Recent verified milestone:
 - Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49287210419
 - This verifies CI tests/build and APK assembly/upload only; it did not verify phone installation. Owner's blank-screen report is now tracked as an actual device failure. The relative-asset fix is committed. New run `49289066818` completed successfully: web tests/build, Android assembly, and APK upload passed. Fresh artifact ID `16752921553` (SHA-256 `933b56e2d7959056cf3e9a74cf770351bc5b88efee6dd560b07bf6af323503f9`). This still does not verify phone installation or dashboard rendering.
 
+## Latest change — Guruji profile image
+- **IMPLEMENTED IN SOURCE:** `src/App.jsx` now displays the user's Dropbox-shared `AI_Guruji_DP.png` in the welcome section; `src/styles.css` styles the circular avatar.
+- The app references the shared image URL directly (`raw=1`), so the phone needs internet access and the Dropbox shared link must remain accessible. The image load itself is NOT VERIFIED yet.
+- Commits: App `c0c9a28351be75106780337f84c0f0c4527d3da8`; CSS `6035101328d56a0640a5ff2e8a706a44d424e516`.
+
 ## Next action
-Continue from Step 7 without restarting prior work. Download the fresh APK artifact from run `49289066818` (artifact ID `16752921553`), install/update it on the phone, and retest. If it remains white, collect device-side crash/console evidence before changing code again. Then verify backup export/import and workspace separation. Do not deploy under EarnReferIndia or use paid services.
+Wait for the new GitHub Actions build triggered by the Guruji image change; verify the build and APK artifact, then test on the owner's Android phone that both the dashboard and Guruji image appear. If the image does not load, obtain the actual image bytes through an available authorized route rather than asking the owner to repeat the download/upload task. Then verify backup export/import and workspace separation. Do not deploy under EarnReferIndia or use paid services.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
