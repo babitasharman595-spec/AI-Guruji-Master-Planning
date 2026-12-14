@@ -107,3 +107,11 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - Worker records, individual access, separate work orders, device assignments, approvals, privacy safeguards, and payroll access controls are specified.
 - **NOT IMPLEMENTED / NOT VERIFIED:** Worker accounts, 15-device fleet, bots, offline model, payroll module, training workflow, and employment compliance review.
 - Deadline: NOT SET. Owner approval required before purchasing devices/services, enabling external integrations, or deploying automation.
+
+
+## 15-device Auto Coordinator — design checkpoint (2026-12-14)
+- **DOCUMENTED:** Added `15-DEVICE-AUTO-COORDINATOR-BLUEPRINT.md` (commit `d3c2a75acb20c00dbd08b57e405d360f5c669284`).
+- Defines owner panel, work coordinator, device agent, offline local queue, safe reconnect sync, audit log, worker/device mapping, work-order states, permission levels, pause/stop, and acceptance tests.
+- **NOT IMPLEMENTED / NOT VERIFIED:** Device agent, scheduler, offline model, cloud sync endpoint, workforce UI, worker accounts, device fleet, Android background execution, and end-to-end automation.
+- Existing app remains a local task tracker; it is not yet an autonomous multi-device coordinator.
+- Deadline: NOT SET. No purchase, paid service, deployment, or external publishing authorized.
