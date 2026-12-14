@@ -71,3 +71,14 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - Successor Android application ID selected: `com.aiguruji.appnext` (distinct from existing `com.aiguruji.app`).
 - This allows side-by-side installation and does not overwrite/uninstall the old app. It does not automatically migrate private app storage; use the old app's built-in text backup/export and restore it in the successor after installation.
 - **PENDING:** commit application ID change, CI validation, APK build, artifact download and signing/package verification, then real-phone install and restore acceptance.
+
+
+## PAGE-3 Trigger Timer + PAGE-4 Ticket Tracker — 2026-12-14
+- **IMPLEMENTED / CI PENDING:** Added a separate persisted trigger/ticket state key so existing master task records are not overwritten.
+- **IMPLEMENTED:** Trigger interval selector supports 5, 15, and 30 minutes; Manual and Auto modes; start/stop; trigger event timestamps; next-trigger countdown; trigger history.
+- **IMPLEMENTED:** Speed-Gap is defined transparently as actual trigger timestamp minus scheduled target timestamp (positive = late; negative = early).
+- **IMPLEMENTED:** A 30-minute elapsed-time check records whether Step-2 output exists. Empty Step-2 output keeps ticket BLOCKED and Step-3 disabled.
+- **IMPLEMENTED:** Step-2 output, ticket status, timer settings, trigger history, and page receipt status persist in local storage through the existing safeStorage wrapper.
+- **TESTS ADDED:** Unit tests cover 5/15/30-minute deadlines, invalid intervals, positive/negative Speed-Gap, Step-2 gating, and the 30-minute check threshold.
+- **PARTIAL / NOT VERIFIED:** GitHub Actions validation for the new commits is running; Android APK build and real-phone timer/auto-trigger/restore behavior are not yet verified. The 30-minute check is app-runtime based and requires the app to remain active; background execution while Android suspends the app is not verified.
+- **NEXT:** Confirm the latest workflow run passes; inspect APK package ID and artifact; then test on the phone without removing the existing app.
