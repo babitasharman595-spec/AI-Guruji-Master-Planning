@@ -34,6 +34,8 @@ export default function App() {
   const [activeId, setActiveId] = useState(() => readStore().tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
   const [tick, setTick] = useState(Date.now());
   const [draft, setDraft] = useState('');
+  const [tagDraft, setTagDraft] = useState('');
+  const [filterTag, setFilterTag] = useState('ALL');
   const [saveState, setSaveState] = useState('जाँच जारी');
   const [saveError, setSaveError] = useState('');
 
@@ -54,6 +56,8 @@ export default function App() {
   }, []);
 
   const tasks = data.tasks;
+  const allTags = [...new Set(tasks.flatMap(task => Array.isArray(task.tags) ? task.tags : []))].sort((a, b) => a.localeCompare(b, 'hi')); 
+  const visibleTasks = filterTag === 'ALL' ? tasks : tasks.filter(task => (task.tags || []).includes(filterTag));
   const activeTask = tasks.find(t => t.id === activeId && t.startedAt && !t.endedAt);
   const elapsedFor = (task) => task.elapsedMs + (task.startedAt && !task.endedAt ? Math.max(0, tick - new Date(task.startedAt).getTime()) : 0);
   const total = tasks.length;
@@ -96,8 +100,10 @@ export default function App() {
     event.preventDefault();
     const title = draft.trim();
     if (!title) return;
-    setData(prev => ({ ...prev, tasks: [...prev.tasks, { id: makeId(), title, status: 'NOT STARTED', createdAt: nowIso(), startedAt: null, endedAt: null, elapsedMs: 0, events: [{ at: nowIso(), text: 'नया काम बनाया गया।' }] }] }));
+    const tags = [...new Set(tagDraft.split(',').map(tag => tag.trim()).filter(Boolean))];
+    setData(prev => ({ ...prev, tasks: [...prev.tasks, { id: makeId(), title, tags, status: 'NOT STARTED', createdAt: nowIso(), startedAt: null, endedAt: null, elapsedMs: 0, events: [{ at: nowIso(), text: 'नया काम बनाया गया।' + (tags.length ? ' टैग: ' + tags.join(', ') : '') }] }] }));
     setDraft('');
+    setTagDraft('');
   };
   const exportBackup = () => {
     const backup = { app: 'AI Guruji Master Tracker', version: 1, exportedAt: nowIso(), tasks: data.tasks };
@@ -188,6 +194,7 @@ export default function App() {
       <form onSubmit={addTask}>
         <label htmlFor="new-task">नया काम जोड़ें</label>
         <div className="add-row"><input id="new-task" value={draft} onChange={e => setDraft(e.target.value)} placeholder="काम का नाम लिखें" /><button type="submit">जोड़ें</button></div>
+        <div className="tag-entry"><input aria-label="काम के टैग" value={tagDraft} onChange={e => setTagDraft(e.target.value)} placeholder="टैग लिखें (कॉमा से अलग करें)" /></div>
       </form>
       <div className="backup-row">
         <button type="button" onClick={exportBackup}>बैकअप डाउनलोड</button>
@@ -200,8 +207,9 @@ export default function App() {
 
     <section className="task-list">
       <h2>काम की सूची</h2>
-      {tasks.map(task => <article className="task" key={task.id}>
-        <div className="task-title"><div><h3>{task.title}</h3><span className={'status ' + task.status.toLowerCase().replaceAll(' ', '-')}>{task.status}</span></div><strong className="clock">{duration(elapsedFor(task))}</strong></div>
+      <div className="filter-row"><label htmlFor="task-tag-filter">टैग से छाँटें</label><select id="task-tag-filter" value={filterTag} onChange={e => setFilterTag(e.target.value)}><option value="ALL">सभी काम</option>{allTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}</select></div>
+      {visibleTasks.map(task => <article className="task" key={task.id}>
+        <div className="task-title"><div><h3>{task.title}</h3><span className={'status ' + task.status.toLowerCase().replaceAll(' ', '-')}>{task.status}</span>{(task.tags || []).length > 0 && <div className="task-tags">{task.tags.map(tag => <span key={tag}>#{tag}</span>)}</div>}</div><strong className="clock">{duration(elapsedFor(task))}</strong></div>
         <div className="times"><span>टिकट: {task.id.slice(0, 12)}</span><span>शुरू: {stamp(task.startedAt || (task.events || []).find(e => e.text.startsWith('टाइमर शुरू'))?.at)}</span><span>समाप्त: {stamp(task.endedAt)}</span></div>
         <div className="actions">
           {task.startedAt && !task.endedAt ? <button className="stop" onClick={() => stop(task)}>रोकें</button> : <button disabled={!!activeTask || task.status === 'COMPLETE'} onClick={() => start(task)}>टाइमर शुरू करें</button>}
@@ -212,6 +220,7 @@ export default function App() {
         <details><summary>काम का इतिहास ({(task.events || []).length})</summary><ul>{(task.events || []).slice().reverse().map((event, i) => <li key={i}><time>{stamp(event.at)}</time>{event.text}</li>)}</ul></details>
       </article>)}
       {!tasks.length && <p className="empty">अभी कोई काम दर्ज नहीं है।</p>}
+      {!!tasks.length && !visibleTasks.length && <p className="empty">इस टैग में कोई काम नहीं है।</p>}
     </section>
     <footer>रिकॉर्ड इस ब्राउज़र/डिवाइस में सेव होता है। दूसरे डिवाइस या क्लाउड पर अपने-आप sync नहीं होता। नियमित बैकअप डाउनलोड करें। WhatsApp की जरूरत नहीं।</footer>
   </main>;
