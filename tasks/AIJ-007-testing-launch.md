@@ -1,14 +1,16 @@
 # AIJ-007 — Testing and launch readiness
 
 - **Step:** 7 of 7
-- **Status:** ERROR — corrected APK build verified; phone retest pending
+- **Status:** IN PROGRESS — Guruji image added to welcome screen; fresh build and phone verification pending
 - **Progress:** 35%
 
 ## Verified build evidence
 - [x] Web validation tests and production web build pass in GitHub Actions run #40 (run ID `49287210419`).
 - [x] Android debug APK assembled successfully.
 - [x] Debug APK artifact `AI-Guruji-debug-APK` uploaded; artifact ID `16751655385`.
-- [ ] Reinstall the corrected APK on the owner's Android phone and complete real-device acceptance tests.
+- [ ] Reinstall the latest APK on the owner's Android phone and complete real-device acceptance tests.
+- [x] Add Guruji profile image to the dashboard welcome screen using the supplied Dropbox shared image URL.
+- [ ] Verify the Dropbox image loads in the Android WebView; this requires a fresh APK and an internet-connected phone.
 - [x] Diagnose blank Android screen: Vite default root-relative asset URLs are incompatible with Capacitor's local `file://` origin.
 - [x] Add `vite.config.js` with `base: './'` so built JS/CSS use relative paths.
 - [x] Verify new GitHub Actions run `49289066818`: Web tests/build and Android debug APK assembly/upload all succeeded.
@@ -28,3 +30,10 @@ The owner reported a blank white page in the previously downloaded APK. Source i
 
 ## Next action
 Download the fresh artifact from run `49289066818` (artifact ID `16752921553`), install/update it on the Android phone, and retest. If the fresh APK still shows white, capture Android app crash/console evidence (or provide a screenshot/video) before making another code change. Then run and record the phone acceptance checklist. Do not claim 100% completion or publish/deploy before all required checks pass and the owner approves.
+
+
+## Guruji profile image update (2026-12-14)
+- Added an image element for `AI_Guruji_DP.png` to `src/App.jsx` and avatar styling to `src/styles.css`.
+- Source uses the owner-supplied Dropbox shared URL with `raw=1`; the image itself is not bundled in the APK. The shared URL must remain accessible and the phone must be online.
+- App commit: `c0c9a28351be75106780337f84c0f0c4527d3da8`; CSS commit: `6035101328d56a0640a5ff2e8a706a44d424e516`.
+- **NOT VERIFIED:** CI build after these commits, APK artifact, and image rendering on phone.
