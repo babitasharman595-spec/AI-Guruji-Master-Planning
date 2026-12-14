@@ -82,3 +82,11 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **TESTS ADDED:** Unit tests cover 5/15/30-minute deadlines, invalid intervals, positive/negative Speed-Gap, Step-2 gating, and the 30-minute check threshold.
 - **PARTIAL / NOT VERIFIED:** GitHub Actions validation for the new commits is running; Android APK build and real-phone timer/auto-trigger/restore behavior are not yet verified. The 30-minute check is app-runtime based and requires the app to remain active; background execution while Android suspends the app is not verified.
 - **NEXT:** Confirm the latest workflow run passes; inspect APK package ID and artifact; then test on the phone without removing the existing app.
+
+
+## AIJ-008 — Latest continuation checkpoint (2026-12-14)
+- **VERIFIED:** Latest inspected commit `24e8980ccf61ddf589371b8814ada2e91fe69501` changes Capacitor application ID to `com.aiguruji.appnext.test` for side-by-side installation. This is configuration evidence; APK package identity still requires artifact inspection.
+- **VERIFIED:** GitHub Actions run #95, ID `49319821910`, completed successfully for the inspected commit; both jobs passed: Web tests and build, and Android debug APK build.
+- **VERIFIED:** Artifact `AI-Guruji-debug-APK`, ID `16768454020`, size 3,765,300 bytes, not expired at checkpoint; expiry `2027-03-14T15:18:00Z`.
+- **NOT VERIFIED:** APK embedded package ID/signature inspection, installation on the owner's phone, runtime, offline behavior, timer/trigger behavior, and backup/restore round-trip.
+- **NEXT:** Inspect the APK artifact's embedded package ID and signing details; preserve the existing app and its data. Then continue with the first incomplete Telegram integration task. No Telegram bot response or live worker is claimed.
