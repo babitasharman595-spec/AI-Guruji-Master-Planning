@@ -30,13 +30,8 @@ test('falls back to memory when local storage is blocked', () => {
 test('creates automatic backup snapshots and retains no more than three', () => {
   const storage = createSafeStorage({ storage: memoryStore() });
   for (let i = 1; i <= 5; i += 1) storage.createBackup('x', { value: i });
-  const backups = [...Array(20)].map((_, i) => storage.getItem('ai-guruji-auto-backup-v1-' + i)).filter(Boolean);
-  const allKeys = [];
-  for (let i = 0; i < 100; i += 1) {
-    const key = 'ai-guruji-auto-backup-v1-' + i;
-    if (storage.getItem(key)) allKeys.push(key);
-  }
-  assert.ok(allKeys.length <= 3);
+  assert.equal(storage.getBackupKeys().length, 3);
+  assert.deepEqual(JSON.parse(storage.getItem(storage.getBackupKeys()[0])).data, { value: 3 });
 });
 
 test('preserves corrupt data separately and recovers from a valid backup', () => {
