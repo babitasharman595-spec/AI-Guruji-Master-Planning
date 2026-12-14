@@ -81,3 +81,9 @@ I. Select/configure cloud sync, search provider, AI provider, Telegram integrati
 
 ## Controls
 No EarnReferIndia resources accessed. No paid service, external integration, database, account, deployment, public posting, or purchase activated. No customer betting or financial transaction functionality.
+
+
+## Customer video review addendum — 2026-12-14
+- Customer 1 `VID-20261214-WA0002.mp4`: 404 message “Betting for the current issue has stopped” observed at approx. 91 seconds. Visible UI finding VERIFIED; backend root cause NOT VERIFIED. See separate Dropbox Paper customer report.
+- Customer 2 `1000019729.mp4`: Telegram channel header, pinned message, templated posts, and related-group links observed. Ownership/authenticity and posting automation NOT VERIFIED. See separate Dropbox Paper customer report.
+- Both customer reviews are PARTIAL; scope excludes betting signals, game operation, and financial handling.
