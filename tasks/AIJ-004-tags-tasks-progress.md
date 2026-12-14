@@ -20,9 +20,9 @@
 - This run is associated with the latest tracker commit and confirms the committed tag changes are included in a successful repository build.
 
 ## Remaining acceptance checks
-- [ ] Test add/tag/filter/status/timer/reload on a real mobile browser.
-- [ ] Test backup export and restore, including tags.
+- [ ] Test add/tag/filter/status/timer/reload on a real mobile browser. **BLOCKED:** no Desktop Commander test device is connected; no real mobile browser session is available.
+- [ ] Test backup export and restore, including tags. **NOT VERIFIED:** code path exists, but no browser file-picker session is available to execute the round trip.
 - [ ] Verify persistence read-back and error handling.
 
 ## Next action
-Complete mobile acceptance and backup/restore tests. Do not mark COMPLETE until these tests pass.
+Connect an authorized test device/browser session, then execute mobile acceptance and backup/restore tests. Do not mark COMPLETE until these tests pass.
