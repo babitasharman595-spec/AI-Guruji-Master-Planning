@@ -23,9 +23,10 @@
 | 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
 | 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — restore round-trip and separation tests remain |
 | 7 | AIJ-007 | Test, verify, and prepare launch | IN PROGRESS — Run #60 APK build/upload verified; phone retest pending |
+| 8 | AIJ-008 | Fix React JSX white screen; add resilient storage, backup/restore, Health screen, startup watchdog, and APK checksum | IN PROGRESS — patch committed to main; CI and Android device acceptance pending |
 
 ## Current position
-Latest verified position: Run #60 (49294993591) passed web tests/build and Android debug APK assembly/upload. Artifact 16754651433 is available. Phone installation, dashboard rendering, and Guruji image loading remain NOT VERIFIED. Do not claim project completion.
+Latest previously verified position: Run #60 (49294993591) passed web tests/build and Android debug APK assembly/upload. AIJ-008 changes are newer and are not yet verified. Artifact 16754651433 is available. Phone installation, dashboard rendering, and Guruji image loading remain NOT VERIFIED. Do not claim project completion.
 
 ## Latest verified build — 2026-12-14
 - **VERIFIED:** GitHub Actions run #60, ID 49294993591: tracker validation tests, web build, Android debug APK assembly, and artifact upload all succeeded.
@@ -34,12 +35,20 @@ Latest verified position: Run #60 (49294993591) passed web tests/build and Andro
 - Workflow: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49294993591
 - **NOT VERIFIED:** phone installation, blank-screen resolution, dashboard behavior, and Dropbox avatar loading.
 
+## AIJ-008 — White screen and data safety fix
+- **IMPLEMENTED:** Vite automatic JSX runtime, ES2019 build target, and version constant `1.1.0`.
+- **IMPLEMENTED:** safe storage wrapper with memory fallback, retained backup snapshots (maximum 3), corrupt-data copy, and backup recovery.
+- **IMPLEMENTED:** Health panel reports app version, startup, storage, save, internet, and Telegram/WhatsApp/AI as NOT CONNECTED.
+- **IMPLEMENTED:** text backup, copy, and pasted-backup restore controls for Android WebView.
+- **IMPLEMENTED:** six-second startup watchdog and APK SHA-256 workflow step.
+- **PENDING VERIFICATION:** seven storage tests, full CI build, APK install-over-existing-app, offline behavior, persistence, and backup round-trip on Android.
+
 ## Existing profile image implementation
 - **IMPLEMENTED IN SOURCE:** App displays the Dropbox-shared AI_Guruji_DP.png; CSS styles the circular avatar.
 - The app references the shared image URL directly, so phone internet and link accessibility are required. Image loading is NOT VERIFIED.
 
 ## Next action
-Use the newly supplied Run #60 APK on the owner's Android phone and verify dashboard rendering and Guruji profile image loading. Do not uninstall the prior app before considering local data. Then complete the first incomplete acceptance checks; do not claim 100% until all required features and real-device tests pass.
+Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK SHA-256, then install the new APK over the existing app without uninstalling. Verify task persistence, offline rendering, Health statuses, and text backup/restore. Do not claim 100% until all required real-device tests pass.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
