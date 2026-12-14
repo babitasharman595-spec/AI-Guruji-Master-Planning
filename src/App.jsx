@@ -2,22 +2,19 @@ import { useEffect, useMemo, useState } from 'react';
 
 const STORE_KEY = 'ai-guruji-work-tracker-v1';
 const nowIso = () => new Date().toISOString();
+const makeId = () => globalThis.crypto?.randomUUID?.() || 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 const initialTask = () => ({
-  id: crypto.randomUUID(),
-  title: 'टाइमर और प्रगति ट्रैकर लागू करना',
-  status: 'IN PROGRESS',
-  createdAt: nowIso(),
-  startedAt: null,
-  endedAt: null,
-  elapsedMs: 0,
-  events: [{ at: nowIso(), text: 'टिकट बनाया गया; ऐप में वास्तविक काम शुरू होने की प्रतीक्षा।' }]
+  id: makeId(), title: 'मास्टर ट्रैकर की जाँच और सक्रिय करना', status: 'IN PROGRESS',
+  createdAt: nowIso(), startedAt: null, endedAt: null, elapsedMs: 0,
+  events: [{ at: nowIso(), text: 'टिकट बनाया गया; वास्तविक टेस्ट बाकी है।' }]
 });
 const readStore = () => {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return { tasks: [initialTask()] };
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed.tasks) ? parsed : { tasks: [initialTask()] };
+    if (!parsed || !Array.isArray(parsed.tasks)) throw new Error('ट्रैकर डेटा का प्रारूप सही नहीं है।');
+    return parsed;
   } catch {
     return { tasks: [initialTask()] };
   }
@@ -36,8 +33,20 @@ export default function App() {
   const [activeId, setActiveId] = useState(() => readStore().tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
   const [tick, setTick] = useState(Date.now());
   const [draft, setDraft] = useState('');
+  const [saveState, setSaveState] = useState('जाँच जारी');
+  const [saveError, setSaveError] = useState('');
 
-  useEffect(() => { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }, [data]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      setSaveState('इस डिवाइस में सेव');
+      setSaveError('');
+    } catch (error) {
+      setSaveState('सेव नहीं हुआ');
+      setSaveError(error?.message || 'ब्राउज़र स्टोरेज उपलब्ध नहीं है। बैकअप डाउनलोड करें।');
+    }
+  }, [data]);
+
   useEffect(() => {
     const timer = window.setInterval(() => setTick(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -86,13 +95,39 @@ export default function App() {
     event.preventDefault();
     const title = draft.trim();
     if (!title) return;
-    setData(prev => ({ ...prev, tasks: [...prev.tasks, { id: crypto.randomUUID(), title, status: 'NOT STARTED', createdAt: nowIso(), startedAt: null, endedAt: null, elapsedMs: 0, events: [{ at: nowIso(), text: 'नया काम बनाया गया।' }] }] }));
+    setData(prev => ({ ...prev, tasks: [...prev.tasks, { id: makeId(), title, status: 'NOT STARTED', createdAt: nowIso(), startedAt: null, endedAt: null, elapsedMs: 0, events: [{ at: nowIso(), text: 'नया काम बनाया गया।' }] }] }));
     setDraft('');
+  };
+  const exportBackup = () => {
+    const backup = { app: 'AI Guruji Master Tracker', version: 1, exportedAt: nowIso(), tasks: data.tasks };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ai-guruji-tracker-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click(); URL.revokeObjectURL(url);
+  };
+  const importBackup = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed.tasks) || !parsed.tasks.every(t => t && typeof t.id === 'string' && typeof t.title === 'string' && Array.isArray(t.events))) {
+        throw new Error('यह AI Guruji ट्रैकर बैकअप नहीं है।');
+      }
+      if (!window.confirm('मौजूदा सूची की जगह बैकअप की सूची लोड करें? पहले वर्तमान सूची का बैकअप डाउनलोड कर लें।')) return;
+      setData({ tasks: parsed.tasks });
+      setActiveId(parsed.tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
+      setSaveError('');
+    } catch (error) {
+      setSaveError(error?.message || 'बैकअप पढ़ा नहीं जा सका।');
+    } finally {
+      event.target.value = '';
+    }
   };
 
   return <main className="shell">
     <header className="top">
-      <div><div className="eyebrow">AI GURUJI</div><h1>काम और समय ट्रैकर</h1><p>एक काम, एक टाइमर, साफ प्रगति।</p></div>
+      <div><div className="eyebrow">AI GURUJI</div><h1>मास्टर काम और समय ट्रैकर</h1><p>हर काम का स्टेटस, समय और इतिहास।</p></div>
       <div className="live"><span className={activeTask ? 'dot running' : 'dot'}></span>{activeTask ? 'टाइमर चालू' : 'टाइमर रुका हुआ'}</div>
     </header>
 
@@ -103,9 +138,9 @@ export default function App() {
     </section>
 
     <section className="progress-card">
-      <div className="progress-head"><strong>सत्यापित प्रगति</strong><strong>{percent}%</strong></div>
+      <div className="progress-head"><strong>दर्ज प्रगति</strong><strong>{percent}%</strong></div>
       <div className="track"><div className="fill" style={{ width: percent + '%' }} /></div>
-      <small>गणना: COMPLETE काम ÷ कुल दर्ज काम। कोई अनुमानित प्रतिशत नहीं।</small>
+      <small>गणना: COMPLETE काम ÷ कुल दर्ज काम। यह पूरे प्रोजेक्ट की पूर्णता नहीं है।</small>
     </section>
 
     <section className="add-card">
@@ -113,13 +148,20 @@ export default function App() {
         <label htmlFor="new-task">नया काम जोड़ें</label>
         <div className="add-row"><input id="new-task" value={draft} onChange={e => setDraft(e.target.value)} placeholder="काम का नाम लिखें" /><button type="submit">जोड़ें</button></div>
       </form>
+      <div className="backup-row">
+        <button type="button" onClick={exportBackup}>बैकअप डाउनलोड</button>
+        <label className="restore-button" htmlFor="restore-backup">बैकअप वापस लाएँ</label>
+        <input id="restore-backup" className="file-input" type="file" accept="application/json,.json" onChange={importBackup} />
+      </div>
+      <p className="save-state" role="status">रिकॉर्ड स्थिति: {saveState}</p>
+      {saveError && <p className="save-error" role="alert">ध्यान दें: {saveError}</p>}
     </section>
 
     <section className="task-list">
       <h2>काम की सूची</h2>
       {tasks.map(task => <article className="task" key={task.id}>
         <div className="task-title"><div><h3>{task.title}</h3><span className={'status ' + task.status.toLowerCase().replaceAll(' ', '-')}>{task.status}</span></div><strong className="clock">{duration(elapsedFor(task))}</strong></div>
-        <div className="times"><span>शुरू: {stamp(task.startedAt || (task.events || []).find(e => e.text.startsWith('टाइमर शुरू'))?.at)}</span><span>समाप्त: {stamp(task.endedAt)}</span></div>
+        <div className="times"><span>टिकट: {task.id.slice(0, 12)}</span><span>शुरू: {stamp(task.startedAt || (task.events || []).find(e => e.text.startsWith('टाइमर शुरू'))?.at)}</span><span>समाप्त: {stamp(task.endedAt)}</span></div>
         <div className="actions">
           {task.startedAt && !task.endedAt ? <button className="stop" onClick={() => stop(task)}>रोकें</button> : <button disabled={!!activeTask || task.status === 'COMPLETE'} onClick={() => start(task)}>टाइमर शुरू करें</button>}
           <select aria-label="काम की स्थिति" value={task.status} onChange={e => changeStatus(task, e.target.value)}>
@@ -130,6 +172,6 @@ export default function App() {
       </article>)}
       {!tasks.length && <p className="empty">अभी कोई काम दर्ज नहीं है।</p>}
     </section>
-    <footer>रिकॉर्ड इसी ब्राउज़र में अपने-आप सेव होता है। पेज दोबारा खोलने पर चालू टाइमर की अवधि जारी रहती है।</footer>
+    <footer>रिकॉर्ड इस ब्राउज़र/डिवाइस में सेव होता है। दूसरे डिवाइस या क्लाउड पर अपने-आप sync नहीं होता। नियमित बैकअप डाउनलोड करें। WhatsApp की जरूरत नहीं।</footer>
   </main>;
 }
