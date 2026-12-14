@@ -49,3 +49,15 @@ test('accepts only AI Guruji version 1 backup envelopes', () => {
   assert.equal(isValidBackup({ ...backup(), version: 2 }), false);
   assert.equal(isValidBackup(backup([task({ elapsedMs: -2 })])), false);
 });
+
+test('rejects malformed root values and non-object tasks', () => {
+  assert.equal(isValidStoredData(null), false);
+  assert.equal(isValidStoredData({}), false);
+  assert.equal(isValidStoredData({ tasks: [null] }), false);
+  assert.equal(isValidStoredData({ tasks: ['task'] }), false);
+});
+test('rejects blank titles, missing creation dates, and malformed event collections', () => {
+  assert.equal(isValidStoredData({ tasks: [task({ title: '   ' })] }), false);
+  assert.equal(isValidStoredData({ tasks: [task({ createdAt: null })] }), false);
+  assert.equal(isValidStoredData({ tasks: [task({ events: null })] }), false);
+});
