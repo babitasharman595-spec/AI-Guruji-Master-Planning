@@ -10,6 +10,7 @@ const validTask = task => Boolean(
   VALID_STATUSES.includes(task.status) &&
   validDateOrNull(task.createdAt) && task.createdAt !== null &&
   validDateOrNull(task.startedAt) && validDateOrNull(task.endedAt) &&
+  !(task.startedAt && task.endedAt) &&
   Number.isFinite(task.elapsedMs) && task.elapsedMs >= 0 &&
   (task.tags === undefined || (Array.isArray(task.tags) && task.tags.every(tag => typeof tag === 'string'))) &&
   Array.isArray(task.events) &&
