@@ -131,6 +131,44 @@ export default function App() {
       <div className="live"><span className={activeTask ? 'dot running' : 'dot'}></span>{activeTask ? 'टाइमर चालू' : 'टाइमर रुका हुआ'}</div>
     </header>
 
+    <section className="welcome-card">
+      <div className="section-kicker">OWNER CONTROL CENTER</div>
+      <h2>नमस्ते। आज का काम यहीं से देखें।</h2>
+      <p>AI Guruji का डेमो कंट्रोल पैनल — असली कनेक्शन और डेमो जानकारी अलग-अलग दिखाई गई है।</p>
+      <div className="welcome-pills"><span>मोबाइल-फ्रेंडली</span><span>मालिक की अनुमति जरूरी</span><span>कोई वित्तीय लेन-देन नहीं</span></div>
+    </section>
+
+    <section className="panel-section">
+      <div className="section-heading"><div><div className="section-kicker">PLATFORM STATUS</div><h2>प्लेटफॉर्म कनेक्शन</h2></div><span className="demo-tag">लाइव कनेक्शन जाँचना बाकी</span></div>
+      <div className="platform-grid">
+        <article className="platform-card"><span className="platform-icon">TG</span><div><strong>Telegram</strong><small>मुख्य प्लेटफॉर्म</small></div><b className="state pending">NOT VERIFIED</b></article>
+        <article className="platform-card"><span className="platform-icon">WA</span><div><strong>WhatsApp</strong><small>बैकअप चैनल</small></div><b className="state pending">NOT CONNECTED</b></article>
+        <article className="platform-card"><span className="platform-icon">f</span><div><strong>Facebook</strong><small>अनुमति/कनेक्टर बाकी</small></div><b className="state pending">NOT CONNECTED</b></article>
+        <article className="platform-card"><span className="platform-icon">＋</span><div><strong>अन्य प्लेटफॉर्म</strong><small>अधिकृत होने पर जोड़ें</small></div><b className="state neutral">NOT VERIFIED</b></article>
+      </div>
+    </section>
+
+    <section className="panel-section planner-card">
+      <div className="section-kicker">AI WORK PLANNER</div>
+      <h2>काम की अगली प्राथमिकताएँ</h2>
+      <ol className="planner-list">
+        <li><span className="planner-number">1</span><div><strong>मोबाइल डैशबोर्ड तैयार करना</strong><small>मौजूदा ट्रैकर को सुरक्षित रखते हुए</small></div><b className="state in-progress-label">IN PROGRESS</b></li>
+        <li><span className="planner-number">2</span><div><strong>डेमो बिल्ड और स्क्रीन टेस्ट</strong><small>बिल्ड चलाकर परिणाम दर्ज करना</small></div><b className="state pending">PENDING</b></li>
+        <li><span className="planner-number">3</span><div><strong>Telegram/WhatsApp कनेक्शन जाँच</strong><small>सुरक्षित आधिकारिक अनुमति के बाद</small></div><b className="state neutral">BLOCKED</b></li>
+      </ol>
+      <p className="demo-note">यह प्राथमिकता सूची डेमो प्लान है; इसे अपने-आप चलने वाला AI एजेंट न समझें।</p>
+    </section>
+
+    <section className="panel-section">
+      <div className="section-heading"><div><div className="section-kicker">OWNER APPROVAL</div><h2>मालिक की मंजूरी वाले काम</h2></div></div>
+      <div className="approval-grid">
+        <div><strong>पोस्ट / संदेश प्रकाशित करना</strong><small>पहले मालिक की मंजूरी</small></div>
+        <div><strong>खर्च / भुगतान</strong><small>AI Guruji में वित्तीय लेन-देन नहीं</small></div>
+        <div><strong>डिलीट / अकाउंट बंद करना</strong><small>स्पष्ट मंजूरी जरूरी</small></div>
+        <div><strong>पासवर्ड / OTP / सीक्रेट</strong><small>चैट में साझा नहीं करना</small></div>
+      </div>
+    </section>
+
     <section className="summary">
       <article><span>कुल काम</span><strong>{total}</strong></article>
       <article><span>पूरे काम</span><strong>{completed}</strong></article>
