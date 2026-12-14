@@ -36,6 +36,18 @@
         if (box) box.textContent = 'ऐप की async त्रुटि: ' + String(event.reason || 'unknown').slice(0, 500);
       });
     </script>
+    <script>
+      window.setTimeout(function () {
+        var boot = document.getElementById('boot-status');
+        if (!boot) return;
+        var heading = boot.querySelector('h1');
+        var message = boot.querySelector('p');
+        if (heading) heading.textContent = 'AI Guruji शुरू नहीं हो पाया';
+        if (message) message.textContent = '6 सेकंड में ऐप शुरू नहीं हुआ। Android System WebView/Chrome अपडेट करें और ऐप दोबारा खोलें। इंटरनेट बंद होने पर भी मुख्य ऐप खुलना चाहिए।';
+        var detail = document.getElementById('boot-error');
+        if (detail && !detail.textContent) detail.textContent = 'Startup timeout: पुराने WebView या JavaScript startup error की जाँच आवश्यक है।';
+      }, 6000);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
