@@ -21,7 +21,7 @@
 | 1 | AIJ-001 | Separate workspace and repository | PARTIAL — repository exists; remaining workspace/file separation checks not fully evidenced |
 | 2 | AIJ-002 | AI Studio planning | PAUSED — not a prerequisite for continuing the existing dashboard |
 | 3 | AIJ-003 | Phone-first planning dashboard | PARTIAL — dashboard and local tracker/backup code exist; mobile acceptance tests remain |
-| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter implemented; fresh GitHub Actions build VERIFIED; real-device and backup tests remain |
+| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter implemented; GitHub Actions build VERIFIED; real-device and backup tests BLOCKED pending an authorized browser/device session |
 | 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
 | 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — local JSON backup/restore code exists; restore and separation tests remain |
 | 7 | AIJ-007 | Test, verify, and prepare launch | NOT STARTED |
@@ -35,7 +35,7 @@ Recent repository changes:
 - **VERIFIED:** GitHub Actions run `49284927077` (run #10) completed successfully; checkout, Node setup, dependency installation, and application build all passed. This run is associated with the latest tracker commit, which includes the tag changes.
 
 ## Next action
-Test task creation, tag filtering, timer/status updates, reload persistence, and backup restore in a separate AI Guruji-only mobile preview. Build is already VERIFIED; do not repeat that step. Do not deploy under EarnReferIndia or use paid services. Do not ask the owner to search files or send screenshots.
+Obtain an authorized AI Guruji-only browser/device session, then test task creation, tag filtering, timer/status updates, reload persistence, and backup restore. Build is already VERIFIED; do not repeat that step. Desktop Commander currently reports no connected devices. Do not deploy under EarnReferIndia or use paid services. Do not ask the owner to search files or send screenshots.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
