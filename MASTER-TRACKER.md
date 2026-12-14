@@ -141,3 +141,10 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **VERIFIED:** Master Step-2 Paper blueprint updated to revision 2 and includes customer video findings.
 - **CI Run #102:** Web tests/build/headless Chromium render PASSED. Android job FAILED on rerun due Maven Central HTTP 429 rate limiting while resolving `com.google.errorprone:error_prone_annotations:2.3.1` (and 8 similar dependency fetches). This is an external dependency-fetch failure; it does not prove an app source-code defect. No artifact is listed for Run #102. Prior Run #99 remains the latest fully successful two-job run.
 - Deadline: NOT SET. Third customer scope not yet supplied.
+
+
+## Owner handset compatibility pre-check (2026-12-14)
+- Public device references identify TECNO KL8h as a MediaTek MT6835 / Dimensity 6300 class device with Android 14; public listings include a 4 GB RAM variant, and one Geekbench 7 report shows 3.53 GB memory.
+- **PROVISIONAL:** Treat full local LLM inference as memory-constrained on this handset. First deliver durable offline records, queue, cached SOP/search, and deterministic local tools. Keep local LLM optional and benchmark only a small quantized candidate before adoption.
+- **NOT VERIFIED:** Actual RAM variant/free storage, sustained CPU/GPU performance, thermal/battery behavior, LiteRT-LM compatibility, and Hindi response quality on this physical phone.
+- Sources: Geekbench KL8h report https://browser.geekbench.com/v7/cpu/1025542 ; device listing https://soft9.us/devices/tecno/TECNO-KL8h ; KL8h listing https://device.report/tecno/KL8H
