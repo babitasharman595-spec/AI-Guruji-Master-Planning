@@ -21,7 +21,7 @@
 | 1 | AIJ-001 | Separate workspace and repository | PARTIAL — repository exists; remaining workspace/file separation checks not fully evidenced |
 | 2 | AIJ-002 | AI Studio planning | PAUSED — not a prerequisite for continuing the existing dashboard |
 | 3 | AIJ-003 | Phone-first planning dashboard | PARTIAL — dashboard and local tracker/backup code exist; mobile acceptance tests remain |
-| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup validation, and local-storage recovery protection implemented; seven automated test cases and web build passed in run #40; real-device and file-picker tests remain unverified |
+| 4 | AIJ-004 | Tags, task manager, and progress tracking | PARTIAL — tags/filter, backup validation, and local-storage recovery protection implemented; seven automated test cases and web build passed in run #40; two additional malformed-input test groups added in commit `73d1fa84ea0bf5d60b0b77a8487adfe7241ab4e9`; their CI result is pending; real-device and file-picker tests remain unverified |
 | 5 | AIJ-005 | AI chat, memory, and automation plan | NOT STARTED |
 | 6 | AIJ-006 | Separate reports, files, and backup | PARTIAL — local JSON backup/restore code exists; restore round-trip and separation tests remain |
 | 7 | AIJ-007 | Test, verify, and prepare launch | IN PROGRESS — web tests/build and Android debug APK build/artifact verified; phone installation and acceptance tests pending |
@@ -37,7 +37,7 @@ Recent verified milestone:
 - This verifies CI tests/build and APK assembly/upload only; it does not verify phone installation, real-device behavior, or backup export/import through a file picker.
 
 ## Next action
-Continue from Step 4 without restarting prior work. Continue code-level verification and coverage; owner installs the generated debug APK for real-device acceptance. Verify backup export/import and workspace separation. Do not deploy under EarnReferIndia or use paid services.
+Continue from Step 4 without restarting prior work. New malformed-input coverage is committed; verify its CI run before marking it passed. Owner installs the generated debug APK for real-device acceptance. Verify backup export/import and workspace separation. Do not deploy under EarnReferIndia or use paid services.
 
 ## Handover rule for AI
 - Read this tracker and the current ticket before work.
