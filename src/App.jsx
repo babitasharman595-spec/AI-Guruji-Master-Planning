@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PageReceipt from './PageReceipt';
+import HomeOperations from './HomeOperations';
 import Health from './Health';
 import TriggerTicketTracker from './TriggerTicketTracker';
 import { safeStorage, STORAGE_KEYS } from './storage';
@@ -233,7 +234,7 @@ export default function App() {
       <small>गणना: COMPLETE काम ÷ कुल दर्ज काम। यह पूरे प्रोजेक्ट की पूर्णता नहीं है।</small>
     </section>
 
-    <section className="add-card">
+    <section className="add-card" id="records-panel">
       <form onSubmit={addTask}>
         <label htmlFor="new-task">नया काम जोड़ें</label>
         <div className="add-row"><input id="new-task" value={draft} onChange={e => setDraft(e.target.value)} placeholder="काम का नाम लिखें" /><button type="submit">जोड़ें</button></div>
