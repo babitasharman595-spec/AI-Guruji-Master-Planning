@@ -26,6 +26,33 @@ const capabilities = [
   { name: 'Research/browser tools', status: 'AVAILABLE', capacity: 'Research and page inspection', note: 'Assigned: verify technical documentation and external facts' }
 ];
 
+const connectorGroups = [
+  ['Vercel',299,'Deployment, previews, runtime logs','ACCESS BLOCKED / NOT VERIFIED'],
+  ['GitHub',89,'Repository, commits, issues, Actions CI','ACTIVE IN THIS CHAT SESSION'],
+  ['Notion',77,'Workspace search and documentation','AVAILABLE IN THIS CHAT SESSION'],
+  ['Ads Manager',74,'Ad account and campaign management','AVAILABLE; separate project use only with approval'],
+  ['Dropbox',39,'Master files, Paper, backups and file operations','CONNECTED; master Paper read verified'],
+  ['Firecrawl',39,'Web research, crawl and page extraction','AVAILABLE IN THIS CHAT SESSION'],
+  ['Canva',36,'Design and visual document creation','AVAILABLE IN THIS CHAT SESSION'],
+  ['Gmail',34,'Search, read and draft email','AVAILABLE IN THIS CHAT SESSION'],
+  ['TinyFish',34,'Browser automation and monitoring','AVAILABLE IN THIS CHAT SESSION'],
+  ['Remote Desktop Commander',33,'Authorized remote computer and filesystem','DEVICE ACCESS NOT VERIFIED'],
+  ['Dropbox Dash',15,'Connected-workspace search and retrieval','AVAILABLE IN THIS CHAT SESSION'],
+  ['Metricool',12,'Social analytics and scheduled content','AVAILABLE; brand scope needs verification'],
+  ['Supabase',37,'Database, auth and backend administration','AVAILABLE; NOT WIRED TO AI GURUJI APP'],
+  ['Google Calendar',10,'Calendar and availability','AVAILABLE IN THIS CHAT SESSION'],
+  ['Plugin Creator',9,'Create and manage custom plugins','AVAILABLE IN THIS CHAT SESSION'],
+  ['Cloudflare',8,'Cloudflare resources and documentation','AVAILABLE; ACCOUNT SCOPE NOT VERIFIED'],
+  ['Automations',7,'Scheduled reminders and checks','AVAILABLE IN THIS CHAT SESSION'],
+  ['Tarot',7,'Tarot readings','AVAILABLE; unrelated to engineering tasks'],
+  ['SciSpace',6,'Academic paper search and extraction','AVAILABLE IN THIS CHAT SESSION'],
+  ['Plugin Management',6,'Discover and manage app connections','AVAILABLE IN THIS CHAT SESSION'],
+  ['Steer Astro',4,'Vedic chart and Panchang tools','AVAILABLE; unrelated to engineering tasks'],
+  ['Coder',1,'Website/app/agent build handoff','AVAILABLE IN THIS CHAT SESSION'],
+  ['Files / Library',11,'Conversation and Library file search/read','AVAILABLE IN THIS CHAT SESSION'],
+  ['User Settings',2,'ChatGPT appearance and personality settings','AVAILABLE IN THIS CHAT SESSION']
+];
+
 const assignments = [
   { role: 'इंजन कोऑर्डिनेटर', work: 'स्थानीय task queue, सुरक्षित handler execution और event log', output: 'Engine state + task events' },
   { role: 'टेस्ट और गुणवत्ता', work: 'Page 02 save/read-back, corrupt data, recovery और regression tests', output: 'PASS/FAIL test evidence' },
@@ -102,6 +129,19 @@ export default function EngineOperations() {
     <div className="planner-list">
       {assignments.map(item => <article className="platform-card" key={item.role} style={{alignItems:'flex-start',marginBottom:8}}>
         <div style={{flex:1,minWidth:0}}><strong>{item.role}</strong><small>{item.work}</small><small>आउटपुट: {item.output}</small></div>
+      </article>)}
+    </div>
+    <h3>इस ChatGPT सत्र में उपलब्ध टूल-समूह</h3>
+    <p className="demo-note">नीचे वास्तविक connector/tool catalog का सत्र-स्तरीय inventory है। ये functions ChatGPT में उपलब्ध हैं; इसका अर्थ यह नहीं कि ये सभी AI Guruji Android app के अंदर या फोन के background में चल रहे हैं। प्रत्येक समूह का उपयोग उसी काम में होगा जिसके लिए वह बनाया गया है।</p>
+    <div className="approval-grid">
+      <div><strong>कुल समूह</strong><small>{connectorGroups.length}</small></div>
+      <div><strong>कुल callable functions</strong><small>{connectorGroups.reduce((sum, item) => sum + item[1], 0)}</small></div>
+      <div><strong>Dropbox master record</strong><small>READ VERIFIED</small></div>
+      <div><strong>फोन runtime integration</strong><small>अलग से परीक्षण बाकी</small></div>
+    </div>
+    <div className="planner-list">
+      {connectorGroups.map(([name,count,work,status]) => <article className="platform-card" key={name} style={{alignItems:'flex-start',marginBottom:8}}>
+        <div style={{flex:1,minWidth:0}}><strong>{name} · {count} functions</strong><small>{work}</small><small>{status}</small></div>
       </article>)}
     </div>
     <h3>टूल / इंजन क्षमता रजिस्टर</h3>
