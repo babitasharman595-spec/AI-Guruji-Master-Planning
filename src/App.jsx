@@ -112,6 +112,16 @@ export default function App() {
   useEffect(() => safeStorage.startAutoBackup(STORE_KEY, () => dataRef.current), []);
 
   useEffect(() => {
+    if (!durableReady) return undefined;
+    const timer = window.setInterval(() => {
+      durableStorage.createBackup('automatic')
+        .then(() => setDurableStatus('स्थायी IndexedDB ऑटो-बैकअप अपडेट'))
+        .catch(error => setDurableStatus('IndexedDB बैकअप विफल: ' + (error?.message || 'अज्ञात त्रुटि')));
+    }, 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [durableReady]);
+
+  useEffect(() => {
     const timer = window.setInterval(() => setTick(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
@@ -172,6 +182,7 @@ export default function App() {
     const text = safeStorage.exportBackupText(STORE_KEY, data);
     setBackupText(text);
     safeStorage.createBackup(STORE_KEY, data);
+    if (durableReady) durableStorage.createBackup('manual-export').catch(error => setSaveError('IndexedDB बैकअप नहीं बना: ' + (error?.message || 'अज्ञात त्रुटि')));
   };
   const copyBackup = async () => {
     const text = backupText || safeStorage.exportBackupText(STORE_KEY, data);
