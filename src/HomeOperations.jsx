@@ -25,6 +25,15 @@ export default function HomeOperations({ tasks = [], activeTask = null }) {
         <span className="home-module-icon">{module.icon}</span><span className="home-module-title">{module.title}</span><small>{module.sub}</small><b>{module.status}</b>
       </a>)}
     </div>
+    <div className="home-section-title"><h3>बिजनेस और सोशल चैनल</h3><span>लिंक और कनेक्शन की स्थिति</span></div>
+    <div className="home-social-grid">
+      <a className="home-social-card whatsapp" href="https://wa.me/919167352633" target="_blank" rel="noreferrer">
+        <span>🟢</span><strong>WhatsApp Business</strong><small>Tour and Travels · ग्राहक संदेश</small><b>CHAT LINK ADDED · API NOT CONNECTED</b>
+      </a>
+      <div className="home-social-card"><span>✈️</span><strong>Telegram</strong><small>AI Guruji का अलग चैनल/बॉट</small><b>LINK REQUIRED · NOT VERIFIED</b></div>
+      <div className="home-social-card"><span>📘</span><strong>Facebook Page</strong><small>बिजनेस पेज और मैसेज</small><b>PAGE SETUP PENDING</b></div>
+      <div className="home-social-card"><span>📸</span><strong>Instagram</strong><small>बिजनेस प्रोफाइल और पोस्ट</small><b>PROFILE SETUP PENDING</b></div>
+    </div>
     <div className="home-section-title"><h3>टीम और मशीनों की स्थिति</h3><span>योजना, लाइव रजिस्टर नहीं</span></div>
     <div className="home-team-strip" id="team-panel">
       <div><strong>5</strong><span>टीम साथी प्रस्तावित</span></div><div><strong>15</strong><span>डिवाइस प्रस्तावित</span></div><div><strong>8 घंटे</strong><span>दैनिक कार्य-योजना</span></div>
