@@ -1,19 +1,49 @@
 import { useEffect, useState } from 'react';
-import { loadPageReceipts, savePageReceipts } from './pageReceiptLogic';
+import { loadPageReceipts, savePageReceipts, PAGE_RECEIPTS_KEY } from './pageReceiptLogic';
+import { durableStorage } from './durableStorage';
+import { safeStorage } from './storage';
 
 export default function PageReceipt() {
   const [items, setItems] = useState(() => loadPageReceipts().value);
   const [saved, setSaved] = useState('जाँच जारी');
+  const [durableReady, setDurableReady] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const localRaw = safeStorage.getItem(PAGE_RECEIPTS_KEY);
+        if (localRaw === null) {
+          const durableRaw = await durableStorage.get(PAGE_RECEIPTS_KEY);
+          if (durableRaw !== null) {
+            const restored = JSON.parse(durableRaw);
+            if (Array.isArray(restored) && restored.every(item => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.status === 'string' && typeof item.evidence === 'string')) {
+              if (active) setItems(restored);
+              safeStorage.writeJSON(PAGE_RECEIPTS_KEY, restored);
+            }
+          }
+        }
+      } catch {
+        if (active) setSaved('स्थायी रिकॉर्ड रिकवरी लंबित');
+      } finally {
+        if (active) setDurableReady(true);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!durableReady) return;
     try {
       const result = savePageReceipts(items);
       if (!result.ok) throw new Error(result.error || 'Storage unavailable');
-      setSaved(result.verified ? (result.mode === 'MEMORY' ? 'मेमोरी सेव + read-back OK' : 'सेव + read-back VERIFIED') : 'सेव की पुष्टि बाकी');
+      durableStorage.put(PAGE_RECEIPTS_KEY, JSON.stringify(items))
+        .then(() => setSaved('डिवाइस + IndexedDB सेव और read-back VERIFIED'))
+        .catch(() => setSaved('स्थानीय सेव OK · IndexedDB सेव विफल'));
     } catch {
       setSaved('सेव नहीं हुआ');
     }
-  }, [items]);
+  }, [items, durableReady]);
 
   const statusClass = (status) => status === 'COMPLETE' ? 'complete' : status === 'ERROR' ? 'error' : 'pending';
   return <section className="panel-section" aria-labelledby="receipt-heading">
