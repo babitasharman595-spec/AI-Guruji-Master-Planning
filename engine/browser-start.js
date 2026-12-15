@@ -1,19 +1,20 @@
 /**
  * Browser bootstrap for the AI Guruji local-first engine.
- * Call startAIGuruji() from the host app after its UI is ready.
+ * The worker runs while this app page is alive; it is not an OS background service.
  * Do not put credentials, OTPs, tokens, or private customer data in task payloads.
  */
 import { AIGurujiEngine, LocalStorageStore } from "./ai-guruji-engine.js";
 
 const GLOBAL_KEY = "__AI_GURUJI_ENGINE__";
 
-export async function startAIGuruji({ storage = globalThis.localStorage, handlers = {} } = {}) {
+export async function startAIGuruji({ storage = globalThis.localStorage, handlers = {}, workerIntervalMs = 1000 } = {}) {
   if (!storage) throw new Error("Browser storage is unavailable");
   const engine = new AIGurujiEngine({
     store: new LocalStorageStore(storage),
     handlers
   });
   await engine.start();
+  engine.startWorker({ intervalMs: workerIntervalMs });
   return engine;
 }
 
