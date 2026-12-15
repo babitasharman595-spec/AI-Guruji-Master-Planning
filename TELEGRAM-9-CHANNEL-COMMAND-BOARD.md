@@ -73,3 +73,37 @@ Keep all text minimal and readable at small Telegram avatar size. These are desi
 ## Current blockers
 
 Telegram account/channel permissions, exact channel IDs, BotFather-created bot, secure backend endpoint, and secret storage are not yet available in this repository evidence. Therefore no real Telegram channel or bot is claimed active.
+
+
+## Owner request: combined All News Telegram channel (proposed channel #10)
+
+Requested concept: one Hindi-first channel that brings together important news across categories, rather than scattering general news across the specialist project channels.
+
+Proposed title: **ArunDIA All News**
+Suggested username: **@ArunDIA_AllNews** (availability NOT checked; not created).
+
+### Editorial scope
+- India: national, state, civic/public-service and policy updates.
+- World: major international developments.
+- Business, science, technology, AI, education, jobs, health/public-health notices, environment, weather/disaster alerts, and sports.
+- Local/regional news only when the location and date are clear.
+- Exclude rumours, unverified forwards, fabricated screenshots, investment tips, betting/gambling promotions, and sensational claims.
+
+### Publishing safeguards
+1. Each item must show publication date/time, source name, and a direct source link.
+2. Prefer primary/official sources for government, safety, weather and emergency notices; use multiple reputable independent sources for developing or disputed stories.
+3. Mark developing reports as **UNCONFIRMED / DEVELOPING** until corroborated; never present allegations as established fact.
+4. Separate facts from analysis; include a short correction/update note if a source revises its report.
+5. Do not copy full articles, paywalled text, or copyrighted images. Publish a short original summary and link to the source.
+6. Start in **DRAFT-ONLY** mode. No public auto-post until owner approval, channel ownership, bot permissions, source checks, and test delivery are verified.
+
+### Acceptance checks
+- [ ] Channel created by owner and exact public/private link recorded.
+- [ ] Bot admin rights are minimum-required and verified.
+- [ ] News categories and language policy approved.
+- [ ] Source, date/time, link, verification label, and correction trail appear in every post.
+- [ ] Private test post and audit log verified.
+- [ ] Public posting mode explicitly approved by owner.
+
+Status: **REQUEST RECORDED; channel NOT CREATED; bot NOT CONNECTED; news feed NOT LIVE.**
+Deadline: **NOT SET**.
