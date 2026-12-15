@@ -1,4 +1,4 @@
-import { safeStorage } from './storage';
+import { safeStorage } from './storage.js';
 
 export const PAGE_RECEIPTS_KEY = 'ai-guruji-page-receipts-v1';
 export const initialPageReceipts = [
