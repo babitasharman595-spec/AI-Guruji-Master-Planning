@@ -1,21 +1,13 @@
 import { useEffect, useState } from 'react';
-import { safeStorage } from './storage';
-
-const KEY = 'ai-guruji-page-receipts-v1';
-const initial = [
-  { id: 'PAGE-01', name: 'मुख्य डैशबोर्ड', status: 'PARTIAL', evidence: 'मौजूदा React/Vite डैशबोर्ड और task tracker repository में मौजूद हैं। Build और मोबाइल टेस्ट बाकी हैं।' },
-  { id: 'PAGE-02', name: 'पेज प्रगति रसीद और Error Tracker', status: 'IN PROGRESS', evidence: 'GitHub Actions में npm install और npm run build सफल; वास्तविक मोबाइल UI, save/read-back और acceptance test बाकी हैं।' }
-];
+import { loadPageReceipts, savePageReceipts } from './pageReceiptLogic';
 
 export default function PageReceipt() {
-  const [items, setItems] = useState(() => {
-    return safeStorage.readJSON(KEY, initial, Array.isArray).value;
-  });
+  const [items, setItems] = useState(() => loadPageReceipts().value);
   const [saved, setSaved] = useState('जाँच जारी');
 
   useEffect(() => {
     try {
-      const result = safeStorage.writeJSON(KEY, items);
+      const result = savePageReceipts(items);
       if (!result.ok) throw new Error(result.error || 'Storage unavailable');
       setSaved(result.mode === 'MEMORY' ? 'अस्थायी मेमोरी में सेव' : 'इस डिवाइस में सेव');
     } catch {
@@ -41,7 +33,7 @@ export default function PageReceipt() {
       </article>)}
     </div>
     <div className="approval-grid">
-      <div><strong>अगला अधूरा काम</strong><small>Page 02 का save/read-back और error-state acceptance test</small></div>
+      <div><strong>अगला अधूरा काम</strong><small>Page 02 का वास्तविक मोबाइल save/read-back और error-state acceptance test</small></div>
       <div><strong>नियम</strong><small>प्रमाण मिलने पर ही GREEN — COMPLETE</small></div>
     </div>
   </section>;
