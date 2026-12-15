@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react';
+import { startAIGuruji, attachAIGurujiToWindow } from '../engine/browser-start.js';
+import { safeStorage, STORAGE_KEYS } from './storage.js';
+
+const capabilities = [
+  { name: 'Local task engine', status: 'ACTIVE', capacity: '1 local queue', note: 'Registered handlers only' },
+  { name: 'Dashboard task tracker', status: 'ACTIVE', capacity: 'Device storage', note: 'Local records; no cloud sync' },
+  { name: 'Page 02 receipt storage', status: 'ACTIVE', capacity: 'Local read/write', note: 'Save/read-back verified in app' },
+  { name: 'Automatic local backup', status: 'ACTIVE', capacity: '3 snapshots', note: 'Five-minute interval while app runs' },
+  { name: 'GitHub CI build/test', status: 'AVAILABLE', capacity: 'On push', note: 'Remote workflow; not a phone background agent' },
+  { name: 'Android APK build', status: 'AVAILABLE', capacity: 'CI runner', note: 'Install on phone not verified' },
+  { name: 'Gemini Free API', status: 'BLOCKED', capacity: '0 requests', note: 'No secure server-side key configured' },
+  { name: 'Offline AI model', status: 'NOT IMPLEMENTED', capacity: '0 inference', note: 'Device benchmark/model integration pending' },
+  { name: 'Telegram connector', status: 'NOT CONNECTED', capacity: '0 actions', note: 'Official authorization required' },
+  { name: 'WhatsApp connector', status: 'NOT CONNECTED', capacity: '0 actions', note: 'Official authorization required' },
+  { name: 'Other external connectors', status: 'NOT VERIFIED', capacity: '0 verified actions', note: 'Tool availability is not the same as an active connection' }
+];
+
+export default function EngineOperations() {
+  const [engineStatus, setEngineStatus] = useState('STARTING');
+  const [engineInfo, setEngineInfo] = useState('स्थानीय इंजन शुरू हो रहा है…');
+  const [snapshot, setSnapshot] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    let engine;
+    startAIGuruji()
+      .then(instance => {
+        engine = instance;
+        attachAIGurujiToWindow(instance);
+        if (!mounted) return;
+        const snap = instance.snapshot();
+        setSnapshot(snap);
+        setEngineStatus(snap.running ? 'RUNNING' : 'STOPPED');
+        setEngineInfo('इंजन शुरू हुआ और स्थानीय स्टोरेज से स्थिति पढ़ी गई।');
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setEngineStatus('ERROR');
+        setEngineInfo('इंजन शुरू नहीं हो सका।');
+        setError(String(err?.message || err));
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  const runDiagnostic = async () => {
+    try {
+      const engine = window.__AI_GURUJI_ENGINE__;
+      if (!engine) throw new Error('Engine is not available');
+      engine.registerHandler('dashboard.diagnostic', async () => ({
+        storage: safeStorage.getStatus(),
+        taskCount: safeStorage.readJSON(STORAGE_KEYS.tracker, { tasks: [] }).value.tasks?.length || 0,
+        receiptCount: safeStorage.readJSON('ai-guruji-page-receipts-v1', []).value.length || 0,
+        online: navigator.onLine
+      }));
+      await engine.enqueue({ type: 'dashboard.diagnostic', payload: {}, id: 'dashboard-diagnostic-' + Date.now() });
+      const result = await engine.runNext();
+      setSnapshot(engine.snapshot());
+      if (result?.status !== 'complete') throw new Error(result?.error || 'Diagnostic did not complete');
+      setEngineInfo('डायग्नोस्टिक सफल: स्थानीय स्टोरेज, ट्रैकर, रसीद और इंटरनेट संकेत पढ़े गए।');
+      setError('');
+    } catch (err) {
+      setError(String(err?.message || err));
+    }
+  };
+
+  return <section className="panel-section" aria-labelledby="engine-heading">
+    <div className="section-heading">
+      <div><div className="section-kicker">ENGINE CONTROL · TOOL CAPACITY</div><h2 id="engine-heading">AI Guruji इंजन और सक्रिय टूल क्षमता</h2></div>
+      <b className={'state ' + (engineStatus === 'RUNNING' ? 'complete' : 'pending')}>{engineStatus}</b>
+    </div>
+    <p className="demo-note">{engineInfo}</p>
+    <div className="approval-grid">
+      <div><strong>इंजन</strong><small>{engineStatus}</small></div>
+      <div><strong>टास्क रिकॉर्ड</strong><small>{snapshot?.tasks?.length ?? 'लोड हो रहा है'}</small></div>
+      <div><strong>इवेंट लॉग</strong><small>{snapshot?.events?.length ?? 'लोड हो रहा है'}</small></div>
+      <div><strong>स्टोरेज</strong><small>{safeStorage.getStatus().mode}</small></div>
+    </div>
+    <button type="button" onClick={runDiagnostic} disabled={engineStatus !== 'RUNNING'}>इंजन डायग्नोस्टिक चलाएँ</button>
+    {error && <p className="save-error" role="alert">त्रुटि: {error}</p>}
+    <h3>टूल / इंजन क्षमता रजिस्टर</h3>
+    <p className="demo-note">क्षमता का अर्थ वास्तविक रूप से उपलब्ध काम है; केवल फोन में ऐप या कनेक्टर का नाम होना सक्रिय सेवा का प्रमाण नहीं है।</p>
+    <div className="planner-list">
+      {capabilities.map(item => <article className="platform-card" key={item.name} style={{alignItems:'flex-start',marginBottom:8}}>
+        <div style={{flex:1,minWidth:0}}><strong>{item.name}</strong><small>{item.capacity} · {item.note}</small></div>
+        <b className={'state ' + (item.status === 'ACTIVE' ? 'complete' : 'pending')}>{item.status}</b>
+      </article>)}
+    </div>
+  </section>;
+}
