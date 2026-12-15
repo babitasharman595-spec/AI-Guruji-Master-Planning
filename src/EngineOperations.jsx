@@ -13,7 +13,26 @@ const capabilities = [
   { name: 'Offline AI model', status: 'NOT IMPLEMENTED', capacity: '0 inference', note: 'Device benchmark/model integration pending' },
   { name: 'Telegram connector', status: 'NOT CONNECTED', capacity: '0 actions', note: 'Official authorization required' },
   { name: 'WhatsApp connector', status: 'NOT CONNECTED', capacity: '0 actions', note: 'Official authorization required' },
-  { name: 'Other external connectors', status: 'NOT VERIFIED', capacity: '0 verified actions', note: 'Tool availability is not the same as an active connection' }
+  { name: 'Other external connectors', status: 'NOT VERIFIED', capacity: '0 verified actions', note: 'Tool availability is not the same as an active connection' },
+  { name: 'Dropbox file workspace', status: 'AVAILABLE', capacity: 'Search/read/write when connected', note: 'Assigned: master files, reports and backup archive; dashboard sync not verified' },
+  { name: 'GitHub repository tools', status: 'ACTIVE', capacity: 'Commit, inspect, CI evidence', note: 'Assigned: source changes, tests and build evidence' },
+  { name: 'Files / Library tools', status: 'AVAILABLE', capacity: 'Search/read/materialize', note: 'Assigned: locate and inspect project documents' },
+  { name: 'Notion workspace', status: 'AVAILABLE', capacity: 'Search and documentation', note: 'Assigned: knowledge register only when workspace connection is active' },
+  { name: 'Canva design tools', status: 'AVAILABLE', capacity: 'Design creation/editing', note: 'Assigned: approved visual assets; no publishing without approval' },
+  { name: 'Automation scheduler', status: 'AVAILABLE', capacity: 'Reminders and scheduled checks', note: 'Assigned: reminders and periodic progress checks after schedule setup' },
+  { name: 'Vercel deployment tools', status: 'BLOCKED', capacity: '0 verified actions', note: 'Previous access returned 403; access repair required' },
+  { name: 'Supabase backend tools', status: 'AVAILABLE', capacity: 'Database/API operations', note: 'Not yet wired into this separate AI Guruji runtime' },
+  { name: 'Email/calendar tools', status: 'AVAILABLE', capacity: 'Read/search and calendar lookup', note: 'Information retrieval only; no sending or booking without approval' },
+  { name: 'Research/browser tools', status: 'AVAILABLE', capacity: 'Research and page inspection', note: 'Assigned: verify technical documentation and external facts' }
+];
+
+const assignments = [
+  { role: 'इंजन कोऑर्डिनेटर', work: 'स्थानीय task queue, सुरक्षित handler execution और event log', output: 'Engine state + task events' },
+  { role: 'टेस्ट और गुणवत्ता', work: 'Page 02 save/read-back, corrupt data, recovery और regression tests', output: 'PASS/FAIL test evidence' },
+  { role: 'बिल्ड एजेंट', work: 'GitHub CI, web build, Chromium render और Android APK', output: 'Build run + APK artifact' },
+  { role: 'फाइल और रिकॉर्ड', work: 'Dropbox/Library में master tracker, रिपोर्ट और backup व्यवस्था', output: 'File references; sync अभी verify नहीं' },
+  { role: 'AI प्रदाता', work: 'Gemini Free server-side connection और offline model benchmark', output: 'अभी BLOCKED / NOT IMPLEMENTED' },
+  { role: 'प्लेटफॉर्म कनेक्टर', work: 'Telegram/WhatsApp/Facebook की आधिकारिक authorization और smoke test', output: 'अभी 0 verified actions' }
 ];
 
 export default function EngineOperations() {
@@ -79,8 +98,14 @@ export default function EngineOperations() {
     </div>
     <button type="button" onClick={runDiagnostic} disabled={engineStatus !== 'RUNNING'}>इंजन डायग्नोस्टिक चलाएँ</button>
     {error && <p className="save-error" role="alert">त्रुटि: {error}</p>}
+    <h3>काम का विभाजन — किस टूल की क्या जिम्मेदारी</h3>
+    <div className="planner-list">
+      {assignments.map(item => <article className="platform-card" key={item.role} style={{alignItems:'flex-start',marginBottom:8}}>
+        <div style={{flex:1,minWidth:0}}><strong>{item.role}</strong><small>{item.work}</small><small>आउटपुट: {item.output}</small></div>
+      </article>)}
+    </div>
     <h3>टूल / इंजन क्षमता रजिस्टर</h3>
-    <p className="demo-note">क्षमता का अर्थ वास्तविक रूप से उपलब्ध काम है; केवल फोन में ऐप या कनेक्टर का नाम होना सक्रिय सेवा का प्रमाण नहीं है।</p>
+    <p className="demo-note">यह रजिस्टर AI Guruji के लिए उपलब्ध टूल-समूहों का काम-विभाजन दिखाता है। AVAILABLE का अर्थ है कि संबंधित tool मौजूद है; यह फोन में background में चलने या इस ऐप से जुड़ने का प्रमाण नहीं है।</p>
     <div className="planner-list">
       {capabilities.map(item => <article className="platform-card" key={item.name} style={{alignItems:'flex-start',marginBottom:8}}>
         <div style={{flex:1,minWidth:0}}><strong>{item.name}</strong><small>{item.capacity} · {item.note}</small></div>
