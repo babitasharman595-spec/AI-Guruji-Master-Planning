@@ -9,7 +9,7 @@ export default function PageReceipt() {
     try {
       const result = savePageReceipts(items);
       if (!result.ok) throw new Error(result.error || 'Storage unavailable');
-      setSaved(result.mode === 'MEMORY' ? 'अस्थायी मेमोरी में सेव' : 'इस डिवाइस में सेव');
+      setSaved(result.verified ? (result.mode === 'MEMORY' ? 'मेमोरी सेव + read-back OK' : 'सेव + read-back VERIFIED') : 'सेव की पुष्टि बाकी');
     } catch {
       setSaved('सेव नहीं हुआ');
     }
