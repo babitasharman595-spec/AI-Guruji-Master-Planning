@@ -184,3 +184,17 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NEXT SAFE WORK:** (1) implement and test a clear owner-controlled master-timer start/resume/pause flow; (2) add durable Android-native persistence and WorkManager only after choosing a stable native-project generation strategy; (3) bundle the approved avatar locally and test offline; (4) verify app ID/signing compatibility against the existing handset installation before any update APK is offered.
 - **APK GATE:** Do not tell the owner to uninstall the currently installed app. Do not issue an update APK until package ID and signing-certificate compatibility are verified; retain a separate install only if an explicitly labeled side-by-side test build is required and safe.
 - **DEADLINE:** NOT SET. Project remains IN PROGRESS; no 100% completion claim.
+
+
+## Business and social channel setup — 2026-12-15
+- **USER-PROVIDED:** WhatsApp Business click-to-chat link `https://wa.me/919167352633`, labeled by user as “Message tour and travels”.
+- **IMPLEMENTED IN SOURCE:** Added a WhatsApp Business card to the AI Guruji Owner Home Screen; clicking opens the supplied WhatsApp chat URL. UI status distinguishes a click-to-chat link from an actual WhatsApp Business API connection.
+- **IMPLEMENTED IN SOURCE:** Added separate status cards for Telegram, Facebook Page, and Instagram.
+- **DOCUMENTED:** Added `BUSINESS-SOCIAL-CHANNEL-REGISTRY.md` with setup, safety, and acceptance requirements.
+- **NOT VERIFIED:** WhatsApp link opening on owner's installed phone; WhatsApp Business API/webhook/CRM integration.
+- **BLOCKED / INPUT REQUIRED:** AI Guruji-specific Telegram link. The previously remembered `@EarnReferIndiaBot` and EarnReferIndia channels belong to a separate project and must not be reused here.
+- **PENDING:** Facebook Page and Instagram business profile identities, official owner login, account permissions, and connection verification.
+- **PLUGIN DISCOVERY:** Metricool is available as a social publishing/analytics connector, but is not connected. Connection is owner action. No publishing has been authorized.
+- **NO PUBLIC ACTION:** No pages/accounts created, no public posts/messages sent, no permissions changed, no paid services activated.
+- **NEXT:** Owner supplies AI Guruji Telegram link; confirms Facebook/Instagram Page/Profile or completes official sign-in; then test WhatsApp link on handset and connect selected social manager after approval.
+- **DEADLINE:** NOT SET. Project remains IN PROGRESS.
