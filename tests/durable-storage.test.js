@@ -73,3 +73,66 @@ test('backup retention is bounded to ten snapshots', async () => {
   }
   assert.equal((await storage.listBackups()).length, 10);
 });
+
+
+test('durable outbox is idempotent and preserves the first event payload', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  const event = {
+    eventId: 'evt-idempotent-001', entityId: 'task-1', deviceId: 'device-1',
+    workerId: 'worker-1', sequence: 1, payloadHash: 'sha256-example',
+    payload: { status: 'IN PROGRESS' }
+  };
+  assert.deepEqual(await storage.enqueueOutboxEvent(event), { ok: true, inserted: true, eventId: event.eventId });
+  assert.deepEqual(await storage.enqueueOutboxEvent({ ...event, payload: { status: 'COMPLETE' } }), { ok: true, inserted: false, eventId: event.eventId });
+  const queued = await storage.listOutboxEvents();
+  const saved = queued.find(item => item.eventId === event.eventId);
+  assert.deepEqual(saved.payload, { status: 'IN PROGRESS' });
+  assert.equal(saved.syncState, 'PENDING');
+});
+
+test('outbox retry uses bounded exponential backoff and records the error', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  const eventId = 'evt-retry-001';
+  await storage.enqueueOutboxEvent({
+    eventId, entityId: 'task-2', deviceId: 'device-1', workerId: 'worker-1',
+    sequence: 2, payloadHash: 'hash-2', payload: { title: 'Offline task' }
+  });
+  const first = await storage.scheduleOutboxRetry(eventId, 'offline', { now: 1000, baseDelayMs: 1000, maxDelayMs: 3000 });
+  assert.equal(first.attempts, 1);
+  assert.equal(first.syncState, 'RETRY_WAIT');
+  assert.equal(first.nextAttemptAt, new Date(2000).toISOString());
+  const second = await storage.scheduleOutboxRetry(eventId, 'still offline', { now: 1000, baseDelayMs: 1000, maxDelayMs: 3000 });
+  assert.equal(second.attempts, 2);
+  assert.equal(second.nextAttemptAt, new Date(3000).toISOString());
+  assert.equal(second.lastError, 'still offline');
+});
+
+test('outbox conflicts move to NEEDS_REVIEW and are not silently removed', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  const eventId = 'evt-conflict-001';
+  await storage.enqueueOutboxEvent({
+    eventId, entityId: 'protected-record', deviceId: 'device-1', workerId: 'worker-1',
+    sequence: 3, payloadHash: 'hash-3', payload: { permission: 'change' }
+  });
+  const reviewed = await storage.markOutboxNeedsReview(eventId, 'Concurrent protected-record update');
+  assert.equal(reviewed.syncState, 'NEEDS_REVIEW');
+  assert.equal((await storage.listOutboxEvents()).some(item => item.eventId === eventId), true);
+});
+
+test('outbox event can only be removed after explicit server acknowledgement', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  const eventId = 'evt-ack-001';
+  await storage.enqueueOutboxEvent({
+    eventId, entityId: 'task-4', deviceId: 'device-1', workerId: 'worker-1',
+    sequence: 4, payloadHash: 'hash-4', payload: { status: 'COMPLETE' }
+  });
+  await assert.rejects(() => storage.acknowledgeOutboxEvent(eventId, { acknowledged: false }), /acknowledgement is required/);
+  assert.equal((await storage.listOutboxEvents()).some(item => item.eventId === eventId), true);
+  await storage.acknowledgeOutboxEvent(eventId, { acknowledged: true });
+  assert.equal((await storage.listOutboxEvents()).some(item => item.eventId === eventId), false);
+});
+
+test('outbox rejects incomplete event identity and sequence metadata', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  await assert.rejects(() => storage.enqueueOutboxEvent({ eventId: 'bad' }), /entityId is required/);
+});
