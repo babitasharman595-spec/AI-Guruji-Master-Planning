@@ -171,3 +171,31 @@ test('outbox items in NEEDS_REVIEW cannot be claimed', async () => {
   await storage.markOutboxNeedsReview(eventId, 'Owner review required');
   assert.equal(await storage.claimOutboxEvent(eventId, { now: 1000 }), null);
 });
+
+
+test('legacy migration is repeatable and never overwrites a newer durable record', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  const legacy = memoryStorage([
+    ['ai-guruji-work-tracker-v1', '{"tasks":[{"id":"legacy"}]}'],
+    ['ai-guruji-page-receipts-v1', '[{"id":"receipt-1"}]']
+  ]);
+  await storage.put('ai-guruji-work-tracker-v1', '{"tasks":[{"id":"newer"}]}');
+  const first = await storage.migrateLegacy(legacy);
+  const second = await storage.migrateLegacy(legacy);
+  assert.deepEqual(first, { ok: true, scanned: 2, migrated: 1, sourcePreserved: true });
+  assert.deepEqual(second, { ok: true, scanned: 2, migrated: 0, sourcePreserved: true });
+  assert.equal(await storage.get('ai-guruji-work-tracker-v1'), '{"tasks":[{"id":"newer"}]}');
+  assert.equal(await storage.get('ai-guruji-page-receipts-v1'), '[{"id":"receipt-1"}]');
+  assert.equal(legacy.getItem('ai-guruji-work-tracker-v1'), '{"tasks":[{"id":"legacy"}]}');
+});
+
+test('backup restore keeps records created after the backup snapshot', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  await storage.put('before', 'original');
+  const backup = await storage.createBackup('restore-preservation');
+  await storage.put('after', 'new-record');
+  await storage.put('before', 'changed');
+  await storage.restoreBackup(backup.id, memoryStorage());
+  assert.equal(await storage.get('before'), 'original');
+  assert.equal(await storage.get('after'), 'new-record');
+});
