@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PageReceipt from './PageReceipt';
+import EngineOperations from './EngineOperations';
 import HomeOperations from './HomeOperations';
 import Health from './Health';
 import TriggerTicketTracker from './TriggerTicketTracker';
@@ -218,9 +219,11 @@ export default function App() {
       </div>
     </section>
 
-    <TriggerTicketTracker />
+    <EngineOperations />
 
     <PageReceipt />
+
+    <TriggerTicketTracker />
 
     <section className="summary">
       <article><span>कुल काम</span><strong>{total}</strong></article>
