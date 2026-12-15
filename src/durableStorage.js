@@ -227,16 +227,52 @@ export function createDurableStorage(options = {}) {
     return updated;
   }
 
-  async function acknowledgeOutboxEvent(eventId, acknowledgement) {
-    if (!acknowledgement || acknowledgement.acknowledged !== true) throw new Error('A confirmed server acknowledgement is required before removing an outbox event.');
+  async function claimOutboxEvent(eventId, options = {}) {
+    const now = Number.isFinite(options.now) ? options.now : Date.now();
+    const leaseMs = Number.isFinite(options.leaseMs) ? Math.max(1000, options.leaseMs) : 30000;
+    const leaseId = typeof options.leaseId === 'string' && options.leaseId.trim()
+      ? options.leaseId : 'lease-' + now + '-' + Math.random().toString(36).slice(2, 8);
     const db = await open();
     const tx = db.transaction(OUTBOX, 'readwrite');
-    tx.objectStore(OUTBOX).delete(eventId);
+    const store = tx.objectStore(OUTBOX);
+    const request = store.get(eventId);
+    let claimed = null;
+    request.onsuccess = () => {
+      const current = request.result;
+      if (!current || current.syncState === 'NEEDS_REVIEW') return;
+      const retryDue = current.syncState === 'RETRY_WAIT' && (!current.nextAttemptAt || Date.parse(current.nextAttemptAt) <= now);
+      const leaseExpired = current.syncState === 'IN_FLIGHT' && Number(current.leaseExpiresAt) <= now;
+      const available = current.syncState === 'PENDING' || retryDue || leaseExpired;
+      if (!available) return;
+      claimed = { ...current, syncState: 'IN_FLIGHT', leaseId, leaseExpiresAt: now + leaseMs, claimedAt: new Date(now).toISOString() };
+      store.put(claimed);
+    };
     await transactionDone(tx);
-    return { ok: true, eventId };
+    return claimed;
   }
 
-  return { open, get, put, migrateLegacy, createBackup, listBackups, restoreBackup, enqueueOutboxEvent, listOutboxEvents, scheduleOutboxRetry, markOutboxNeedsReview, acknowledgeOutboxEvent };
+  async function acknowledgeOutboxEvent(eventId, acknowledgement) {
+    if (!acknowledgement || acknowledgement.acknowledged !== true) throw new Error('A confirmed server acknowledgement is required before removing an outbox event.');
+    if (acknowledgement.eventId !== eventId || typeof acknowledgement.payloadHash !== 'string' || !acknowledgement.payloadHash || typeof acknowledgement.leaseId !== 'string' || !acknowledgement.leaseId || typeof acknowledgement.serverReceipt !== 'string' || !acknowledgement.serverReceipt) {
+      throw new Error('Server acknowledgement must match eventId, payloadHash, leaseId, and include a serverReceipt.');
+    }
+    const db = await open();
+    const tx = db.transaction(OUTBOX, 'readwrite');
+    const store = tx.objectStore(OUTBOX);
+    const request = store.get(eventId);
+    let removed = false;
+    request.onsuccess = () => {
+      const current = request.result;
+      if (!current || current.syncState !== 'IN_FLIGHT' || current.leaseId !== acknowledgement.leaseId || current.payloadHash !== acknowledgement.payloadHash) return;
+      store.delete(eventId);
+      removed = true;
+    };
+    await transactionDone(tx);
+    if (!removed) throw new Error('Acknowledgement does not match the current outbox event lease and payload.');
+    return { ok: true, eventId, serverReceipt: acknowledgement.serverReceipt };
+  }
+
+  return { open, get, put, migrateLegacy, createBackup, listBackups, restoreBackup, enqueueOutboxEvent, listOutboxEvents, scheduleOutboxRetry, markOutboxNeedsReview, claimOutboxEvent, acknowledgeOutboxEvent };
 }
 
 export const durableStorage = createDurableStorage();
