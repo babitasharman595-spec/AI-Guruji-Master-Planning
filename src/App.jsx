@@ -6,6 +6,7 @@ import Health from './Health';
 import TriggerTicketTracker from './TriggerTicketTracker';
 import { safeStorage, STORAGE_KEYS } from './storage';
 import { isValidStoredData, isValidBackup } from './trackerData';
+import { durableStorage } from './durableStorage';
 
 const STORE_KEY = STORAGE_KEYS.tracker;
 const nowIso = () => new Date().toISOString();
@@ -42,6 +43,8 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [tagDraft, setTagDraft] = useState('');
   const [filterTag, setFilterTag] = useState('ALL');
+  const [durableReady, setDurableReady] = useState(false);
+  const [durableStatus, setDurableStatus] = useState('स्थायी डेटाबेस जाँच जारी');
   const [saveState, setSaveState] = useState('जाँच जारी');
   const [saveError, setSaveError] = useState('');
   const [backupText, setBackupText] = useState('');
@@ -49,16 +52,62 @@ export default function App() {
   const [loadWarning] = useState(storageRecoveryNotice);
 
   useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        let legacyStorage = null;
+        try { legacyStorage = globalThis.localStorage; } catch { legacyStorage = null; }
+        const migration = await durableStorage.migrateLegacy(legacyStorage);
+        const localRaw = safeStorage.getItem(STORE_KEY);
+        if (localRaw === null) {
+          const durableRaw = await durableStorage.get(STORE_KEY);
+          if (durableRaw !== null) {
+            const recovered = JSON.parse(durableRaw);
+            if (isValidStoredData(recovered)) {
+              if (active) {
+                setData(recovered);
+                setDurableStatus('IndexedDB से रिकॉर्ड वापस मिला');
+              }
+              safeStorage.writeJSON(STORE_KEY, recovered);
+            }
+          }
+        }
+        if (active) {
+          setDurableStatus('IndexedDB सक्रिय · ' + migration.migrated + ' पुराने रिकॉर्ड सुरक्षित कॉपी');
+          setDurableReady(true);
+        }
+      } catch (error) {
+        if (active) {
+          setDurableStatus('IndexedDB उपलब्ध नहीं: ' + (error?.message || 'अज्ञात त्रुटि'));
+          setSaveError('स्थायी IndexedDB उपलब्ध नहीं। मौजूदा रिकॉर्ड नहीं हटाया गया; बैकअप डाउनलोड करें।');
+          setDurableReady(true);
+        }
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!durableReady) return;
     try {
       const result = safeStorage.writeJSON(STORE_KEY, data);
       if (!result.ok) throw new Error(result.error || 'सेव नहीं हुआ');
-      setSaveState(result.mode === 'MEMORY' ? 'अस्थायी मेमोरी में सेव' : 'इस डिवाइस में सेव');
+      setSaveState(result.mode === 'MEMORY' ? 'स्थानीय IndexedDB में सेव हो रहा है' : 'इस डिवाइस में सेव');
       setSaveError(result.warning || '');
+      durableStorage.put(STORE_KEY, JSON.stringify(data))
+        .then(() => {
+          setSaveState('डिवाइस + IndexedDB में सेव');
+          setDurableStatus('स्थायी IndexedDB रिकॉर्ड अपडेट');
+        })
+        .catch(error => {
+          setDurableStatus('IndexedDB सेव विफल: ' + (error?.message || 'अज्ञात त्रुटि'));
+          setSaveError('स्थायी कॉपी सेव नहीं हुई। बैकअप डाउनलोड करें।');
+        });
     } catch (error) {
       setSaveState('सेव नहीं हुआ');
       setSaveError(error?.message || 'ब्राउज़र स्टोरेज उपलब्ध नहीं है। बैकअप डाउनलोड करें।');
     }
-  }, [data]);
+  }, [data, durableReady]);
 
   useEffect(() => safeStorage.startAutoBackup(STORE_KEY, () => dataRef.current), []);
 
@@ -253,6 +302,7 @@ export default function App() {
       <label htmlFor="backup-text">बैकअप टेक्स्ट (कॉपी/पेस्ट करें)</label>
       <textarea id="backup-text" value={backupText} onChange={event => setBackupText(event.target.value)} rows={7} placeholder="बैकअप बनाएँ या यहाँ JSON पेस्ट करें" />
       <p className="save-state" role="status">रिकॉर्ड स्थिति: {saveState}</p>
+      <p className="save-state" role="status">स्थायी डेटाबेस: {durableStatus}</p>
       {loadWarning && <p className="save-error" role="alert">रिकॉर्ड सुरक्षा: {loadWarning}</p>}
       {saveError && <p className="save-error" role="alert">ध्यान दें: {saveError}</p>}
     </section>
