@@ -2,6 +2,7 @@ const DB_NAME = 'ai-guruji-durable-store';
 const DB_VERSION = 1;
 const RECORDS = 'records';
 const BACKUPS = 'backups';
+const MAX_DURABLE_BACKUPS = 10;
 
 function requestResult(request) {
   return new Promise((resolve, reject) => {
@@ -104,7 +105,14 @@ export function createDurableStorage(options = {}) {
     const id = 'backup-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     const backup = { id, label, createdAt: new Date().toISOString(), schemaVersion: 1, records };
     const writeTx = db.transaction(BACKUPS, 'readwrite');
-    writeTx.objectStore(BACKUPS).put(backup);
+    const store = writeTx.objectStore(BACKUPS);
+    store.put(backup);
+    const existing = await requestResult(store.getAll());
+    existing
+      .filter(item => item.id !== id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(MAX_DURABLE_BACKUPS - 1)
+      .forEach(item => store.delete(item.id));
     await transactionDone(writeTx);
     return { ok: true, id, recordCount: records.length };
   }
