@@ -1,7 +1,8 @@
 const DB_NAME = 'ai-guruji-durable-store';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const RECORDS = 'records';
 const BACKUPS = 'backups';
+const OUTBOX = 'outbox';
 const MAX_DURABLE_BACKUPS = 10;
 
 function requestResult(request) {
@@ -48,6 +49,7 @@ export function createDurableStorage(options = {}) {
         const db = request.result;
         if (!db.objectStoreNames.contains(RECORDS)) db.createObjectStore(RECORDS, { keyPath: 'key' });
         if (!db.objectStoreNames.contains(BACKUPS)) db.createObjectStore(BACKUPS, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(OUTBOX)) db.createObjectStore(OUTBOX, { keyPath: 'eventId' });
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -145,7 +147,96 @@ export function createDurableStorage(options = {}) {
     return { ok: true, restored: backup.records.length };
   }
 
-  return { open, get, put, migrateLegacy, createBackup, listBackups, restoreBackup };
+  async function enqueueOutboxEvent(event) {
+    if (!event || typeof event.eventId !== 'string' || !event.eventId.trim()) throw new Error('eventId is required.');
+    for (const field of ['entityId', 'deviceId', 'workerId', 'payloadHash']) {
+      if (typeof event[field] !== 'string' || !event[field].trim()) throw new Error(field + ' is required.');
+    }
+    if (!Number.isSafeInteger(event.sequence) || event.sequence < 0) throw new Error('sequence must be a non-negative safe integer.');
+    if (event.payload === undefined) throw new Error('payload is required.');
+    const db = await open();
+    const tx = db.transaction(OUTBOX, 'readwrite');
+    const store = tx.objectStore(OUTBOX);
+    let inserted = false;
+    const existingRequest = store.get(event.eventId);
+    existingRequest.onsuccess = () => {
+      if (!existingRequest.result) {
+        store.put({
+          eventId: event.eventId,
+          entityId: event.entityId,
+          deviceId: event.deviceId,
+          workerId: event.workerId,
+          createdAt: event.createdAt || new Date().toISOString(),
+          schemaVersion: Number.isSafeInteger(event.schemaVersion) ? event.schemaVersion : 1,
+          sequence: event.sequence,
+          payloadHash: event.payloadHash,
+          payload: event.payload,
+          syncState: 'PENDING',
+          attempts: 0,
+          nextAttemptAt: null,
+          lastError: null
+        });
+        inserted = true;
+      }
+    };
+    await transactionDone(tx);
+    return { ok: true, inserted, eventId: event.eventId };
+  }
+
+  async function listOutboxEvents() {
+    const db = await open();
+    const tx = db.transaction(OUTBOX, 'readonly');
+    const events = await requestResult(tx.objectStore(OUTBOX).getAll());
+    await transactionDone(tx);
+    return events.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.sequence - b.sequence);
+  }
+
+  async function scheduleOutboxRetry(eventId, error, options = {}) {
+    const baseDelayMs = Number.isFinite(options.baseDelayMs) ? Math.max(0, options.baseDelayMs) : 1000;
+    const maxDelayMs = Number.isFinite(options.maxDelayMs) ? Math.max(baseDelayMs, options.maxDelayMs) : 300000;
+    const now = Number.isFinite(options.now) ? options.now : Date.now();
+    const db = await open();
+    const tx = db.transaction(OUTBOX, 'readwrite');
+    const store = tx.objectStore(OUTBOX);
+    const request = store.get(eventId);
+    let updated = null;
+    request.onsuccess = () => {
+      const current = request.result;
+      if (!current) return;
+      const attempts = current.attempts + 1;
+      const delay = Math.min(maxDelayMs, baseDelayMs * (2 ** Math.min(attempts - 1, 20)));
+      updated = { ...current, attempts, syncState: 'RETRY_WAIT', nextAttemptAt: new Date(now + delay).toISOString(), lastError: String(error || 'Network request failed') };
+      store.put(updated);
+    };
+    await transactionDone(tx);
+    return updated;
+  }
+
+  async function markOutboxNeedsReview(eventId, reason) {
+    const db = await open();
+    const tx = db.transaction(OUTBOX, 'readwrite');
+    const store = tx.objectStore(OUTBOX);
+    const request = store.get(eventId);
+    let updated = null;
+    request.onsuccess = () => {
+      if (!request.result) return;
+      updated = { ...request.result, syncState: 'NEEDS_REVIEW', reviewReason: String(reason || 'Conflict requires owner review') };
+      store.put(updated);
+    };
+    await transactionDone(tx);
+    return updated;
+  }
+
+  async function acknowledgeOutboxEvent(eventId, acknowledgement) {
+    if (!acknowledgement || acknowledgement.acknowledged !== true) throw new Error('A confirmed server acknowledgement is required before removing an outbox event.');
+    const db = await open();
+    const tx = db.transaction(OUTBOX, 'readwrite');
+    tx.objectStore(OUTBOX).delete(eventId);
+    await transactionDone(tx);
+    return { ok: true, eventId };
+  }
+
+  return { open, get, put, migrateLegacy, createBackup, listBackups, restoreBackup, enqueueOutboxEvent, listOutboxEvents, scheduleOutboxRetry, markOutboxNeedsReview, acknowledgeOutboxEvent };
 }
 
 export const durableStorage = createDurableStorage();
