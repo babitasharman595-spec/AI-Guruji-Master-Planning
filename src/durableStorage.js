@@ -81,18 +81,19 @@ export function createDurableStorage(options = {}) {
   async function migrateLegacy(storage) {
     const entries = collectLegacyEntries(storage);
     const db = await open();
-    const tx = db.transaction(RECORDS, 'readwrite');
-    const store = tx.objectStore(RECORDS);
-    let migrated = 0;
-    for (const entry of entries) {
-      const existing = await requestResult(store.get(entry.key));
-      if (!existing) {
-        store.put({ key: entry.key, value: entry.value, updatedAt: new Date().toISOString(), schemaVersion: 1, migratedFrom: 'localStorage' });
-        migrated += 1;
-      }
+    const readTx = db.transaction(RECORDS, 'readonly');
+    const readDone = transactionDone(readTx);
+    const existingRecords = await requestResult(readTx.objectStore(RECORDS).getAll());
+    await readDone;
+    const existingKeys = new Set(existingRecords.map(record => record.key));
+    const missing = entries.filter(entry => !existingKeys.has(entry.key));
+    const writeTx = db.transaction(RECORDS, 'readwrite');
+    const writeDone = transactionDone(writeTx);
+    for (const entry of missing) {
+      writeTx.objectStore(RECORDS).put({ key: entry.key, value: entry.value, updatedAt: new Date().toISOString(), schemaVersion: 1, migratedFrom: 'localStorage' });
     }
-    await transactionDone(tx);
-    return { ok: true, scanned: entries.length, migrated, sourcePreserved: true };
+    await writeDone;
+    return { ok: true, scanned: entries.length, migrated: missing.length, sourcePreserved: true };
   }
 
   async function createBackup(label = 'manual') {
