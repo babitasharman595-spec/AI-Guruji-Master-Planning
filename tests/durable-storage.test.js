@@ -128,11 +128,46 @@ test('outbox event can only be removed after explicit server acknowledgement', a
   });
   await assert.rejects(() => storage.acknowledgeOutboxEvent(eventId, { acknowledged: false }), /acknowledgement is required/);
   assert.equal((await storage.listOutboxEvents()).some(item => item.eventId === eventId), true);
-  await storage.acknowledgeOutboxEvent(eventId, { acknowledged: true });
+  const claimed = await storage.claimOutboxEvent(eventId, { now: 1000, leaseId: 'lease-ack-1' });
+  assert.equal(claimed.syncState, 'IN_FLIGHT');
+  await assert.rejects(() => storage.acknowledgeOutboxEvent(eventId, {
+    acknowledged: true, eventId, payloadHash: 'wrong-hash', leaseId: 'lease-ack-1', serverReceipt: 'receipt-1'
+  }), /does not match/);
+  assert.equal((await storage.listOutboxEvents()).some(item => item.eventId === eventId), true);
+  await storage.acknowledgeOutboxEvent(eventId, {
+    acknowledged: true, eventId, payloadHash: 'hash-4', leaseId: 'lease-ack-1', serverReceipt: 'receipt-1'
+  });
   assert.equal((await storage.listOutboxEvents()).some(item => item.eventId === eventId), false);
 });
 
 test('outbox rejects incomplete event identity and sequence metadata', async () => {
   const storage = createDurableStorage({ indexedDB });
   await assert.rejects(() => storage.enqueueOutboxEvent({ eventId: 'bad' }), /entityId is required/);
+});
+
+
+test('outbox claim leases prevent duplicate processing until expiry', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  const eventId = 'evt-lease-001';
+  await storage.enqueueOutboxEvent({
+    eventId, entityId: 'task-lease', deviceId: 'device-1', workerId: 'worker-1',
+    sequence: 5, payloadHash: 'lease-hash', payload: { title: 'Lease test' }
+  });
+  const first = await storage.claimOutboxEvent(eventId, { now: 1000, leaseId: 'lease-one', leaseMs: 5000 });
+  assert.equal(first.leaseId, 'lease-one');
+  assert.equal(first.syncState, 'IN_FLIGHT');
+  assert.equal(await storage.claimOutboxEvent(eventId, { now: 2000, leaseId: 'lease-two' }), null);
+  const reclaimed = await storage.claimOutboxEvent(eventId, { now: 6000, leaseId: 'lease-two' });
+  assert.equal(reclaimed.leaseId, 'lease-two');
+});
+
+test('outbox items in NEEDS_REVIEW cannot be claimed', async () => {
+  const storage = createDurableStorage({ indexedDB });
+  const eventId = 'evt-review-lease-001';
+  await storage.enqueueOutboxEvent({
+    eventId, entityId: 'protected', deviceId: 'device-1', workerId: 'worker-1',
+    sequence: 6, payloadHash: 'review-hash', payload: { protected: true }
+  });
+  await storage.markOutboxNeedsReview(eventId, 'Owner review required');
+  assert.equal(await storage.claimOutboxEvent(eventId, { now: 1000 }), null);
 });
