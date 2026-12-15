@@ -35,3 +35,39 @@ test("handler failures are recorded without crashing the engine", async () => {
   assert.equal(result.status, "failed");
   assert.equal(result.error, "expected failure");
 });
+
+
+test("local worker automatically completes queued registered tasks", async () => {
+  const engine = new AIGurujiEngine({
+    store: new MemoryStore(),
+    handlers: { echo: async payload => payload.message }
+  });
+  await engine.start();
+  engine.startWorker({ intervalMs: 50 });
+  await engine.enqueue({ type: "echo", payload: { message: "worker-ok" }, id: "worker-t1" });
+
+  const deadline = Date.now() + 1500;
+  let task = engine.snapshot().tasks.find(item => item.id === "worker-t1");
+  while (task?.status !== "complete" && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 20));
+    task = engine.snapshot().tasks.find(item => item.id === "worker-t1");
+  }
+  engine.stopWorker();
+  assert.equal(task.status, "complete");
+  assert.equal(task.result, "worker-ok");
+  assert.ok(engine.snapshot().events.some(event => event.type === "WORKER_STARTED"));
+  assert.ok(engine.snapshot().events.some(event => event.type === "TASK_COMPLETED"));
+});
+
+test("worker stops cleanly and does not process later tasks", async () => {
+  const engine = new AIGurujiEngine({
+    store: new MemoryStore(),
+    handlers: { echo: async payload => payload.message }
+  });
+  await engine.start();
+  engine.startWorker({ intervalMs: 50 });
+  engine.stopWorker();
+  await engine.enqueue({ type: "echo", payload: { message: "must-wait" }, id: "worker-t2" });
+  await new Promise(resolve => setTimeout(resolve, 120));
+  assert.equal(engine.snapshot().tasks[0].status, "queued");
+});
