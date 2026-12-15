@@ -5,7 +5,9 @@ import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from '
 const KEY = 'ai-guruji-trigger-ticket-v1';
 const INTERVALS = [5, 15, 30];
 const iso = () => new Date().toISOString();
+const makeTicketId = () => 'TKT-' + new Date().toISOString().slice(0,10).replaceAll('-', '') + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
 const initial = {
+  ticketId: makeTicketId(),
   intervalMinutes: 30, mode: 'MANUAL', running: false, startedAt: null,
   nextTriggerAt: null, lastCheckAt: null, lastTriggerAt: null,
   ticketStatus: 'OPEN', step2Output: '', step3Status: 'BLOCKED',
@@ -15,7 +17,7 @@ const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
   ['MANUAL','AUTO'].includes(v.mode) && typeof v.running === 'boolean' &&
   ['OPEN','IN PROGRESS','BLOCKED','COMPLETE','ERROR'].includes(v.ticketStatus) &&
   typeof v.step2Output === 'string' && Array.isArray(v.events));
-const load = () => { const value = safeStorage.readJSON(KEY, initial, valid).value; return { ...value, receiptStatus: value.receiptStatus || 'IN PROGRESS' }; };
+const load = () => { const value = safeStorage.readJSON(KEY, initial, valid).value; return { ...value, ticketId: value.ticketId || makeTicketId(), receiptStatus: value.receiptStatus || 'IN PROGRESS' }; };
 const stamp = value => value ? new Date(value).toLocaleString('hi-IN', { dateStyle:'short', timeStyle:'short' }) : 'अभी नहीं';
 const duration = ms => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -105,7 +107,7 @@ export default function TriggerTicketTracker() {
       <button disabled={data.mode === 'AUTO' && data.running} onClick={()=>trigger(false)}>Manual Trigger दर्ज करें</button>
     </div>
     <div className="ticket-block">
-      <h3>PAGE-4 · Ticket #{KEY.slice(-4)}</h3>
+      <h3>PAGE-4 · Ticket #{data.ticketId}</h3>
       <p>Ticket स्थिति: <b>{data.ticketStatus}</b> · Step-3: <b>{data.step3Status}</b></p>
       <label htmlFor="step2-output">Step-2 का परिणाम / Output</label>
       <textarea id="step2-output" rows="3" value={data.step2Output} onChange={e=>setData(p=>({...p,step2Output:e.target.value}))} onBlur={e=>saveStep2(e.target.value)} placeholder="Step-2 का वास्तविक परिणाम यहाँ लिखें" />
