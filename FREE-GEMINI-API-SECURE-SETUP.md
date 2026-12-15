@@ -16,7 +16,7 @@
 The deployment must have these server-side environment variables:
 - `GEMINI_API_KEY` — the AI Studio key; mark as Encrypted/Sensitive.
 - `AI_GURUJI_ACCESS_CODE` — a separate random owner access code of at least 24 characters; mark as Encrypted/Sensitive.
-- Optional `GEMINI_MODEL` — defaults to `gemini-2.5-flash`. Do not switch to a paid-only model.
+- Optional `GEMINI_MODEL` — defaults to `gemini-3.5-flash-lite`. Do not switch to a paid-only model.
 
 Add them in the AI Guruji Vercel project settings under Settings → Environment Variables. Set Production and Preview only when the corresponding branch/deployment is intended to use the free key. Do not add them to unrelated projects. Redeploy after saving.
 
