@@ -30,6 +30,9 @@ export class AIGurujiEngine {
     this.now = now;
     this.state = { version: 1, running: false, tasks: [], events: [] };
     this.busy = false;
+    this.workerTimer = null;
+    this.workerRunning = false;
+    this.workerIntervalMs = 1000;
   }
 
   async start() {
@@ -42,10 +45,32 @@ export class AIGurujiEngine {
   }
 
   async stop() {
+    this.stopWorker();
     this.state.running = false;
     this.#event("ENGINE_STOPPED");
     await this.#save();
     return this.snapshot();
+  }
+
+  startWorker({ intervalMs = 1000 } = {}) {
+    if (!this.state.running) throw new Error("Engine must be started before its worker");
+    if (!Number.isFinite(intervalMs) || intervalMs < 50) throw new RangeError("Worker interval must be at least 50ms");
+    if (this.workerRunning) return false;
+    this.workerRunning = true;
+    this.workerIntervalMs = intervalMs;
+    this.#event("WORKER_STARTED", { intervalMs });
+    this.#scheduleWorker(0);
+    return true;
+  }
+
+  stopWorker() {
+    if (!this.workerRunning) return false;
+    this.workerRunning = false;
+    if (this.workerTimer !== null) clearTimeout(this.workerTimer);
+    this.workerTimer = null;
+    this.#event("WORKER_STOPPED");
+    void this.#save();
+    return true;
   }
 
   registerHandler(type, handler) {
@@ -99,6 +124,21 @@ export class AIGurujiEngine {
   }
 
   snapshot() { return structuredClone(this.state); }
+
+  #scheduleWorker(delay = this.workerIntervalMs) {
+    if (!this.workerRunning) return;
+    this.workerTimer = setTimeout(async () => {
+      this.workerTimer = null;
+      if (!this.workerRunning) return;
+      try {
+        await this.runNext({ source: "local-worker" });
+      } catch (error) {
+        this.#event("WORKER_ERROR", { error: String(error?.message || error) });
+        await this.#save();
+      }
+      this.#scheduleWorker();
+    }, delay);
+  }
 
   #event(type, details = {}) {
     this.state.events.push({ type, at: this.now(), ...details });
