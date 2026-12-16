@@ -100,10 +100,16 @@ export default function EngineOperations() {
         receiptCount: safeStorage.readJSON('ai-guruji-page-receipts-v1', []).value.length || 0,
         online: navigator.onLine
       }));
-      await engine.enqueue({ type: 'dashboard.diagnostic', payload: {}, id: 'dashboard-diagnostic-' + Date.now() });
-      const result = await engine.runNext();
+      const diagnosticId = 'dashboard-diagnostic-' + Date.now();
+      await engine.enqueue({ type: 'dashboard.diagnostic', payload: {}, id: diagnosticId });
+      const deadline = Date.now() + 3000;
+      let result = engine.snapshot().tasks.find(task => task.id === diagnosticId);
+      while (result?.status !== 'complete' && result?.status !== 'failed' && result?.status !== 'blocked' && Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+        result = engine.snapshot().tasks.find(task => task.id === diagnosticId);
+      }
       setSnapshot(engine.snapshot());
-      if (result?.status !== 'complete') throw new Error(result?.error || 'Diagnostic did not complete');
+      if (result?.status !== 'complete') throw new Error(result?.error || 'Diagnostic timed out or did not complete');
       setEngineInfo('डायग्नोस्टिक सफल: स्थानीय स्टोरेज, ट्रैकर, रसीद और इंटरनेट संकेत पढ़े गए।');
       setError('');
     } catch (err) {
