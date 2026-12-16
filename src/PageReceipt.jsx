@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadPageReceipts, savePageReceipts } from './pageReceiptLogic';
+import GitHubReportSync from './GitHubReportSync';
 
 export default function PageReceipt() {
   const [items, setItems] = useState(() => loadPageReceipts().value);
@@ -26,6 +27,7 @@ export default function PageReceipt() {
     </div>
     <p className="demo-note">हर पेज की पिछली स्थिति और प्रमाण यहाँ दिखेंगे। टेस्ट के बिना COMPLETE नहीं होगा।</p>
     {saveError && <p className="save-error" role="alert">Save error: {saveError}</p>}
+    <GitHubReportSync />
     <div className="planner-list">
       {items.map(item => <article className="platform-card" key={item.id} style={{alignItems:'flex-start', marginBottom:10}}>
         <span className="platform-icon">{item.id.slice(-2)}</span>
