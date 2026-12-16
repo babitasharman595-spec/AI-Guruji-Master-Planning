@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
 import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
+import { attachTrackerWindow, isValidTrackerBinding } from './masterTrackerIdBinder';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
 const INTERVALS = [5, 15, 30];
@@ -9,6 +10,7 @@ const iso = () => new Date().toISOString();
 const makeTicketId = () => 'TKT-' + new Date().toISOString().slice(0,10).replaceAll('-', '') + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
 const initial = {
   ticketId: makeTicketId(),
+  trackerBinding: attachTrackerWindow(),
   intervalMinutes: 30, mode: 'MANUAL', running: false, startedAt: null,
   nextTriggerAt: null, lastCheckAt: null, lastTriggerAt: null,
   ticketStatus: 'OPEN', step2Output: '', step3Status: 'BLOCKED',
@@ -20,7 +22,13 @@ const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
   typeof v.step2Output === 'string' && Array.isArray(v.events) &&
   (v.elapsedMs === undefined || (Number.isFinite(v.elapsedMs) && v.elapsedMs >= 0)) &&
   [v.startedAt, v.nextTriggerAt, v.lastCheckAt, v.lastTriggerAt, v.lastTargetAt].every(x => x == null || (typeof x === 'string' && Number.isFinite(Date.parse(x)))));
-const load = () => { const value = safeStorage.readJSON(KEY, initial, valid).value; return { ...value, ticketId: value.ticketId || makeTicketId(), receiptStatus: value.receiptStatus || 'IN PROGRESS' }; };
+const load = () => {
+  const value = safeStorage.readJSON(KEY, initial, valid).value;
+  const trackerBinding = isValidTrackerBinding(value.trackerBinding)
+    ? value.trackerBinding
+    : attachTrackerWindow(value.startedAt || iso());
+  return { ...value, trackerBinding, ticketId: value.ticketId || makeTicketId(), receiptStatus: value.receiptStatus || 'IN PROGRESS' };
+};
 const stamp = value => value ? new Date(value).toLocaleString('hi-IN', { dateStyle:'short', timeStyle:'short' }) : 'अभी नहीं';
 const duration = ms => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -115,6 +123,12 @@ export default function TriggerTicketTracker() {
     </div>
     <div className="ticket-block">
       <h3>PAGE-4 · Ticket #{data.ticketId}</h3>
+      <div className="demo-note">
+        <strong>Master Ticket:</strong> {data.trackerBinding.masterTicketId} · <strong>Bound Page-4 ID:</strong> {data.trackerBinding.page4TicketId}<br />
+        <strong>Tracker Entry:</strong> {data.trackerBinding.entryId}<br />
+        <strong>Tracking Window:</strong> {data.trackerBinding.windowHours} · समाप्ति: {stamp(data.trackerBinding.window30hEnd)}<br />
+        <strong>पुराना समय (reference only):</strong> Master {data.trackerBinding.referenceSnapshot.masterElapsed} · Page-4 {data.trackerBinding.referenceSnapshot.page4Elapsed}
+      </div>
       <p>Ticket स्थिति: <b>{data.ticketStatus}</b> · Step-3: <b>{data.step3Status}</b></p>
       <label htmlFor="step2-output">Step-2 का परिणाम / Output</label>
       <textarea id="step2-output" rows="3" value={data.step2Output} onChange={e=>setData(p=>({...p,step2Output:e.target.value}))} onBlur={e=>saveStep2(e.target.value)} placeholder="Step-2 का वास्तविक परिणाम यहाँ लिखें" />
