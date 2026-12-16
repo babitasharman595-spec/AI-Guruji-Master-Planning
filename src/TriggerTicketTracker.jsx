@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
-import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
+import { calculateSpeedGap, canAdvanceStep3, canCompleteStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
@@ -12,6 +12,7 @@ const initial = {
   intervalMinutes: 30, mode: 'MANUAL', running: false, startedAt: null,
   nextTriggerAt: null, lastCheckAt: null, lastTriggerAt: null,
   ticketStatus: 'OPEN', step2Output: '', step3Status: 'BLOCKED',
+  step3Evidence: { testName: '', reference: '', result: 'PENDING', recordedAt: null },
   receiptStatus: 'IN PROGRESS', elapsedMs: 0, events: [{ at: iso(), text: 'PAGE-3 Trigger Timer और PAGE-4 Ticket Tracker प्रारंभ।' }]
 };
 const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
@@ -20,7 +21,15 @@ const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
   typeof v.step2Output === 'string' && Array.isArray(v.events) &&
   (v.elapsedMs === undefined || (Number.isFinite(v.elapsedMs) && v.elapsedMs >= 0)) &&
   [v.startedAt, v.nextTriggerAt, v.lastCheckAt, v.lastTriggerAt, v.lastTargetAt].every(x => x == null || (typeof x === 'string' && Number.isFinite(Date.parse(x)))));
-const load = () => { const value = safeStorage.readJSON(KEY, initial, valid).value; return { ...value, ticketId: value.ticketId || makeTicketId(), receiptStatus: value.receiptStatus || 'IN PROGRESS' }; };
+const load = () => {
+  const value = safeStorage.readJSON(KEY, initial, valid).value;
+  return {
+    ...value,
+    ticketId: value.ticketId || makeTicketId(),
+    receiptStatus: value.receiptStatus || 'IN PROGRESS',
+    step3Evidence: value.step3Evidence || initial.step3Evidence
+  };
+};
 const stamp = value => value ? new Date(value).toLocaleString('hi-IN', { dateStyle:'short', timeStyle:'short' }) : 'अभी नहीं';
 const duration = ms => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -85,15 +94,27 @@ export default function TriggerTicketTracker() {
   }, [now, data.running, data.startedAt, data.lastCheckAt, data.step2Output]);
   const saveStep2 = value => {
     const ready = canAdvanceStep3(value);
-    log(ready ? 'Step-2 output दर्ज; Step-3 आगे बढ़ सकता है।' : 'Step-2 output खाली; Step-3 BLOCKED रहेगा।', {
+    log(ready ? 'Step-2 output दर्ज; Step-3 शुरू किया जा सकता है।' : 'Step-2 output खाली; Step-3 BLOCKED रहेगा।', {
       step2Output:value, ticketStatus:ready ? 'IN PROGRESS' : 'BLOCKED',
       step3Status:ready ? 'NOT STARTED' : 'BLOCKED'
     });
     setReceipt(ready ? 'IN PROGRESS' : 'BLOCKED');
   };
   const completeStep3 = () => {
-    if (!data.step2Output.trim()) { log('Step-3 रोक दिया गया: Step-2 output खाली है।', { ticketStatus:'BLOCKED', step3Status:'BLOCKED' }); setReceipt('BLOCKED'); return; }
-    log('Step-3 COMPLETE दर्ज।', { ticketStatus:'COMPLETE', step3Status:'COMPLETE' });
+    if (!canAdvanceStep3(data.step2Output)) {
+      log('Step-3 शुरू नहीं हुआ: Step-2 output खाली है।', { ticketStatus:'BLOCKED', step3Status:'BLOCKED' });
+      setReceipt('BLOCKED');
+      return;
+    }
+    const evidence = { ...data.step3Evidence, recordedAt: iso() };
+    if (!canCompleteStep3(data.step2Output, evidence)) {
+      log('Step-3 COMPLETE नहीं हुआ: PASS परीक्षण, परीक्षण नाम और HTTPS प्रमाण लिंक जरूरी हैं।', { ticketStatus:'IN PROGRESS', step3Status:'IN PROGRESS' });
+      setReceipt('IN PROGRESS');
+      return;
+    }
+    log('Step-3 COMPLETE दर्ज; परीक्षण प्रमाण संदर्भ सुरक्षित।', {
+      step3Evidence: evidence, ticketStatus:'COMPLETE', step3Status:'COMPLETE'
+    });
     setReceipt('COMPLETE');
   };
   const events = useMemo(() => data.events.slice().reverse(), [data.events]);
@@ -118,8 +139,20 @@ export default function TriggerTicketTracker() {
       <p>Ticket स्थिति: <b>{data.ticketStatus}</b> · Step-3: <b>{data.step3Status}</b></p>
       <label htmlFor="step2-output">Step-2 का परिणाम / Output</label>
       <textarea id="step2-output" rows="3" value={data.step2Output} onChange={e=>setData(p=>({...p,step2Output:e.target.value}))} onBlur={e=>saveStep2(e.target.value)} placeholder="Step-2 का वास्तविक परिणाम यहाँ लिखें" />
-      {!data.step2Output.trim() && <button type="button" onClick={() => saveStep2(VERIFIED_STEP2_OUTPUT)}>सत्यापित Gemini Step-2 परिणाम भरें</button>}
-      <button onClick={completeStep3} disabled={!canAdvanceStep3(data.step2Output) || data.step3Status === 'COMPLETE'}>Step-3 आगे बढ़ाएँ</button>
+      {!data.step2Output.trim() && <button type="button" onClick={() => saveStep2(VERIFIED_STEP2_OUTPUT)}>स्वीकृत Step-2 योजना भरें</button>}
+      <div className="step3-evidence">
+        <h4>Step-3 परीक्षण प्रमाण</h4>
+        <label htmlFor="step3-test-name">परीक्षण का नाम</label>
+        <input id="step3-test-name" value={data.step3Evidence?.testName || ''} onChange={e=>setData(p=>({...p,step3Evidence:{...p.step3Evidence,testName:e.target.value,recordedAt:null}}))} placeholder="उदाहरण: Web regression test" />
+        <label htmlFor="step3-evidence-url">परीक्षण रिपोर्ट का HTTPS लिंक</label>
+        <input id="step3-evidence-url" type="url" value={data.step3Evidence?.reference || ''} onChange={e=>setData(p=>({...p,step3Evidence:{...p.step3Evidence,reference:e.target.value,result:'PENDING',recordedAt:null}}))} placeholder="https://github.com/.../actions/runs/..." />
+        <label htmlFor="step3-test-result">परीक्षण का परिणाम</label>
+        <select id="step3-test-result" value={data.step3Evidence?.result || 'PENDING'} onChange={e=>setData(p=>({...p,step3Evidence:{...p.step3Evidence,result:e.target.value,recordedAt:null}}))}>
+          <option value="PENDING">अभी परीक्षण नहीं हुआ</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option>
+        </select>
+        <button type="button" onClick={completeStep3} disabled={!canCompleteStep3(data.step2Output, {...data.step3Evidence,recordedAt:iso()}) || data.step3Status === 'COMPLETE'}>प्रमाण दर्ज करें और Step-3 पूरा करें</button>
+        <p className="demo-note">नोट: यह लिंक और परिणाम रिकॉर्ड करता है; लिंक की वास्तविक सामग्री की स्वतंत्र जाँच नहीं करता। बिना वास्तविक PASS रिपोर्ट के COMPLETE न चुनें।</p>
+      </div>
       {!canAdvanceStep3(data.step2Output) && <p className="save-error">Step-2 output खाली है — Step-3 BLOCKED रहेगा।</p>}
       <p className="demo-note">आखिरी 30-मिनट जाँच: {stamp(data.lastCheckAt)}</p>
     </div>
