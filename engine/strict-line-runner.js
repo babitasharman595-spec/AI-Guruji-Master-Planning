@@ -79,8 +79,8 @@ export function createStrictLineRunner({
 
 /**
  * Connects the runner to the existing local task engine.
- * It refuses to run while another queued task exists, so it cannot
- * accidentally consume an unrelated task from the engine queue.
+ * It asks the engine to execute the exact task ID it just enqueued,
+ * leaving unrelated queued tasks untouched.
  */
 export function createEngineLineExecutor(
   engine,
@@ -109,16 +109,12 @@ export function createEngineLineExecutor(
     if (!engine.snapshot().running) {
       throw new Error("ENGINE_NOT_STARTED");
     }
-    if (engine.snapshot().tasks.some(task => task.status === "queued")) {
-      throw new Error("ENGINE_QUEUE_NOT_EMPTY");
-    }
-
     const queued = await engine.enqueue({
       type: handlerType,
       payload: { line, step },
       createdBy: "strict-line-runner"
     });
-    const completed = await engine.runNext();
+    const completed = await engine.runNext({}, queued.id);
 
     if (!completed || completed.id !== queued.id) {
       throw new Error("ENGINE_TASK_NOT_EXECUTED");
