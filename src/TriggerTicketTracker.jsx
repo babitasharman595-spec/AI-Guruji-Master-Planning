@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
-import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
+import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, accumulateElapsedMs } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
@@ -45,7 +45,7 @@ export default function TriggerTicketTracker() {
   const start = () => {
     const at = Date.now();
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
-      running: true, elapsedMs: 0, startedAt: new Date(at).toISOString(),
+      running: true, elapsedMs: Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0, startedAt: new Date(at).toISOString(),
       nextTriggerAt: new Date(at + data.intervalMinutes * 60000).toISOString(),
       ticketStatus: 'IN PROGRESS'
     });
@@ -53,7 +53,7 @@ export default function TriggerTicketTracker() {
   };
   const stop = () => {
     const stoppedAt = Date.now();
-    const elapsedMs = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.startedAt ? Math.max(0, stoppedAt - Date.parse(data.startedAt)) : 0);
+    const elapsedMs = accumulateElapsedMs(data.elapsedMs, data.startedAt, stoppedAt);
     log('ट्रिगर टाइमर मैन्युअली रोका। elapsed सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null });
   };
   const trigger = (automatic = false) => {
