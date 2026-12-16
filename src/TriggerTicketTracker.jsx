@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
-import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
+import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, missedTriggerCount } from './triggerTrackerLogic';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
 const INTERVALS = [5, 15, 30];
@@ -53,7 +53,8 @@ export default function TriggerTicketTracker() {
     const at = Date.now();
     const target = data.nextTriggerAt ? Date.parse(data.nextTriggerAt) : (data.startedAt ? Date.parse(data.startedAt) + data.intervalMinutes * 60000 : at);
     const gap = at - target;
-    log((automatic ? 'AUTO' : 'MANUAL') + ' TRIGGER दर्ज। Speed-Gap: ' + (gap >= 0 ? '+' : '') + Math.round(gap/1000) + ' सेकंड।', {
+    const missed = automatic ? missedTriggerCount(gap, data.intervalMinutes) : 0;
+    log((automatic ? 'AUTO' : 'MANUAL') + ' TRIGGER दर्ज। Speed-Gap: ' + (gap >= 0 ? '+' : '') + Math.round(gap/1000) + ' सेकंड।' + (missed > 0 ? ' ऐप बंद या बैकग्राउंड में रहने से ' + missed + ' ट्रिगर छूटे (टाइमर ऐप खुला होने पर ही चलता है)।' : ''), {
       lastTriggerAt: new Date(at).toISOString(), lastTargetAt: new Date(target).toISOString(),
       nextTriggerAt: data.running && data.mode === 'AUTO' ? new Date(at + data.intervalMinutes * 60000).toISOString() : data.nextTriggerAt
     });
@@ -73,7 +74,7 @@ export default function TriggerTicketTracker() {
       ticketStatus: data.step2Output.trim() ? 'IN PROGRESS' : 'BLOCKED',
       step3Status: data.step2Output.trim() ? data.step3Status : 'BLOCKED'
     });
-    if (!data.step2Output.trim()) setReceipt('ERROR');
+    if (!data.step2Output.trim()) setReceipt('BLOCKED');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, data.running, data.startedAt, data.lastCheckAt, data.step2Output]);
   const saveStep2 = value => {
@@ -85,7 +86,7 @@ export default function TriggerTicketTracker() {
     setReceipt('IN PROGRESS');
   };
   const completeStep3 = () => {
-    if (!data.step2Output.trim()) { log('Step-3 रोक दिया गया: Step-2 output खाली है।', { ticketStatus:'BLOCKED', step3Status:'BLOCKED' }); setReceipt('ERROR'); return; }
+    if (!data.step2Output.trim()) { log('Step-3 रोक दिया गया: Step-2 output खाली है।', { ticketStatus:'BLOCKED', step3Status:'BLOCKED' }); setReceipt('BLOCKED'); return; }
     log('Step-3 COMPLETE दर्ज।', { ticketStatus:'COMPLETE', step3Status:'COMPLETE' });
     setReceipt('COMPLETE');
   };
