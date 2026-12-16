@@ -62,10 +62,12 @@ export class AIGurujiEngine {
     return structuredClone(task);
   }
 
-  async runNext(context = {}) {
+  async runNext(context = {}, taskId = null) {
     if (!this.state.running) throw new Error("Engine is not started");
     if (this.busy) return null;
-    const task = this.state.tasks.find(item => item.status === "queued");
+    const task = this.state.tasks.find(item =>
+      item.status === "queued" && (!taskId || item.id === taskId)
+    );
     if (!task) return null;
     const handler = this.handlers.get(task.type);
     if (!handler) {
