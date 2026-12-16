@@ -4,6 +4,7 @@ import EngineOperations from './EngineOperations';
 import HomeOperations from './HomeOperations';
 import Health from './Health';
 import TriggerTicketTracker from './TriggerTicketTracker';
+import LiveProjectStatus from './LiveProjectStatus';
 import { safeStorage, STORAGE_KEYS } from './storage';
 import { isValidStoredData, isValidBackup } from './trackerData';
 
