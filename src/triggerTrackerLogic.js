@@ -1,5 +1,8 @@
 export function calculateSpeedGap(actualAt, targetAt) {
-  return Date.parse(actualAt) - Date.parse(targetAt);
+  const actual = Date.parse(actualAt);
+  const target = Date.parse(targetAt);
+  if (!Number.isFinite(actual) || !Number.isFinite(target)) return null;
+  return actual - target;
 }
 export function canAdvanceStep3(step2Output) {
   return typeof step2Output === 'string' && step2Output.trim().length > 0;
