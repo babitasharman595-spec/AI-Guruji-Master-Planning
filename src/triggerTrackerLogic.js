@@ -11,3 +11,7 @@ export function nextTriggerDeadline(fromMs, intervalMinutes) {
   if (!Number.isFinite(fromMs) || ![5, 15, 30].includes(intervalMinutes)) throw new Error('Invalid trigger interval');
   return fromMs + intervalMinutes * 60 * 1000;
 }
+export function missedTriggerCount(gapMs, intervalMinutes) {
+  if (!Number.isFinite(gapMs) || gapMs <= 0 || !Number.isFinite(intervalMinutes) || intervalMinutes <= 0) return 0;
+  return Math.floor(gapMs / (intervalMinutes * 60 * 1000));
+}
