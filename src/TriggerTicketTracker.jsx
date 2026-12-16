@@ -12,7 +12,7 @@ const initial = {
   ticketId: makeTicketId(),
   trackerBinding: attachTrackerWindow(),
   intervalMinutes: 30, mode: 'MANUAL', running: false, startedAt: null,
-  nextTriggerAt: null, lastCheckAt: null, lastTriggerAt: null,
+  nextTriggerAt: null, nextReminderAt: null, lastReminderAt: null, lastCheckAt: null, lastTriggerAt: null,
   ticketStatus: 'OPEN', step2Output: '', step3Status: 'BLOCKED',
   receiptStatus: 'IN PROGRESS', elapsedMs: 0, events: [{ at: iso(), text: 'PAGE-3 Trigger Timer और PAGE-4 Ticket Tracker प्रारंभ।' }]
 };
@@ -21,7 +21,7 @@ const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
   ['OPEN','IN PROGRESS','BLOCKED','COMPLETE','ERROR'].includes(v.ticketStatus) &&
   typeof v.step2Output === 'string' && Array.isArray(v.events) &&
   (v.elapsedMs === undefined || (Number.isFinite(v.elapsedMs) && v.elapsedMs >= 0)) &&
-  [v.startedAt, v.nextTriggerAt, v.lastCheckAt, v.lastTriggerAt, v.lastTargetAt].every(x => x == null || (typeof x === 'string' && Number.isFinite(Date.parse(x)))));
+  [v.startedAt, v.nextTriggerAt, v.nextReminderAt, v.lastReminderAt, v.lastCheckAt, v.lastTriggerAt, v.lastTargetAt].every(x => x == null || (typeof x === 'string' && Number.isFinite(Date.parse(x)))));
 const load = () => {
   const value = safeStorage.readJSON(KEY, initial, valid).value;
   const trackerBinding = isValidTrackerBinding(value.trackerBinding)
@@ -48,6 +48,7 @@ export default function TriggerTicketTracker() {
   }, [data]);
   const elapsed = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.running && data.startedAt ? Math.max(0, now - Date.parse(data.startedAt)) : 0);
   const remaining = data.nextTriggerAt ? Math.max(0, Date.parse(data.nextTriggerAt) - now) : 0;
+  const reminderRemaining = data.nextReminderAt ? Math.max(0, Date.parse(data.nextReminderAt) - now) : 0;
   const speedGap = data.lastTriggerAt && data.lastTargetAt ? calculateSpeedGap(data.lastTriggerAt, data.lastTargetAt) : null;
   const binderStatus = isValidTrackerBinding(data.trackerBinding) ? 'COMPLETE' : 'BLOCKED';
   const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
@@ -57,6 +58,7 @@ export default function TriggerTicketTracker() {
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
       running: true, elapsedMs: 0, startedAt: new Date(at).toISOString(),
       nextTriggerAt: new Date(at + data.intervalMinutes * 60000).toISOString(),
+      nextReminderAt: new Date(at + 15 * 60000).toISOString(),
       ticketStatus: 'IN PROGRESS'
     });
     setReceipt('IN PROGRESS');
@@ -64,7 +66,7 @@ export default function TriggerTicketTracker() {
   const stop = () => {
     const stoppedAt = Date.now();
     const elapsedMs = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.startedAt ? Math.max(0, stoppedAt - Date.parse(data.startedAt)) : 0);
-    log('ट्रिगर टाइमर मैन्युअली रोका। elapsed सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null });
+    log('ट्रिगर टाइमर रोका। समय और रिमाइंडर रिकॉर्ड सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null, nextReminderAt:null });
   };
   const trigger = (automatic = false) => {
     const at = Date.now();
@@ -81,6 +83,19 @@ export default function TriggerTicketTracker() {
   // trigger intentionally evaluates each one-second clock tick against the persisted deadline.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, data.running, data.mode, data.nextTriggerAt]);
+
+  useEffect(() => {
+    if (!data.running || !data.nextReminderAt || now < Date.parse(data.nextReminderAt)) return;
+    const previousDeadline = Date.parse(data.nextReminderAt);
+    const periodsLate = Math.max(0, Math.floor((now - previousDeadline) / (15 * 60000)));
+    const nextDeadline = previousDeadline + (periodsLate + 1) * 15 * 60000;
+    log('15-मिनट ट्रैकर रिमाइंडर दर्ज। अगला रिमाइंडर: ' + stamp(new Date(nextDeadline).toISOString()), {
+      lastReminderAt: new Date(now).toISOString(),
+      nextReminderAt: new Date(nextDeadline).toISOString()
+    });
+  // रिमाइंडर हर 15 मिनट पर ट्रैकर के अंदर रिकॉर्ड होता है।
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, data.running, data.nextReminderAt]);
   useEffect(() => {
     if (!data.running || !data.startedAt) return;
     const last = data.lastCheckAt ? Date.parse(data.lastCheckAt) : Date.parse(data.startedAt);
@@ -117,6 +132,7 @@ export default function TriggerTicketTracker() {
       <div><small>बीता समय</small><strong>{duration(elapsed)}</strong></div>
       <div><small>अगला ट्रिगर</small><strong>{data.running ? duration(remaining) : 'रुका'}</strong></div>
       <div><small>Speed-Gap</small><strong>{speedGap === null ? '—' : (speedGap >= 0 ? '+' : '') + duration(Math.abs(speedGap))}</strong></div>
+      <div className="tracker-reminder-tag"><small>अगला 15-मिनट रिमाइंडर</small><strong>{data.running ? duration(reminderRemaining) : 'टाइमर शुरू होने पर'}</strong></div>
     </div>
     <p className="demo-note">Speed-Gap = वास्तविक ट्रिगर समय − चुने गए लक्ष्य समय। देर होने पर +, पहले होने पर −।</p>
     <div className="actions trigger-actions">
@@ -127,7 +143,7 @@ export default function TriggerTicketTracker() {
       <h3>PAGE-4 · Ticket #{data.ticketId}</h3>
       <div className="demo-note">
         <strong>Master Ticket:</strong> {data.trackerBinding.masterTicketId} · <strong>Bound Page-4 ID:</strong> {data.trackerBinding.page4TicketId}<br />
-        <strong>Tracker Binder:</strong> {binderStatus} · <strong>Window Status:</strong> {windowStatus}<br />
+        <strong>Tracker Update:</strong> {binderStatus === 'COMPLETE' ? '100%' : 'जाँच जारी'} · <strong>Binder:</strong> {binderStatus} · <strong>Window:</strong> {windowStatus}<br />
         <strong>Tracker Entry:</strong> {data.trackerBinding.entryId}<br />
         <strong>Tracking Window:</strong> {data.trackerBinding.windowHours}<br />
         <strong>24 घंटे का न्यूनतम समय:</strong> {stamp(data.trackerBinding.window24hEnd)}<br />
@@ -140,6 +156,7 @@ export default function TriggerTicketTracker() {
       {!data.step2Output.trim() && <button type="button" onClick={() => saveStep2(VERIFIED_STEP2_OUTPUT)}>सत्यापित Gemini Step-2 परिणाम भरें</button>}
       <button onClick={completeStep3} disabled={!canAdvanceStep3(data.step2Output) || data.step3Status === 'COMPLETE'}>Step-3 आगे बढ़ाएँ</button>
       {!canAdvanceStep3(data.step2Output) && <p className="save-error">Step-2 output खाली है — Step-3 BLOCKED रहेगा।</p>}
+      <p className="demo-note">अगला 15-मिनट रिमाइंडर: {stamp(data.nextReminderAt)} · पिछला: {stamp(data.lastReminderAt)}</p>
       <p className="demo-note">आखिरी 30-मिनट जाँच: {stamp(data.lastCheckAt)}</p>
     </div>
     {error && <p className="save-error" role="alert">{error}</p>}
