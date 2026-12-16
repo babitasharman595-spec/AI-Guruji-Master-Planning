@@ -157,9 +157,10 @@ export default function App() {
       if (!isValidBackup(parsed)) {
         throw new Error('बैकअप का प्रारूप या काम का रिकॉर्ड सही नहीं है। मूल सूची सुरक्षित रखी गई है।');
       }
+      const backupData = parsed.app === 'AI Guruji' ? parsed.data : parsed;
       if (!window.confirm('मौजूदा सूची की जगह बैकअप की सूची लोड करें? पहले वर्तमान सूची का बैकअप डाउनलोड कर लें।')) return;
-      setData({ tasks: parsed.tasks });
-      setActiveId(parsed.tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
+      setData({ tasks: backupData.tasks });
+      setActiveId(backupData.tasks.find(t => t.startedAt && !t.endedAt)?.id || null);
       setSaveError('');
     } catch (error) {
       setSaveError(error?.message || 'बैकअप पढ़ा नहीं जा सका।');
