@@ -4,7 +4,8 @@ import {
   MASTER_TRACKER_BOUND_IDS,
   attachTrackerWindow,
   createTrackerEntryId,
-  isValidTrackerBinding
+  isValidTrackerBinding,
+  getTrackerWindowStatus
 } from './masterTrackerIdBinder.js';
 
 test('binds the supplied Master and Page-4 ticket references', () => {
