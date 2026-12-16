@@ -51,3 +51,10 @@ Last verified: 2026-12-16
 
 ## Status rules
 A source change is not a deployment. A successful CI build is not proof of phone installation or live connector operation. Mark each item complete only with its own evidence.
+
+
+## 2026-12-16 Android build correction
+- Latest observed Android run #11 failed before npm install because `sdkmanager` was not on PATH (exit 127).
+- Corrected workflow to initialize Android SDK with `android-actions/setup-android@v3` before invoking `sdkmanager` to accept licenses and install platform-tools, Android 35, and build-tools 35.0.0.
+- Fix commit: 27bd47bb90f5d5bb6c3a65ac8f15be002b896bdd.
+- APK is not yet produced; latest workflow run has not appeared in GitHub Actions at the time of this note.
