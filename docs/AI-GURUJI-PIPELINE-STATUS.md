@@ -16,6 +16,7 @@ Last verified: 2026-12-16
 - [x] Workflow contains web build, Capacitor project generation, asset sync, debug APK build, and artifact upload steps.
 - [x] First Android run inspected: it stopped at Android SDK setup because the action attempted to install the removed `tools` package; APK build steps were skipped.
 - [x] Android SDK setup updated to request platform-tools, Android 35 platform, and build-tools 35.0.0 explicitly.
+- [x] Replaced the failing SDK setup action with direct `sdkmanager` license acceptance and package installation commands.
 - [ ] Verify a new Android run completes and publishes the APK artifact.
 
 ## Evidence
@@ -29,7 +30,8 @@ Last verified: 2026-12-16
 - First Android run: 49790240496 — failed at `Setup Android SDK`; later steps skipped.
 - Failure detail: `sdkmanager` could not find package `tools`.
 - SDK setup fix commit: 60c9759aafb00ee6ab1a4907d398cc43422d4cda
-- Retry run: not yet returned by GitHub at the time of this update.
+- Direct SDK manager fix commit: d2eda7c6a2dbcbc942e163d95a97377f69ebdff5
+- New workflow run: not yet returned by GitHub for the latest commit.
 - APK artifact: not yet available.
 
 ## Remaining
