@@ -35,3 +35,27 @@ test("handler failures are recorded without crashing the engine", async () => {
   assert.equal(result.status, "failed");
   assert.equal(result.error, "expected failure");
 });
+
+
+test("engine restart marks in-flight tasks interrupted and never auto-runs them", async () => {
+  const store = new MemoryStore();
+  const first = new AIGurujiEngine({
+    store,
+    handlers: { slow: async () => "should not be repeated" }
+  });
+  await first.start();
+  await first.enqueue({ type: "slow", id: "in-flight" });
+  // Simulate a process ending after the task was persisted as running.
+  first.state.tasks[0].status = "running";
+  first.state.tasks[0].startedAt = "2026-12-16T10:00:00.000Z";
+  await store.save(first.snapshot());
+
+  const restarted = new AIGurujiEngine({ store });
+  await restarted.start();
+  const task = restarted.snapshot().tasks[0];
+  assert.equal(task.status, "interrupted");
+  assert.match(task.error, /owner review/i);
+  assert.equal(await restarted.runNext(), null);
+  assert.equal(restarted.snapshot().tasks[0].status, "interrupted");
+  assert.ok(restarted.snapshot().events.some(event => event.type === "TASKS_INTERRUPTED_ON_RESTART"));
+});
