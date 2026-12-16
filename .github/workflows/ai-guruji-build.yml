@@ -78,7 +78,20 @@ jobs:
         run: npx cap sync android
       - name: Assemble debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Android Gradle build attempt $attempt/3"
+            if ./gradlew --no-daemon --refresh-dependencies assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency resolution/build failed; retrying after 20 seconds."
+              sleep 20
+            fi
+          done
+          echo "ERROR: Android Gradle build failed after 3 attempts."
+          exit 1
       - name: Print APK SHA-256
         run: sha256sum android/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload debug APK
