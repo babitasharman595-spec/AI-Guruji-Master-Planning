@@ -44,6 +44,15 @@ export default function TriggerTicketTracker() {
   const setReceipt = status => setData(prev => ({ ...prev, receiptStatus: status }));
   const [error, setError] = useState('');
   const [notificationState, setNotificationState] = useState('अलर्ट अनुमति जाँचें');
+  const [copyState, setCopyState] = useState('');
+  const copyTrackerId = async (label, value) => {
+    try {
+      await navigator.clipboard.writeText(String(value));
+      setCopyState(label + ' कॉपी हो गई');
+    } catch {
+      setCopyState('कॉपी अनुमति उपलब्ध नहीं; ID को दबाकर चुनें।');
+    }
+  };
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(id); }, []);
   useEffect(() => {
     const result = safeStorage.writeJSON(KEY, data);
@@ -178,11 +187,14 @@ export default function TriggerTicketTracker() {
       <button disabled={data.mode === 'AUTO' && data.running} onClick={()=>trigger(false)}>Manual Trigger दर्ज करें</button>
     </div>
     <div className="ticket-block">
-      <h3>PAGE-4 · Ticket #{data.ticketId}</h3>
+      <h3>PAGE-4 · Ticket Tracker</h3>
       <div className="demo-note">
-        <strong>Master Ticket:</strong> {data.trackerBinding.masterTicketId} · <strong>Bound Page-4 ID:</strong> {data.trackerBinding.page4TicketId}<br />
-        <strong>Tracker Update:</strong> {binderStatus === 'COMPLETE' ? '100%' : 'जाँच जारी'} · <strong>Binder:</strong> {binderStatus} · <strong>Window:</strong> {windowStatus}<br />
-        <strong>Tracker Entry:</strong> {data.trackerBinding.entryId}<br />
+        <div><strong>Master Ticket ID:</strong> <code>{data.trackerBinding.masterTicketId}</code> <button type="button" onClick={() => copyTrackerId('Master Ticket ID', data.trackerBinding.masterTicketId)}>कॉपी</button></div>
+        <div><strong>Page-4 Ticket ID:</strong> <code>{data.trackerBinding.page4TicketId}</code> <button type="button" onClick={() => copyTrackerId('Page-4 Ticket ID', data.trackerBinding.page4TicketId)}>कॉपी</button></div>
+        <div><strong>Current Ticket ID:</strong> <code>{data.ticketId}</code> <button type="button" onClick={() => copyTrackerId('Current Ticket ID', data.ticketId)}>कॉपी</button></div>
+        <div><strong>Tracker Update:</strong> {binderStatus === 'COMPLETE' ? '100%' : 'जाँच जारी'} · <strong>Binder:</strong> {binderStatus} · <strong>Window:</strong> {windowStatus}</div>
+        <div><strong>Tracker Entry:</strong> <code>{data.trackerBinding.entryId}</code> <button type="button" onClick={() => copyTrackerId('Tracker Entry ID', data.trackerBinding.entryId)}>कॉपी</button></div>
+        {copyState && <p role="status">{copyState}</p>}
         <strong>Tracking Window:</strong> {data.trackerBinding.windowHours}<br />
         <strong>24 घंटे का न्यूनतम समय:</strong> {stamp(data.trackerBinding.window24hEnd)}<br />
         <strong>30 घंटे की अधिकतम सीमा:</strong> {stamp(data.trackerBinding.window30hEnd)}<br />
