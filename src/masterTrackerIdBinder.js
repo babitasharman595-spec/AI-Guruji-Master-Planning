@@ -53,3 +53,14 @@ export function isValidTrackerBinding(value) {
     Date.parse(value.window30hEnd) > Date.parse(value.window24hEnd)
   );
 }
+
+export function getTrackerWindowStatus(binding, now = Date.now()) {
+  if (!isValidTrackerBinding(binding) || !Number.isFinite(now)) return 'NOT VERIFIED';
+  const start = Date.parse(binding.windowStart);
+  const minimumEnd = Date.parse(binding.window24hEnd);
+  const maximumEnd = Date.parse(binding.window30hEnd);
+  if (now < start) return 'NOT STARTED';
+  if (now < minimumEnd) return 'MINIMUM WINDOW RUNNING';
+  if (now < maximumEnd) return '24H MINIMUM REACHED';
+  return '30H LIMIT REACHED';
+}
