@@ -3,6 +3,9 @@ import { safeStorage } from './storage';
 import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
 import { attachTrackerWindow, isValidTrackerBinding, getTrackerWindowStatus } from './masterTrackerIdBinder';
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { buildTrackerReminderNotifications, TRACKER_NOTIFICATION_IDS, TRACKER_REMINDER_COUNT } from './trackerNotifications';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
 const INTERVALS = [5, 15, 30];
@@ -40,6 +43,7 @@ export default function TriggerTicketTracker() {
   const receipt = data.receiptStatus || 'IN PROGRESS';
   const setReceipt = status => setData(prev => ({ ...prev, receiptStatus: status }));
   const [error, setError] = useState('');
+  const [notificationState, setNotificationState] = useState('अलर्ट अनुमति जाँचें');
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(id); }, []);
   useEffect(() => {
     const result = safeStorage.writeJSON(KEY, data);
@@ -53,20 +57,50 @@ export default function TriggerTicketTracker() {
   const binderStatus = isValidTrackerBinding(data.trackerBinding) ? 'COMPLETE' : 'BLOCKED';
   const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
   const log = (text, patch = {}) => setData(prev => ({ ...prev, ...patch, events: [...prev.events, { at: iso(), text }] }));
-  const start = () => {
+  const start = async () => {
     const at = Date.now();
+    const firstReminderAt = new Date(at + 15 * 60000).toISOString();
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
       running: true, elapsedMs: 0, startedAt: new Date(at).toISOString(),
       nextTriggerAt: new Date(at + data.intervalMinutes * 60000).toISOString(),
-      nextReminderAt: new Date(at + 15 * 60000).toISOString(),
+      nextReminderAt: firstReminderAt,
       ticketStatus: 'IN PROGRESS'
     });
     setReceipt('IN PROGRESS');
+    if (!Capacitor.isNativePlatform()) {
+      setNotificationState('मोबाइल ऐप में अलर्ट अनुमति सक्रिय करें');
+      return;
+    }
+    try {
+      let permission = await LocalNotifications.checkPermissions();
+      if (permission.display !== 'granted') permission = await LocalNotifications.requestPermissions();
+      if (permission.display !== 'granted') {
+        setNotificationState('अलर्ट अनुमति आवश्यक');
+        return;
+      }
+      await LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) });
+      await LocalNotifications.schedule({
+        notifications: buildTrackerReminderNotifications({
+          ticketId: data.ticketId,
+          firstAt: firstReminderAt,
+          count: TRACKER_REMINDER_COUNT
+        })
+      });
+      setNotificationState('120 अलर्ट शेड्यूल · हर 15 मिनट · 30 घंटे');
+      log('Tracker और Ticket के 120 मोबाइल अलर्ट शेड्यूल किए गए।', {});
+    } catch (notificationError) {
+      setNotificationState('अलर्ट सेटअप जाँचें');
+      setError(notificationError?.message || 'मोबाइल अलर्ट सेट नहीं हो सका।');
+    }
   };
   const stop = () => {
     const stoppedAt = Date.now();
     const elapsedMs = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.startedAt ? Math.max(0, stoppedAt - Date.parse(data.startedAt)) : 0);
     log('ट्रिगर टाइमर रोका। समय और रिमाइंडर रिकॉर्ड सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null, nextReminderAt:null });
+    if (Capacitor.isNativePlatform()) {
+      LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) }).catch(() => {});
+      setNotificationState('अलर्ट रोक दिए गए');
+    }
   };
   const trigger = (automatic = false) => {
     const at = Date.now();
@@ -157,6 +191,7 @@ export default function TriggerTicketTracker() {
       <button onClick={completeStep3} disabled={!canAdvanceStep3(data.step2Output) || data.step3Status === 'COMPLETE'}>Step-3 आगे बढ़ाएँ</button>
       {!canAdvanceStep3(data.step2Output) && <p className="save-error">Step-2 output खाली है — Step-3 BLOCKED रहेगा।</p>}
       <p className="demo-note">अगला 15-मिनट रिमाइंडर: {stamp(data.nextReminderAt)} · पिछला: {stamp(data.lastReminderAt)}</p>
+      <p className="demo-note">मोबाइल अलर्ट: {notificationState}</p>
       <p className="demo-note">आखिरी 30-मिनट जाँच: {stamp(data.lastCheckAt)}</p>
     </div>
     {error && <p className="save-error" role="alert">{error}</p>}
