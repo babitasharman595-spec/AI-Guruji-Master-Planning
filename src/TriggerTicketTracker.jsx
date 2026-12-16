@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
 import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
+import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
 const INTERVALS = [5, 15, 30];
@@ -11,12 +12,14 @@ const initial = {
   intervalMinutes: 30, mode: 'MANUAL', running: false, startedAt: null,
   nextTriggerAt: null, lastCheckAt: null, lastTriggerAt: null,
   ticketStatus: 'OPEN', step2Output: '', step3Status: 'BLOCKED',
-  receiptStatus: 'IN PROGRESS', events: [{ at: iso(), text: 'PAGE-3 Trigger Timer और PAGE-4 Ticket Tracker प्रारंभ।' }]
+  receiptStatus: 'IN PROGRESS', elapsedMs: 0, events: [{ at: iso(), text: 'PAGE-3 Trigger Timer और PAGE-4 Ticket Tracker प्रारंभ।' }]
 };
 const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
   ['MANUAL','AUTO'].includes(v.mode) && typeof v.running === 'boolean' &&
   ['OPEN','IN PROGRESS','BLOCKED','COMPLETE','ERROR'].includes(v.ticketStatus) &&
-  typeof v.step2Output === 'string' && Array.isArray(v.events));
+  typeof v.step2Output === 'string' && Array.isArray(v.events) &&
+  (v.elapsedMs === undefined || (Number.isFinite(v.elapsedMs) && v.elapsedMs >= 0)) &&
+  [v.startedAt, v.nextTriggerAt, v.lastCheckAt, v.lastTriggerAt, v.lastTargetAt].every(x => x == null || (typeof x === 'string' && Number.isFinite(Date.parse(x)))));
 const load = () => { const value = safeStorage.readJSON(KEY, initial, valid).value; return { ...value, ticketId: value.ticketId || makeTicketId(), receiptStatus: value.receiptStatus || 'IN PROGRESS' }; };
 const stamp = value => value ? new Date(value).toLocaleString('hi-IN', { dateStyle:'short', timeStyle:'short' }) : 'अभी नहीं';
 const duration = ms => {
@@ -35,20 +38,24 @@ export default function TriggerTicketTracker() {
     if (!result.ok) { setError(result.error || 'रिकॉर्ड सेव नहीं हुआ'); setReceipt('ERROR'); }
     else setError('');
   }, [data]);
-  const elapsed = data.startedAt ? Math.max(0, now - Date.parse(data.startedAt)) : 0;
+  const elapsed = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.running && data.startedAt ? Math.max(0, now - Date.parse(data.startedAt)) : 0);
   const remaining = data.nextTriggerAt ? Math.max(0, Date.parse(data.nextTriggerAt) - now) : 0;
   const speedGap = data.lastTriggerAt && data.lastTargetAt ? calculateSpeedGap(data.lastTriggerAt, data.lastTargetAt) : null;
   const log = (text, patch = {}) => setData(prev => ({ ...prev, ...patch, events: [...prev.events, { at: iso(), text }] }));
   const start = () => {
     const at = Date.now();
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
-      running: true, startedAt: new Date(at).toISOString(),
+      running: true, elapsedMs: 0, startedAt: new Date(at).toISOString(),
       nextTriggerAt: new Date(at + data.intervalMinutes * 60000).toISOString(),
       ticketStatus: 'IN PROGRESS'
     });
     setReceipt('IN PROGRESS');
   };
-  const stop = () => { log('ट्रिगर टाइमर मैनुअली रोका।', { running:false, nextTriggerAt:null }); };
+  const stop = () => {
+    const stoppedAt = Date.now();
+    const elapsedMs = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.startedAt ? Math.max(0, stoppedAt - Date.parse(data.startedAt)) : 0);
+    log('ट्रिगर टाइमर मैन्युअली रोका। elapsed सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null });
+  };
   const trigger = (automatic = false) => {
     const at = Date.now();
     const target = data.nextTriggerAt ? Date.parse(data.nextTriggerAt) : (data.startedAt ? Date.parse(data.startedAt) + data.intervalMinutes * 60000 : at);
@@ -73,7 +80,7 @@ export default function TriggerTicketTracker() {
       ticketStatus: data.step2Output.trim() ? 'IN PROGRESS' : 'BLOCKED',
       step3Status: data.step2Output.trim() ? data.step3Status : 'BLOCKED'
     });
-    if (!data.step2Output.trim()) setReceipt('ERROR');
+    if (!data.step2Output.trim()) setReceipt('BLOCKED');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, data.running, data.startedAt, data.lastCheckAt, data.step2Output]);
   const saveStep2 = value => {
@@ -82,10 +89,10 @@ export default function TriggerTicketTracker() {
       step2Output:value, ticketStatus:ready ? 'IN PROGRESS' : 'BLOCKED',
       step3Status:ready ? 'NOT STARTED' : 'BLOCKED'
     });
-    setReceipt('IN PROGRESS');
+    setReceipt(ready ? 'IN PROGRESS' : 'BLOCKED');
   };
   const completeStep3 = () => {
-    if (!data.step2Output.trim()) { log('Step-3 रोक दिया गया: Step-2 output खाली है।', { ticketStatus:'BLOCKED', step3Status:'BLOCKED' }); setReceipt('ERROR'); return; }
+    if (!data.step2Output.trim()) { log('Step-3 रोक दिया गया: Step-2 output खाली है।', { ticketStatus:'BLOCKED', step3Status:'BLOCKED' }); setReceipt('BLOCKED'); return; }
     log('Step-3 COMPLETE दर्ज।', { ticketStatus:'COMPLETE', step3Status:'COMPLETE' });
     setReceipt('COMPLETE');
   };
@@ -111,6 +118,7 @@ export default function TriggerTicketTracker() {
       <p>Ticket स्थिति: <b>{data.ticketStatus}</b> · Step-3: <b>{data.step3Status}</b></p>
       <label htmlFor="step2-output">Step-2 का परिणाम / Output</label>
       <textarea id="step2-output" rows="3" value={data.step2Output} onChange={e=>setData(p=>({...p,step2Output:e.target.value}))} onBlur={e=>saveStep2(e.target.value)} placeholder="Step-2 का वास्तविक परिणाम यहाँ लिखें" />
+      {!data.step2Output.trim() && <button type="button" onClick={() => saveStep2(VERIFIED_STEP2_OUTPUT)}>सत्यापित Gemini Step-2 परिणाम भरें</button>}
       <button onClick={completeStep3} disabled={!canAdvanceStep3(data.step2Output) || data.step3Status === 'COMPLETE'}>Step-3 आगे बढ़ाएँ</button>
       {!canAdvanceStep3(data.step2Output) && <p className="save-error">Step-2 output खाली है — Step-3 BLOCKED रहेगा।</p>}
       <p className="demo-note">आखिरी 30-मिनट जाँच: {stamp(data.lastCheckAt)}</p>
