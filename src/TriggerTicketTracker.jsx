@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
 import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
-import { attachTrackerWindow, isValidTrackerBinding } from './masterTrackerIdBinder';
+import { attachTrackerWindow, isValidTrackerBinding, getTrackerWindowStatus } from './masterTrackerIdBinder';
 
 const KEY = 'ai-guruji-trigger-ticket-v1';
 const INTERVALS = [5, 15, 30];
@@ -48,7 +48,7 @@ export default function TriggerTicketTracker() {
   }, [data]);
   const elapsed = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.running && data.startedAt ? Math.max(0, now - Date.parse(data.startedAt)) : 0);
   const remaining = data.nextTriggerAt ? Math.max(0, Date.parse(data.nextTriggerAt) - now) : 0;
-  const speedGap = data.lastTriggerAt && data.lastTargetAt ? calculateSpeedGap(data.lastTriggerAt, data.lastTargetAt) : null;
+  const speedGap = data.lastTriggerAt && data.lastTargetAt ? calculateSpeedGap(data.lastTriggerAt, data.lastTargetAt) : null;\n  const binderStatus = isValidTrackerBinding(data.trackerBinding) ? 'COMPLETE' : 'BLOCKED';\n  const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
   const log = (text, patch = {}) => setData(prev => ({ ...prev, ...patch, events: [...prev.events, { at: iso(), text }] }));
   const start = () => {
     const at = Date.now();
