@@ -4,14 +4,17 @@ import { loadPageReceipts, savePageReceipts } from './pageReceiptLogic';
 export default function PageReceipt() {
   const [items, setItems] = useState(() => loadPageReceipts().value);
   const [saved, setSaved] = useState('जाँच जारी');
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     try {
       const result = savePageReceipts(items);
       if (!result.ok) throw new Error(result.error || 'Storage unavailable');
       setSaved(result.verified ? (result.mode === 'MEMORY' ? 'मेमोरी सेव + read-back OK' : 'सेव + read-back VERIFIED') : 'सेव की पुष्टि बाकी');
-    } catch {
+      setSaveError(result.warning || '');
+    } catch (error) {
       setSaved('सेव नहीं हुआ');
+      setSaveError(String(error?.message || error));
     }
   }, [items]);
 
@@ -22,6 +25,7 @@ export default function PageReceipt() {
       <span className="demo-tag">{saved}</span>
     </div>
     <p className="demo-note">हर पेज की पिछली स्थिति और प्रमाण यहाँ दिखेंगे। टेस्ट के बिना COMPLETE नहीं होगा।</p>
+    {saveError && <p className="save-error" role="alert">Save error: {saveError}</p>}
     <div className="planner-list">
       {items.map(item => <article className="platform-card" key={item.id} style={{alignItems:'flex-start', marginBottom:10}}>
         <span className="platform-icon">{item.id.slice(-2)}</span>
