@@ -55,7 +55,6 @@ export default function TriggerTicketTracker() {
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
       running: true, elapsedMs: 0, startedAt: new Date(at).toISOString(),
       nextTriggerAt: new Date(at + data.intervalMinutes * 60000).toISOString(),
-      trackerBinding: attachTrackerWindow(new Date(at).toISOString()),
       ticketStatus: 'IN PROGRESS'
     });
     setReceipt('IN PROGRESS');
