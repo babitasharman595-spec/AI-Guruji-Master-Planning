@@ -78,6 +78,10 @@ export default function TriggerTicketTracker() {
         setNotificationState('अलर्ट अनुमति आवश्यक');
         return;
       }
+      let exactPermission = await LocalNotifications.checkExactNotificationSetting();
+      if (exactPermission.exact_alarm !== 'granted') {
+        exactPermission = await LocalNotifications.changeExactNotificationSetting();
+      }
       await LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) });
       await LocalNotifications.schedule({
         notifications: buildTrackerReminderNotifications({
@@ -86,7 +90,7 @@ export default function TriggerTicketTracker() {
           count: TRACKER_REMINDER_COUNT
         })
       });
-      setNotificationState('120 अलर्ट शेड्यूल · हर 15 मिनट · 30 घंटे');
+      setNotificationState(exactPermission.exact_alarm === 'granted' ? '120 समय-निर्धारित अलर्ट · हर 15 मिनट · 30 घंटे' : '120 अलर्ट शेड्यूल · Android सटीक समय अनुमति दें');
       log('Tracker और Ticket के 120 मोबाइल अलर्ट शेड्यूल किए गए।', {});
     } catch (notificationError) {
       setNotificationState('अलर्ट सेटअप जाँचें');
