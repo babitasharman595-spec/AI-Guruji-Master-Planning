@@ -51,7 +51,11 @@ export default function TriggerTicketTracker() {
     });
     setReceipt('IN PROGRESS');
   };
-  const stop = () => { log('ट्रिगर टाइमर मैनुअली रोका।', { running:false, nextTriggerAt:null }); };
+  const stop = () => {
+    const stoppedAt = Date.now();
+    const elapsedMs = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.startedAt ? Math.max(0, stoppedAt - Date.parse(data.startedAt)) : 0);
+    log('ट्रिगर टाइमर मैन्युअली रोका। elapsed सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null });
+  };
   const trigger = (automatic = false) => {
     const at = Date.now();
     const target = data.nextTriggerAt ? Date.parse(data.nextTriggerAt) : (data.startedAt ? Date.parse(data.startedAt) + data.intervalMinutes * 60000 : at);
