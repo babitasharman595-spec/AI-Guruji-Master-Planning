@@ -64,12 +64,18 @@ test("engine adapter runs only its own verified task", async () => {
   assert.equal(engine.snapshot().tasks[0].status, "complete");
 });
 
-test("engine adapter refuses to consume an unrelated queued task", async () => {
+test("engine adapter executes its own task without consuming unrelated queued tasks", async () => {
   const engine = new AIGurujiEngine({ store: new MemoryStore() });
   await engine.start();
   await engine.enqueue({ type: "unrelated", id: "unrelated-1" });
 
-  const executeLine = createEngineLineExecutor(engine, async () => ({ success: true }));
-  await assert.rejects(executeLine("line", 1), /ENGINE_QUEUE_NOT_EMPTY/);
-  assert.equal(engine.snapshot().tasks[0].status, "queued");
+  const executeLine = createEngineLineExecutor(engine, async (line, step) => ({
+    success: true, line, step
+  }));
+  const result = await executeLine("line", 1);
+  const tasks = engine.snapshot().tasks;
+
+  assert.equal(result.success, true);
+  assert.equal(tasks.find(task => task.id === "unrelated-1").status, "queued");
+  assert.equal(tasks.find(task => task.type === "guruji-strict-line").status, "complete");
 });
