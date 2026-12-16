@@ -48,7 +48,11 @@ export default function TriggerTicketTracker() {
   }, [data]);
   const elapsed = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.running && data.startedAt ? Math.max(0, now - Date.parse(data.startedAt)) : 0);
   const remaining = data.nextTriggerAt ? Math.max(0, Date.parse(data.nextTriggerAt) - now) : 0;
-  const speedGap = data.lastTriggerAt && data.lastTargetAt ? calculateSpeedGap(data.lastTriggerAt, data.lastTargetAt) : null;\n  const binderStatus = isValidTrackerBinding(data.trackerBinding) ? 'COMPLETE' : 'BLOCKED';\n  const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
+  const speedGap = data.lastTriggerAt && data.lastTargetAt ? calculateSpeedGap(data.lastTriggerAt, data.lastTargetAt) : null;
+  const binderStatus = isValidTrackerBinding(data.trackerBinding) ? 'COMPLETE' : 'BLOCKED';
+  const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
+  const binderStatus = isValidTrackerBinding(data.trackerBinding) ? 'COMPLETE' : 'BLOCKED';
+  const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
   const log = (text, patch = {}) => setData(prev => ({ ...prev, ...patch, events: [...prev.events, { at: iso(), text }] }));
   const start = () => {
     const at = Date.now();
@@ -125,8 +129,11 @@ export default function TriggerTicketTracker() {
       <h3>PAGE-4 · Ticket #{data.ticketId}</h3>
       <div className="demo-note">
         <strong>Master Ticket:</strong> {data.trackerBinding.masterTicketId} · <strong>Bound Page-4 ID:</strong> {data.trackerBinding.page4TicketId}<br />
+        <strong>Tracker Binder:</strong> {binderStatus} · <strong>Window Status:</strong> {windowStatus}<br />
         <strong>Tracker Entry:</strong> {data.trackerBinding.entryId}<br />
-        <strong>Tracking Window:</strong> {data.trackerBinding.windowHours} · समाप्ति: {stamp(data.trackerBinding.window30hEnd)}<br />
+        <strong>Tracking Window:</strong> {data.trackerBinding.windowHours}<br />
+        <strong>24 घंटे का न्यूनतम समय:</strong> {stamp(data.trackerBinding.window24hEnd)}<br />
+        <strong>30 घंटे की अधिकतम सीमा:</strong> {stamp(data.trackerBinding.window30hEnd)}<br />
         <strong>पुराना समय (reference only):</strong> Master {data.trackerBinding.referenceSnapshot.masterElapsed} · Page-4 {data.trackerBinding.referenceSnapshot.page4Elapsed}
       </div>
       <p>Ticket स्थिति: <b>{data.ticketStatus}</b> · Step-3: <b>{data.step3Status}</b></p>
