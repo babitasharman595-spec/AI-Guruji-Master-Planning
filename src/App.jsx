@@ -199,14 +199,19 @@ export default function App() {
     </section>
 
     <section className="panel-section planner-card">
-      <div className="section-kicker">AI WORK PLANNER</div>
-      <h2>काम की अगली प्राथमिकताएँ</h2>
+      <div className="section-kicker">AI WORK PLANNER · VERIFIED BUILD RECORD</div>
+      <h2>वास्तविक काम और उनकी स्थिति</h2>
       <ol className="planner-list">
-        <li><span className="planner-number">1</span><div><strong>मुख्य मोबाइल डैशबोर्ड</strong><small>मौजूदा ट्रैकर को सुरक्षित रखते हुए</small></div><b className="state in-progress-label">IN PROGRESS</b></li>
-        <li><span className="planner-number">2</span><div><strong>ऐप बिल्ड और मोबाइल स्क्रीन टेस्ट</strong><small>बिल्ड चलाकर परिणाम दर्ज करना</small></div><b className="state pending">PENDING</b></li>
-        <li><span className="planner-number">3</span><div><strong>Telegram/WhatsApp कनेक्शन जाँच</strong><small>सुरक्षित आधिकारिक अनुमति के बाद</small></div><b className="state neutral">BLOCKED</b></li>
+        <li><span className="planner-number">1</span><div><strong>मास्टर ट्रैकर वेब Preview</strong><small>Vercel Preview READY · HTTP 200 · Production अपरिवर्तित</small></div><b className="state complete">VERIFIED</b></li>
+        <li><span className="planner-number">2</span><div><strong>वेब टेस्ट और Chromium स्क्रीन टेस्ट</strong><small>GitHub Actions Run #185 · टेस्ट और Vite Build पास</small></div><b className="state complete">PASS</b></li>
+        <li><span className="planner-number">3</span><div><strong>Android Debug APK निर्माण</strong><small>GitHub Actions Run #185 · APK Build पास; फोन पर इंस्टॉल/टेस्ट बाकी</small></div><b className="state in-progress-label">BUILD PASS · DEVICE TEST PENDING</b></li>
+        <li><span className="planner-number">4</span><div><strong>Master और Page-4 Ticket ID Binder</strong><small>अलग ID और Copy बटन कोड में शामिल; Preview में उपलब्ध</small></div><b className="state complete">VERIFIED</b></li>
+        <li><span className="planner-number">5</span><div><strong>15-मिनट Android Ticket Alerts</strong><small>120 अलर्ट / 30 घंटे शेड्यूल करने का कोड; फोन अनुमति और वास्तविक अलर्ट टेस्ट बाकी</small></div><b className="state in-progress-label">DEVICE TEST PENDING</b></li>
+        <li><span className="planner-number">6</span><div><strong>GitHub PR #12</strong><small>Draft और unmerged; Production में बदलाव नहीं किया गया</small></div><b className="state pending">REVIEW PENDING</b></li>
+        <li><span className="planner-number">7</span><div><strong>Telegram / WhatsApp कनेक्शन</strong><small>अभी वास्तविक कनेक्शन प्रमाण उपलब्ध नहीं</small></div><b className="state neutral">NOT CONNECTED</b></li>
       </ol>
-      <p className="demo-note">ये AI Guruji की वर्तमान निर्माण प्राथमिकताएँ हैं। स्वचालित काम केवल वास्तविक कनेक्शन और अनुमति मिलने के बाद सक्रिय होगा।</p>
+      <p className="demo-note">स्थिति केवल उपलब्ध CI, GitHub और Vercel प्रमाण पर आधारित है। APK फोन पर जाँचा नहीं गया है। Telegram/WhatsApp स्वतः कनेक्ट नहीं माने जाएँगे।</p>
+      <p className="demo-note"><a href="https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/49782812913" target="_blank" rel="noreferrer">Build प्रमाण · GitHub Actions Run #185</a> · <a href="https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/pull/12" target="_blank" rel="noreferrer">PR #12 स्थिति</a></p>
     </section>
 
     <section className="panel-section">
