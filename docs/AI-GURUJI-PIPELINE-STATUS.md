@@ -13,7 +13,10 @@ Last verified: 2026-12-16
 - [x] GitHub Actions test job passed.
 - [x] Web production build command passed in CI.
 - [x] Android APK build workflow added on the working branch.
-- [x] Workflow builds web assets, generates the Capacitor Android project, syncs assets, builds a debug APK, and uploads the APK artifact if successful.
+- [x] Workflow contains web build, Capacitor project generation, asset sync, debug APK build, and artifact upload steps.
+- [x] First Android run inspected: it stopped at Android SDK setup because the action attempted to install the removed `tools` package; APK build steps were skipped.
+- [x] Android SDK setup updated to request platform-tools, Android 35 platform, and build-tools 35.0.0 explicitly.
+- [ ] Verify a new Android run completes and publishes the APK artifact.
 
 ## Evidence
 - Repository: babitasharman595-spec/AI-Guruji-Master-Planning
@@ -22,10 +25,12 @@ Last verified: 2026-12-16
 - Verified web CI commit: cc40e58aeb7c1813f54d654e4ea29e03d409b16b
 - Web CI run: 49789388749
 - Web CI result: success
-- Android workflow commit: 4f7e5cfbb84e45ccd72d2e760d6304c3ff14cc8a
 - Android workflow file: .github/workflows/ai-guruji-android-apk.yml
-- Android workflow run: not returned by GitHub for the workflow commit at the time of this check.
-- APK artifact: not yet verified or available.
+- First Android run: 49790240496 — failed at `Setup Android SDK`; later steps skipped.
+- Failure detail: `sdkmanager` could not find package `tools`.
+- SDK setup fix commit: 60c9759aafb00ee6ab1a4907d398cc43422d4cda
+- Retry run: not yet returned by GitHub at the time of this update.
+- APK artifact: not yet available.
 
 ## Remaining
 - [ ] Obtain a successful Android workflow run and APK artifact.
