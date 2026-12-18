@@ -4,6 +4,7 @@ import EngineOperations from './EngineOperations';
 import HomeOperations from './HomeOperations';
 import Health from './Health';
 import TriggerTicketTracker from './TriggerTicketTracker';
+import AIStudioPlan from './AIStudioPlan';
 import { safeStorage, STORAGE_KEYS } from './storage';
 import { isValidStoredData, isValidBackup } from './trackerData';
 
@@ -218,6 +219,8 @@ export default function App() {
         <div><strong>पासवर्ड / OTP / सीक्रेट</strong><small>चैट में साझा नहीं करना</small></div>
       </div>
     </section>
+
+    <AIStudioPlan />
 
     <EngineOperations />
 
