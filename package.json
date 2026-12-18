@@ -7,7 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test"
+    "test": "node --test",
+    "capacitor:add:after": "python3 scripts/patch_android_termux.py",
+    "capacitor:sync:after": "python3 scripts/patch_android_termux.py"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
