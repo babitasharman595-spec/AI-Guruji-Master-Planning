@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { safeStorage } from './storage';
-import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck } from './triggerTrackerLogic';
+import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, accumulateElapsedMs } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
 import { attachTrackerWindow, isValidTrackerBinding, getTrackerWindowStatus } from './masterTrackerIdBinder';
 import { Capacitor } from '@capacitor/core';
@@ -70,7 +70,7 @@ export default function TriggerTicketTracker() {
     const at = Date.now();
     const firstReminderAt = new Date(at + 15 * 60000).toISOString();
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
-      running: true, elapsedMs: 0, startedAt: new Date(at).toISOString(),
+      running: true, elapsedMs: Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0, startedAt: new Date(at).toISOString(),
       nextTriggerAt: new Date(at + data.intervalMinutes * 60000).toISOString(),
       nextReminderAt: firstReminderAt,
       ticketStatus: 'IN PROGRESS'
@@ -108,7 +108,7 @@ export default function TriggerTicketTracker() {
   };
   const stop = () => {
     const stoppedAt = Date.now();
-    const elapsedMs = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.startedAt ? Math.max(0, stoppedAt - Date.parse(data.startedAt)) : 0);
+    const elapsedMs = accumulateElapsedMs(data.elapsedMs, data.startedAt, stoppedAt);
     log('ट्रिगर टाइमर रोका। समय और रिमाइंडर रिकॉर्ड सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null, nextReminderAt:null });
     if (Capacitor.isNativePlatform()) {
       LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) }).catch(() => {});
