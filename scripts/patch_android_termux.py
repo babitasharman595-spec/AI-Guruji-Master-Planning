@@ -1,16 +1,31 @@
 #!/usr/bin/env python3
-"""Patch the Capacitor-generated android/ project so AI Guruji can run commands in Termux.
+"""Patch the Capacitor-generated android/ project so AI Guruji can run commands in Termux,
+and restore the fixed debug signing key.
 
-Runs in CI right after `npx cap add android`. Safe to run more than once.
+Runs automatically as a Capacitor CLI hook (package.json: capacitor:add:after / capacitor:sync:after),
+so no change to the GitHub workflow file is needed. Safe to run more than once.
 """
+import base64
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path("android/app/src/main")
 
+# 0) Fixed debug signing key: same signature on every build
+ks_src = pathlib.Path("signing/debug.keystore.b64")
+if ks_src.exists():
+    dest = pathlib.Path.home() / ".android" / "debug.keystore"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(base64.b64decode(ks_src.read_text(encoding="utf-8").strip()))
+    print("Fixed debug keystore restored:", dest)
+else:
+    print("signing/debug.keystore.b64 not found; default debug key will be used")
+
 # 1) AndroidManifest.xml: RUN_COMMAND permission + queries for Termux
 manifest = ROOT / "AndroidManifest.xml"
+if not manifest.exists():
+    sys.exit("android project not generated yet: " + str(manifest))
 text = manifest.read_text(encoding="utf-8")
 if "com.termux.permission.RUN_COMMAND" not in text:
     addition = (
@@ -30,7 +45,11 @@ matches = list(ROOT.glob("java/**/MainActivity.java"))
 if not matches:
     sys.exit("MainActivity.java not found")
 main_activity = matches[0]
-pkg = re.search(r"^package\s+([\w.]+);", main_activity.read_text(encoding="utf-8"), re.M).group(1)
+current = main_activity.read_text(encoding="utf-8")
+if "TermuxBridge" in current:
+    print("MainActivity already patched")
+    sys.exit(0)
+pkg = re.search(r"^package\s+([\w.]+);", current, re.M).group(1)
 
 JAVA = """package __PKG__;
 
