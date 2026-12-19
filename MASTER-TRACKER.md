@@ -250,3 +250,11 @@ No stage switch, reorder, split, replacement or parallel pipeline was made.
 - Preserve BDG_AUTO_POST=true; do not change it.
 - Preserve existing projects, branches, source, backups and data. No original file was overwritten or discarded.
 - Overall completion: NOT CALCULATED. Do not convert CI success into phone acceptance or 100% completion.
+
+
+### Additional artifact inspection — 2026-12-19 08:38 IST
+- **VERIFIED:** PR #12 CI artifact ID 17236390927, name AI-Guruji-debug-APK, ZIP size 3,809,029 bytes, GitHub artifact digest SHA-256 `64bed0f466d3cced1c93a250364daa55eb3a3d3a41c2b6110b04f4c366f45097`, not expired at inspection.
+- **VERIFIED:** Downloaded ZIP contains one app-debug.apk (4,168,094 bytes). ZIP integrity test passed; APK archive has AndroidManifest.xml and 446 entries; SHA-256 of extracted APK is `348040682ea743db720dd423d4505f761c06830cb53a08f3a363a77b5e1db93f`.
+- **PARTIAL:** APK includes META-INF/CERT.RSA, but this runtime did not have apksigner/aapt available, so cryptographic signature verification and package-ID extraction were not independently completed here.
+- **NOT VERIFIED:** This artifact has not been installed or tested on the owner's handset; native reminder notifications and exact alarms remain NOT VERIFIED on device.
+- **CI freshness:** Tracker documentation commit f555581207eebec86611e1a83f0d42e7028bb45c is now the PR #12 head; no workflow run for that documentation-only commit was returned by the current workflow-run lookup. The successful #213 result belongs to preceding code head 462114546bda6ad6ed199ad40ee274f4e42ea193.
