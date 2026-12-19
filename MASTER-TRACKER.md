@@ -198,3 +198,63 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NO PUBLIC ACTION:** No pages/accounts created, no public posts/messages sent, no permissions changed, no paid services activated.
 - **NEXT:** Owner supplies AI Guruji Telegram link; confirms Facebook/Instagram Page/Profile or completes official sign-in; then test WhatsApp link on handset and connect selected social manager after approval.
 - **DEADLINE:** NOT SET. Project remains IN PROGRESS.
+
+
+---
+
+## Master work record — 2026-12-19 08:38 IST
+
+**Record scope:** Existing AI Guruji / India Support, EarnReferIndia and BDG WinGo work. This is an additive checkpoint in the existing master tracker; prior records and project identities are preserved.
+
+### PIPELINE LOCK — unchanged
+The single Owner-approved pipeline remains in this exact order:
+1. Master Tracker + Timer + Android Reminder verification and completion.
+2. AI Guruji core system.
+3. AI automation pipeline.
+4. First Paper Owner + Customer gate (must be verified before Step-2).
+5. EarnReferIndia in order: Vercel → Java/Android → GitHub.
+6. BDG WinGo separately: 30-second and 1-minute games only; Screen Capture/OCR is a distinct deliverable.
+7. Final handover.
+No stage switch, reorder, split, replacement or parallel pipeline was made.
+
+### Evidence and status ledger
+
+| Pipeline stage / ticket | Status | Measurable evidence | Owner / deadline / timer | Next action |
+|---|---|---|---|---|
+| 1. Master Tracker + Timer + Android Reminder / AIJ-001 | PARTIAL | Existing tracker code src/TriggerTicketTracker.jsx, src/triggerTrackerLogic.js and tests present. PR #12 adds 120 Android notifications at 15-minute intervals across 30 hours, Ticket ID in alerts, notification status/countdown, exact-alarm permission and separate copy controls. CI run #213 (50317723742) passed web tests/build/headless Chromium and Android debug APK build/upload; all listed steps succeeded. PR #12 is OPEN, DRAFT, unmerged. | AI assistant: source/CI review. Owner: handset permission and real-device acceptance. Deadline NOT SET. 30-hour reminder window is implemented in PR source, not phone-verified. | Preserve PR #12 draft; verify notification permission/exact-alarm prompt, reboot/force-stop behavior, reminder delivery and ID copy on existing TECNO KL8h / Android 14. Do not claim delivery until phone evidence exists. |
+| 2. AI Guruji core / AIJ-002 | PARTIAL | Existing repository and engine work remain. Prior report says engine bootstrap is not wired into actual dashboard startup; durable Android DB, offline model and provider connections not verified. | AI assistant. Deadline NOT SET. | Continue only after Stage 1 acceptance; retain no-paid and Owner-approval constraints. |
+| 3. AI automation pipeline / AIJ-003 | PARTIAL | Existing planning/source exists; no verified end-to-end connected automation runtime in current evidence. | AI assistant; Owner for external account authorization. Deadline NOT SET. | Verify existing connectors and safe local tasks; no outbound actions without approval. |
+| 4. First Paper Owner + Customer / AIJ-004 | NOT VERIFIED | No current two-party signed/accepted Paper evidence inspected in this run. | Owner + Customer. Deadline NOT SET. | Locate and verify the existing First Paper before proceeding to Step-2. |
+| 5. EarnReferIndia Vercel → Java/Android → GitHub / ERI-PR24 | PARTIAL | Existing PR #24 is OPEN, DRAFT, unmerged; head 3d5d6f2dbd9540e517a548d19c2dc620c3affeb2. Telegram Relay CI and Java Integration compile/smoke CI passed; Panel APK build #169 passed and uploaded three panel APKs. Supabase read-only query confirms public.telegram_relay_updates is still absent. Previous Vercel audit found Telegram env entries but no Supabase URL/service-role entries; no deploy or env mutation. | AI assistant for code/CI. Owner approval required for DB migration, Vercel env/deploy and production relay. Deadline NOT SET. | Keep Vercel first in sequence; resolve authorized server-side configuration and migration approval before live relay test. Then complete Java/device acceptance and GitHub PR review. |
+| 6. BDG WinGo 30s + 1m / BDG-001 | PARTIAL | Existing BDG relay source is limited to forwarding/idempotency proposal; CI passed. BDG_AUTO_POST=true remains required. No official live feed proof in this run. TRX, Xoso, K3 and 5D are OUT OF SCOPE. | AI assistant. Owner approval for production. Deadline NOT SET. | Verify official 30s/1m result source and timestamps; keep server feed independent from handset capture/OCR. No prediction accuracy or live delivery claim without evidence. |
+| 6A. Screen Capture + OCR / BDG-SC-001 | REQUIRED / NOT BUILT | Search of both existing GitHub repository trees found no MediaProjection, screen-capture, screenshot or OCR implementation files. Dropbox searches for tracker, screen-capture and BDG material returned no results. No source/config/setup/dependency/permission/operating-note copy was available to preserve. | AI assistant: design/source inventory. Owner: consent to each handset capture session. Deadline NOT SET. Timer NOT STARTED. | Keep this separate. Proposed safe design: Android MediaProjection with explicit OS consent for every session, visible foreground notification and stop control; capture selected BDG app window where available; run on-device ML Kit OCR, timestamp each observation, mark uncertain OCR NEEDS_REVIEW, and avoid capturing other apps/notifications. Never attempt hidden capture or bypass OS consent. |
+| 7. Final handover / HANDOVER-001 | NOT STARTED | Required evidence across prior stages is incomplete. | AI assistant. Deadline NOT SET. | Produce handover only after stage gates and evidence are complete. |
+
+### Screen Capture/OCR technical assessment (research checked 2026-12-19)
+- Android MediaProjection requires user consent; Android 14+ requires a fresh consent/session token for each capture session. The system exposes active capture and lets the user stop it. Android 15 QPR1 adds a prominent status-bar chip and stops projection on screen lock.
+- A foreground service with the mediaProjection service type is required for modern targets; register MediaProjection.Callback.onStop() and release virtual display/surface.
+- Google ML Kit Text Recognition v2 can perform on-device OCR on images/video and supports bundled or Play-services model delivery. It is a separate OCR stage after capture, not the results feed.
+- Practical limitation: if the BDG app is not open/visible on the phone, this capture path cannot obtain its current screen contents. The server-side official 30s/1m feed must remain the primary independent source; capture/OCR is only a separately consented cross-check when the app is visibly open.
+- Sources: https://developer.android.com/media/grow/media-projection ; https://developer.android.com/reference/android/media/projection/MediaProjectionManager.html ; https://developers.google.com/ml-kit/vision/text-recognition/v2/android
+
+### Run log / exact outputs
+- 2026-12-19 08:38 IST: inspected existing AI Guruji tracker, timer logic and PR #12; confirmed CI run #213 passed both jobs; PR #12 remains draft/unmerged.
+- 2026-12-19 08:38 IST: inspected existing EarnReferIndia PR #24; remains draft/unmerged at head 3d5d6f2dbd9540e517a548d19c2dc620c3affeb2; re-queried Supabase to_regclass('public.telegram_relay_updates'), result NULL (table absent).
+- 2026-12-19 08:38 IST: Dropbox searches for AI Guruji tracker, BDG screen capture/OCR, and EarnReferIndia master record returned zero results.
+- 2026-12-19 08:38 IST: GitHub source-tree search found no screen-capture/OCR implementation in inspected AI Guruji or EarnReferIndia repository trees.
+- 2026-12-19 08:38 IST: public technical documentation reviewed for MediaProjection consent/lifecycle and ML Kit on-device OCR.
+
+### Approval / preservation ledger
+- No production deployment, Supabase migration/schema/RLS change, webhook change, data deletion, channel post, Telegram live forwarding, or paid service activation was performed.
+- Existing PRs remain drafts; no merge was performed.
+- Preserve BDG_AUTO_POST=true; do not change it.
+- Preserve existing projects, branches, source, backups and data. No original file was overwritten or discarded.
+- Overall completion: NOT CALCULATED. Do not convert CI success into phone acceptance or 100% completion.
+
+
+### Additional artifact inspection — 2026-12-19 08:38 IST
+- **VERIFIED:** PR #12 CI artifact ID 17236390927, name AI-Guruji-debug-APK, ZIP size 3,809,029 bytes, GitHub artifact digest SHA-256 `64bed0f466d3cced1c93a250364daa55eb3a3d3a41c2b6110b04f4c366f45097`, not expired at inspection.
+- **VERIFIED:** Downloaded ZIP contains one app-debug.apk (4,168,094 bytes). ZIP integrity test passed; APK archive has AndroidManifest.xml and 446 entries; SHA-256 of extracted APK is `348040682ea743db720dd423d4505f761c06830cb53a08f3a363a77b5e1db93f`.
+- **PARTIAL:** APK includes META-INF/CERT.RSA, but this runtime did not have apksigner/aapt available, so cryptographic signature verification and package-ID extraction were not independently completed here.
+- **NOT VERIFIED:** This artifact has not been installed or tested on the owner's handset; native reminder notifications and exact alarms remain NOT VERIFIED on device.
+- **CI freshness:** Tracker documentation commit f555581207eebec86611e1a83f0d42e7028bb45c is now the PR #12 head; no workflow run for that documentation-only commit was returned by the current workflow-run lookup. The successful #213 result belongs to preceding code head 462114546bda6ad6ed199ad40ee274f4e42ea193.

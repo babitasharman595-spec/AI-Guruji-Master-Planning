@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, nextTriggerDeadline } from './triggerTrackerLogic.js';
+import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, nextTriggerDeadline, accumulateElapsedMs } from './triggerTrackerLogic.js';
 
 test('Speed-Gap is actual trigger time minus target time', () => {
   assert.equal(calculateSpeedGap('2026-12-16T10:05:10.000Z', '2026-12-16T10:05:00.000Z'), 10000);
@@ -24,4 +24,15 @@ test('30-minute safety check respects exact threshold', () => {
 test('timer deadline uses the selected supported interval', () => {
   assert.equal(nextTriggerDeadline(1000, 5), 301000);
   assert.throws(() => nextTriggerDeadline(1000, 7), /Invalid trigger interval/);
+});
+
+test('stopping and resuming preserves previously accumulated elapsed time', () => {
+  const afterFirstRun = accumulateElapsedMs(0, '2026-12-16T10:00:00.000Z', Date.parse('2026-12-16T10:04:00.000Z'));
+  const afterSecondRun = accumulateElapsedMs(afterFirstRun, '2026-12-16T10:10:00.000Z', Date.parse('2026-12-16T10:13:00.000Z'));
+  assert.equal(afterFirstRun, 4 * 60 * 1000);
+  assert.equal(afterSecondRun, 7 * 60 * 1000);
+});
+
+test('invalid resume timestamps do not corrupt accumulated elapsed time', () => {
+  assert.equal(accumulateElapsedMs(1200, 'invalid', 5000), 1200);
 });
