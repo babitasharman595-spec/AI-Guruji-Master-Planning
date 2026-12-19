@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PageReceipt from './PageReceipt';
 import EngineOperations from './EngineOperations';
+import TeamFighter2 from './TeamFighter2';
 import HomeOperations from './HomeOperations';
 import Health from './Health';
 import TriggerTicketTracker from './TriggerTicketTracker';
@@ -220,6 +221,8 @@ export default function App() {
     </section>
 
     <EngineOperations />
+
+    <TeamFighter2 />
 
     <PageReceipt />
 
