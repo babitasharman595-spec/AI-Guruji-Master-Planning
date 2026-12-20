@@ -128,8 +128,14 @@ export default function EngineOperations() {
       setStrictReport(result);
       setSnapshot(engine.snapshot());
       if (result.failed) throw new Error(result.results.at(-1)?.error || 'Strict diagnostic failed');
-      setEngineInfo('चारों जाँचें क्रम से पूरी हुईं और परिणाम सेव हुआ।');
-      setError('');
+      setEngineInfo(result.saved
+        ? 'चारों जाँचें क्रम से पूरी हुईं और परिणाम स्थानीय स्टोरेज में सेव हुआ।'
+        : 'चारों जाँचें पूरी हुईं, लेकिन परिणाम सेव नहीं हुआ: ' + (result.saveError || 'STORAGE_UNAVAILABLE'));
+      if (!result.saved) {
+        setError('जाँच का परिणाम सेव नहीं हुआ: ' + (result.saveError || 'STORAGE_UNAVAILABLE'));
+      } else {
+        setError('');
+      }
     } catch (err) {
       setError(String(err?.message || err));
     }
@@ -149,7 +155,7 @@ export default function EngineOperations() {
       const result = await engine.runNext();
       setSnapshot(engine.snapshot());
       if (result?.status !== 'complete') throw new Error(result?.error || 'Diagnostic did not complete');
-      setEngineInfo('डायग्नोस्टिक सफल: स्थानीय स्टोरेज, ट्रैकर, रसीद और इंटरनेट संकेत पढ़े गए।');
+      setEngineInfo('डायग्नोस्टिक सफल: स्थानीय स्टोरेज, ट्रैकर, रसीद और browser online संकेत पढ़े गए। Browser online संकेत वास्तविक इंटरनेट/API उपलब्धता की पुष्टि नहीं करता।');
       setError('');
     } catch (err) {
       setError(String(err?.message || err));
