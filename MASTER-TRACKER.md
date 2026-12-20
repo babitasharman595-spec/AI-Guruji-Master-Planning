@@ -65,13 +65,11 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NEXT SAFE PATH (approval required before changing package identity):** Keep the old app installed; use the app's text backup/export to preserve user data, create a successor build with a new application ID for side-by-side installation, then restore the text backup into the successor. Alternatively, if the original keystore is found, configure it as a protected GitHub secret and continue same-package updates.
 - **NOT VERIFIED:** Which exact build is currently installed on the user's phone; this diagnosis is conclusive for Run #82 APK versus Run #83 APK.
 
-
 ## AIJ-008 — Approved safe parallel-install continuation (2026-12-14)
 - Owner command `/Continue` authorizes continuing with the safe parallel-install path; preserve the existing app and its data.
 - Successor Android application ID selected: `com.aiguruji.appnext` (distinct from existing `com.aiguruji.app`).
 - This allows side-by-side installation and does not overwrite/uninstall the old app. It does not automatically migrate private app storage; use the old app's built-in text backup/export and restore it in the successor after installation.
 - **PENDING:** commit application ID change, CI validation, APK build, artifact download and signing/package verification, then real-phone install and restore acceptance.
-
 
 ## PAGE-3 Trigger Timer + PAGE-4 Ticket Tracker — 2026-12-14
 - **IMPLEMENTED / CI PENDING:** Added a separate persisted trigger/ticket state key so existing master task records are not overwritten.
@@ -83,14 +81,12 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **PARTIAL / NOT VERIFIED:** GitHub Actions validation for the new commits is running; Android APK build and real-phone timer/auto-trigger/restore behavior are not yet verified. The 30-minute check is app-runtime based and requires the app to remain active; background execution while Android suspends the app is not verified.
 - **NEXT:** Confirm the latest workflow run passes; inspect APK package ID and artifact; then test on the phone without removing the existing app.
 
-
 ## AIJ-008 — Latest continuation checkpoint (2026-12-14)
 - **VERIFIED:** Latest inspected commit `24e8980ccf61ddf589371b8814ada2e91fe69501` changes Capacitor application ID to `com.aiguruji.appnext.test` for side-by-side installation. This is configuration evidence; APK package identity still requires artifact inspection.
 - **VERIFIED:** GitHub Actions run #95, ID `49319821910`, completed successfully for the inspected commit; both jobs passed: Web tests and build, and Android debug APK build.
 - **VERIFIED:** Artifact `AI-Guruji-debug-APK`, ID `16768454020`, size 3,765,300 bytes, not expired at checkpoint; expiry `2027-03-14T15:18:00Z`.
 - **NOT VERIFIED:** APK embedded package ID/signature inspection, installation on the owner's phone, runtime, offline behavior, timer/trigger behavior, and backup/restore round-trip.
 - **NEXT:** Inspect the APK artifact's embedded package ID and signing details; preserve the existing app and its data. Then continue with the first incomplete Telegram integration task. No Telegram bot response or live worker is claimed.
-
 
 ## Latest continuation checkpoint — 2026-12-14 (supersedes older APK checkpoint)
 - **VERIFIED:** Run #95 artifact ID `16768454020` was downloaded and inspected.
@@ -108,14 +104,12 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NOT IMPLEMENTED / NOT VERIFIED:** Worker accounts, 15-device fleet, bots, offline model, payroll module, training workflow, and employment compliance review.
 - Deadline: NOT SET. Owner approval required before purchasing devices/services, enabling external integrations, or deploying automation.
 
-
 ## 15-device Auto Coordinator — design checkpoint (2026-12-14)
 - **DOCUMENTED:** Added `15-DEVICE-AUTO-COORDINATOR-BLUEPRINT.md` (commit `d3c2a75acb20c00dbd08b57e405d360f5c669284`).
 - Defines owner panel, work coordinator, device agent, offline local queue, safe reconnect sync, audit log, worker/device mapping, work-order states, permission levels, pause/stop, and acceptance tests.
 - **NOT IMPLEMENTED / NOT VERIFIED:** Device agent, scheduler, offline model, cloud sync endpoint, workforce UI, worker accounts, device fleet, Android background execution, and end-to-end automation.
 - Existing app remains a local task tracker; it is not yet an autonomous multi-device coordinator.
 - Deadline: NOT SET. No purchase, paid service, deployment, or external publishing authorized.
-
 
 ## Step-2 AI Studio + Offline Engine — master recheck (2026-12-14)
 - **VERIFIED:** Latest repository commit containing the 15-device blueprint triggered GitHub Actions Run #99 (ID `49353473095`); both jobs passed: Web tests/build/headless Chromium render and Android debug APK assembly/SHA-256/artifact upload.
@@ -130,7 +124,6 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **Deadline:** NOT SET. External provider, database, paid tools, publishing, deployment, and account changes remain blocked pending owner approval.
 - Full design: `STEP-2-OFFLINE-AI-ENGINE-BLUEPRINT.md`.
 
-
 ## Customer video evidence + latest CI recheck (2026-12-14)
 - **VERIFIED:** Located source videos in the user's Library and reviewed sampled frames at approximately 1 fps.
 - **Customer 1:** `VID-20261214-WA0002.mp4`, approx. 133.34 sec, 576×1280. **VERIFIED:** At approx. 91 sec, visible UI message reads: “404 Betting for the current issue has stopped.” Also observed a floating Team Fighter panel, running/pause state, configuration screen, overlapping UI, and clipped labels. **NOT VERIFIED:** backend/root cause; no source code, request/response, or server logs. Review is UI-only; no wagering/money operation.
@@ -142,17 +135,15 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **CI Run #102:** Web tests/build/headless Chromium render PASSED. Android job FAILED on rerun due Maven Central HTTP 429 rate limiting while resolving `com.google.errorprone:error_prone_annotations:2.3.1` (and 8 similar dependency fetches). This is an external dependency-fetch failure; it does not prove an app source-code defect. No artifact is listed for Run #102. Prior Run #99 remains the latest fully successful two-job run.
 - Deadline: NOT SET. Third customer scope not yet supplied.
 
-
 ## Owner handset compatibility pre-check (2026-12-14)
 - Public device references identify TECNO KL8h as a MediaTek MT6835 / Dimensity 6300 class device with Android 14; public listings include a 4 GB RAM variant, and one Geekbench 7 report shows 3.53 GB memory.
 - **PROVISIONAL:** Treat full local LLM inference as memory-constrained on this handset. First deliver durable offline records, queue, cached SOP/search, and deterministic local tools. Keep local LLM optional and benchmark only a small quantized candidate before adoption.
 - **NOT VERIFIED:** Actual RAM variant/free storage, sustained CPU/GPU performance, thermal/battery behavior, LiteRT-LM compatibility, and Hindi response quality on this physical phone.
 - Sources: Geekbench KL8h report https://browser.geekbench.com/v7/cpu/1025542 ; device listing https://soft9.us/devices/tecno/TECNO-KL8h ; KL8h listing https://device.report/tecno/KL8H
 
-
 ## Unified execution priority — 2026-12-14
-- **OWNER DECISION:** One AI Guruji master pipeline. Background reliability is the primary workstream; Telegram is a parallel priority and must progress alongside it.
-- **DOCUMENTED:** Added `UNIFIED-EXECUTION-QUEUE-BACKGROUND-TELEGRAM-2026-12-14.md` (new commit recorded in repository history). It defines background engine, durable storage/outbox, nine-channel Telegram registry, bot permissions, test receipts, dashboard approval gate, timers, and acceptance tests.
+- **OWNER DECISION:** One AI Guruji master pipeline. Background reliability is the primary workstream; Telegram is a parallel priority and must progress alongside the primary background/runtime workstream.
+- **DOCUMENTED:** Added `UNIFIED-EXECUTION-QUEUE-BACKGROUND-TELEGRAM-2026-12-14.md` (new commit recorded in repository history). It defines background engine, durable local task persistence/outbox, nine-channel Telegram registry, bot permissions, test receipts, dashboard approval gate, timers, and acceptance tests.
 - **VERIFIED FROM SOURCE:** Existing app has app-runtime timers and Manual/Auto trigger code, but no proof of Android background execution.
 - **VERIFIED FROM SOURCE:** Health screen still reports Telegram, WhatsApp, and AI Runtime NOT CONNECTED; package dependencies do not include Telegram API client or AI runtime/provider.
 - **CURRENT VERIFIED AI GURUJI TELEGRAM CHANNELS:** 0. Nine channels are a target only; actual channel IDs, bot identities, admin permissions, and live post receipts are not present in the inspected source.
@@ -161,7 +152,6 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **TIMER:** Existing timer is app-runtime based; Android background operation remains NOT VERIFIED. Every task requires timestamps, heartbeat, elapsed time, deadline or NOT SET, status, and evidence.
 - **NEXT:** Build durable local task persistence/outbox and Android background scheduler while implementing Telegram channel registry/API adapter in parallel; then live-test channels one by one after secure credentials and admin permissions are available.
 - **Deadline:** NOT SET. Overall completion remains IN PROGRESS.
-
 
 ## New owner-directed continuation — Telegram board + unified engine (2026-12-15)
 - **OWNER COMMAND:** Build missing components for a dedicated AI Guruji / ArunDIA system; keep continuing until all acceptance gates are verified. Telegram is a parallel priority alongside the primary background/runtime workstream.
@@ -173,7 +163,6 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NEXT IMPLEMENTATION ORDER:** (1) inspect current Android project/build workflow and establish stable signing/build path; (2) implement local Room persistence and outbox; (3) add WorkManager scheduler and tests; (4) implement Telegram backend/webhook adapter and registry; (5) test each channel privately; (6) integrate dashboard telemetry; (7) produce APK and verify on handset.
 - **DEADLINE:** NOT SET. Overall project remains IN PROGRESS; no 100% claim until real-device and live Telegram tests pass.
 
-
 ## Owner handset check and timer diagnosis — 2026-12-15
 - **OWNER HANDSET EVIDENCE:** Owner supplied two screenshots. First showed a blank white app surface; second showed the AI Guruji Owner Control Center rendering with the top-level label “टाइमर रुका हुआ”, Telegram “NOT VERIFIED”, WhatsApp “NOT CONNECTED”, and a platform-check-pending label. This confirms that the second installed app can render the dashboard; it does not confirm background execution or live integrations.
 - **SOURCE VERIFIED — MASTER TIMER:** `src/App.jsx` creates the initial master task with `startedAt: null`; the top status is derived from an active task. Therefore the stopped indicator is consistent with the current source defaults, not evidence of a handset hardware fault.
@@ -184,7 +173,6 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NEXT SAFE WORK:** (1) implement and test a clear owner-controlled master-timer start/resume/pause flow; (2) add durable Android-native persistence and WorkManager only after choosing a stable native-project generation strategy; (3) bundle the approved avatar locally and test offline; (4) verify app ID/signing compatibility against the existing handset installation before any update APK is offered.
 - **APK GATE:** Do not tell the owner to uninstall the currently installed app. Do not issue an update APK until package ID and signing-certificate compatibility are verified; retain a separate install only if an explicitly labeled side-by-side test build is required and safe.
 - **DEADLINE:** NOT SET. Project remains IN PROGRESS; no 100% completion claim.
-
 
 ## Business and social channel setup — 2026-12-15
 - **USER-PROVIDED:** WhatsApp Business click-to-chat link `https://wa.me/919167352633`, labeled by user as “Message tour and travels”.
@@ -198,7 +186,6 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **NO PUBLIC ACTION:** No pages/accounts created, no public posts/messages sent, no permissions changed, no paid services activated.
 - **NEXT:** Owner supplies AI Guruji Telegram link; confirms Facebook/Instagram Page/Profile or completes official sign-in; then test WhatsApp link on handset and connect selected social manager after approval.
 - **DEADLINE:** NOT SET. Project remains IN PROGRESS.
-
 
 ---
 
@@ -239,7 +226,7 @@ No stage switch, reorder, split, replacement or parallel pipeline was made.
 
 ### Run log / exact outputs
 - 2026-12-19 08:38 IST: inspected existing AI Guruji tracker, timer logic and PR #12; confirmed CI run #213 passed both jobs; PR #12 remains draft/unmerged.
-- 2026-12-19 08:38 IST: inspected existing EarnReferIndia PR #24; remains draft/unmerged at head 3d5d6f2dbd9540e517a548d19c2dc620c3affeb2; re-queried Supabase to_regclass('public.telegram_relay_updates'), result NULL (table absent).
+- 2026-12-19 08:38 IST: inspected existing EarnReferIndia PR #24; remains draft/unmerged at head 3d5d6f2dbd9540e517a548d19c2dc620c3affeb2; Telegram Relay CI and Java Integration compile/smoke CI passed; Panel APK build #169 passed and uploaded three panel APKs. Supabase read-only query confirms public.telegram_relay_updates is still absent.
 - 2026-12-19 08:38 IST: Dropbox searches for AI Guruji tracker, BDG screen capture/OCR, and EarnReferIndia master record returned zero results.
 - 2026-12-19 08:38 IST: GitHub source-tree search found no screen-capture/OCR implementation in inspected AI Guruji or EarnReferIndia repository trees.
 - 2026-12-19 08:38 IST: public technical documentation reviewed for MediaProjection consent/lifecycle and ML Kit on-device OCR.
@@ -251,10 +238,52 @@ No stage switch, reorder, split, replacement or parallel pipeline was made.
 - Preserve existing projects, branches, source, backups and data. No original file was overwritten or discarded.
 - Overall completion: NOT CALCULATED. Do not convert CI success into phone acceptance or 100% completion.
 
-
 ### Additional artifact inspection — 2026-12-19 08:38 IST
 - **VERIFIED:** PR #12 CI artifact ID 17236390927, name AI-Guruji-debug-APK, ZIP size 3,809,029 bytes, GitHub artifact digest SHA-256 `64bed0f466d3cced1c93a250364daa55eb3a3d3a41c2b6110b04f4c366f45097`, not expired at inspection.
 - **VERIFIED:** Downloaded ZIP contains one app-debug.apk (4,168,094 bytes). ZIP integrity test passed; APK archive has AndroidManifest.xml and 446 entries; SHA-256 of extracted APK is `348040682ea743db720dd423d4505f761c06830cb53a08f3a363a77b5e1db93f`.
 - **PARTIAL:** APK includes META-INF/CERT.RSA, but this runtime did not have apksigner/aapt available, so cryptographic signature verification and package-ID extraction were not independently completed here.
 - **NOT VERIFIED:** This artifact has not been installed or tested on the owner's handset; native reminder notifications and exact alarms remain NOT VERIFIED on device.
 - **CI freshness:** Tracker documentation commit f555581207eebec86611e1a83f0d42e7028bb45c is now the PR #12 head; no workflow run for that documentation-only commit was returned by the current workflow-run lookup. The successful #213 result belongs to preceding code head 462114546bda6ad6ed199ad40ee274f4e42ea193.
+
+
+---
+
+## Master work record — 2026-12-20 10:49 IST (additive; existing pipeline preserved)
+
+### Pipeline lock check
+The same Owner-approved single pipeline is still in force and was not switched, reordered, split, replaced, or duplicated:
+1. Master Tracker + Timer + Android Reminder verification and completion.
+2. AI Guruji core system.
+3. AI automation pipeline.
+4. First Paper Owner + Customer gate, verified before Step-2.
+5. EarnReferIndia: Vercel → Java/Android → GitHub.
+6. BDG WinGo separately: 30-second and 1-minute only, with Screen Capture/OCR as a separate deliverable.
+7. Final handover.
+
+### Current evidence ledger
+| Stage / ticket | Status | Evidence / measured result | Owner / deadline / timer | Next action |
+|---|---|---|---|---|
+| 1. Master Tracker + Timer + Android Reminder / AIJ-001 | PARTIAL | Existing PR #12 remains OPEN, DRAFT, UNMERGED. Head commit `151c49a2443a89b21d421b1b9121d6ffd34c0084`. GitHub Actions Run #215 / ID `50435980630` completed SUCCESS. Both jobs succeeded: Web tests and build; Build Android debug APK. Android job steps succeeded including Generate Android project, Enable exact Android reminder alarms, Assemble debug APK, Print APK SHA-256, Upload debug APK. Workflow job IDs: `155620603638` and `155620783228`. | AI assistant: repository/CI review. Owner: physical-device permission and acceptance. Deadline NOT SET. Phone timer not started/observed by this audit. | Install/test only on authorized handset without uninstalling existing app; verify notification permission, exact-alarm permission, delivery, stop/cancel, restart, reboot and copied IDs. Record screenshots/logs before changing status. |
+| 2. AI Guruji core / AIJ-002 | PARTIAL | Existing PR #20 (manual-only result analysis) is OPEN/DRAFT. Its Run #216 / ID `50503129219`: web tests/build/Chromium render PASS; Android APK job FAIL at Assemble debug APK. Logs show Maven Central HTTP 429 for multiple dependencies (including juniversalchardet, javax.annotation-api, auto-value annotations, error_prone_annotations, dagger, jose4j, slf4j, Kotlin stdlib, jdom2, commons-codec, javawriter, jsr305). This is a dependency rate-limit failure, not evidence of a source compilation defect. | AI assistant: read-only diagnosis. Deadline NOT SET. | Keep PR #20 unmerged; retry CI only after rate limit clears. No production action. |
+| 3. AI automation pipeline / AIJ-003 | PARTIAL | No new end-to-end connected automation evidence in this audit. | AI assistant / Owner for external permissions. Deadline NOT SET. | Continue after Stage 1 acceptance; keep outbound actions gated. |
+| 4. First Paper Owner + Customer / AIJ-004 | NOT VERIFIED | No two-party acceptance evidence retrieved in this audit. | Owner + Customer. Deadline NOT SET. | Locate and verify the existing First Paper; do not skip the gate. |
+| 5. EarnReferIndia / ERI-001 | PARTIAL | Previous checkpoint PR #24 remains the last cited project-specific evidence; no fresh Vercel/Java/GitHub completion was established in this audit. | AI assistant; Owner approval for production, database/RLS, webhook and deploy. Deadline NOT SET. | Resume Vercel-first read-only verification, then Java/Android, then GitHub. |
+| 6. BDG WinGo 30s + 1m / BDG-001 | PARTIAL | No new official feed, period synchronization, or Telegram delivery receipt was established in this audit. Preserve `BDG_AUTO_POST=true` as an Owner requirement; do not alter production configuration. TRX, Xoso, K3 and 5D remain OUT OF SCOPE. | AI assistant; Owner approval for production. Deadline NOT SET. | Verify official feed source and period/result timestamps; keep feed separate from OCR. |
+| 6A. Screen Capture + OCR / BDG-SC-001 | REQUIRED / NOT BUILT | No full source/config/setup/dependency/permission/operating-note copy was retrieved or verified in this audit. | AI assistant for inventory/design; Owner for each Android capture consent. Deadline NOT SET; timer NOT STARTED. | Preserve any later-discovered original in full; otherwise record NOT BUILT. Implement only visible, user-consented MediaProjection with foreground indicator and on-device OCR; no hidden capture. |
+| 7. Final handover / HANDOVER-001 | NOT STARTED | Required evidence remains incomplete. | AI assistant. Deadline NOT SET. | Handover only after all gates and evidence are complete. |
+
+### Exact commands / tool operations and outputs
+- 2026-12-20 10:49 IST: searched open PRs in `babitasharman595-spec/AI-Guruji-Master-Planning` and `babitasharman595-spec/EarnReferIndiaOwnerAndroid`; existing PRs were found, no replacement project created.
+- 2026-12-20 10:49 IST: queried workflow runs for PR #12 head `151c49a2443a89b21d421b1b9121d6ffd34c0084`; returned Run #215, conclusion SUCCESS.
+- 2026-12-20 10:49 IST: fetched Run #215 jobs; both jobs and all listed build steps completed SUCCESS.
+- 2026-12-20 10:49 IST: queried PR #20 head `e39d1c26098d55c4dfc217a5ffc309d35c44c5d1`; returned Run #216, conclusion FAILURE. Fetched Android job logs; Gradle dependency retrieval failed with HTTP 429 from Maven Central.
+- 2026-12-20 10:49 IST: queried PR #16 head `35b0e7cc8f1c19b71e54dd89488de77a8327ce7f`; existing Run #204 returned SUCCESS. PR #16 remains open/draft/unmerged.
+- 2026-12-20 10:49 IST: fetched PR #12 changed-file list; confirmed existing `MASTER-TRACKER.md` is part of that same PR branch. Read its current content before appending this checkpoint.
+- No production deployment, database/schema/RLS change, webhook change, data deletion, Telegram post, environment-variable mutation, PR merge, or paid service activation was performed.
+- No handset test was performed by this audit; no timer was started on the user's phone. No deadline was invented.
+
+### Preservation and completion rules
+- Preserve the existing projects, branches, files, records, backups and security rules.
+- Preserve the Owner requirement `BDG_AUTO_POST=true`; never silently change production settings.
+- Screen Capture remains a separate required deliverable and is NOT BUILT until full source and operating evidence exist.
+- Overall completion: NOT CALCULATED. CI success is not phone acceptance; no 100% claim.
