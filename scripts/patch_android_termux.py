@@ -28,13 +28,13 @@ if not manifest.exists():
 
 manifest_text = manifest.read_text(encoding="utf-8")
 manifest_text = re.sub(
-    r"^\s*<uses-permission\s+android:name=["']com\.termux\.permission\.RUN_COMMAND["']\s*/>\s*\n?",
+    r"""^\s*<uses-permission\s+android:name=["']com\.termux\.permission\.RUN_COMMAND["']\s*/>\s*\n?""",
     "",
     manifest_text,
     flags=re.MULTILINE,
 )
 manifest_text = re.sub(
-    r"\s*<queries>\s*<package\s+android:name=["']com\.termux["']\s*/>\s*</queries>",
+    r"""\s*<queries>\s*<package\s+android:name=["']com\.termux["']\s*/>\s*</queries>""",
     "",
     manifest_text,
     flags=re.DOTALL,
