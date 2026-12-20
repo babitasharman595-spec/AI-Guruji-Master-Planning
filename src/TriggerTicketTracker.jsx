@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { safeStorage } from './storage';
 import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, accumulateElapsedMs } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
@@ -45,6 +45,7 @@ export default function TriggerTicketTracker() {
   const [error, setError] = useState('');
   const [notificationState, setNotificationState] = useState('अलर्ट अनुमति जाँचें');
   const [copyState, setCopyState] = useState('');
+  const startGeneration = useRef(0);
   const copyTrackerId = async (label, value) => {
     try {
       await navigator.clipboard.writeText(String(value));
@@ -67,6 +68,7 @@ export default function TriggerTicketTracker() {
   const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
   const log = (text, patch = {}) => setData(prev => ({ ...prev, ...patch, events: [...prev.events, { at: iso(), text }] }));
   const start = async () => {
+    const generation = ++startGeneration.current;
     const at = Date.now();
     const firstReminderAt = new Date(at + 15 * 60000).toISOString();
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
@@ -83,6 +85,7 @@ export default function TriggerTicketTracker() {
     try {
       let permission = await LocalNotifications.checkPermissions();
       if (permission.display !== 'granted') permission = await LocalNotifications.requestPermissions();
+      if (generation !== startGeneration.current) return;
       if (permission.display !== 'granted') {
         setNotificationState('अलर्ट अनुमति आवश्यक');
         return;
@@ -91,6 +94,7 @@ export default function TriggerTicketTracker() {
       if (exactPermission.exact_alarm !== 'granted') {
         exactPermission = await LocalNotifications.changeExactNotificationSetting();
       }
+      if (generation !== startGeneration.current) return;
       await LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) });
       await LocalNotifications.schedule({
         notifications: buildTrackerReminderNotifications({
@@ -99,6 +103,12 @@ export default function TriggerTicketTracker() {
           count: TRACKER_REMINDER_COUNT
         })
       });
+      // Stop may be pressed while the native scheduling call is still pending.
+      // Re-cancel after it resolves so an old Start cannot resurrect reminders.
+      if (generation !== startGeneration.current) {
+        await LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) });
+        return;
+      }
       setNotificationState(exactPermission.exact_alarm === 'granted' ? '120 समय-निर्धारित अलर्ट · हर 15 मिनट · 30 घंटे' : '120 अलर्ट शेड्यूल · Android सटीक समय अनुमति दें');
       log('Tracker और Ticket के 120 मोबाइल अलर्ट शेड्यूल किए गए।', {});
     } catch (notificationError) {
@@ -107,6 +117,8 @@ export default function TriggerTicketTracker() {
     }
   };
   const stop = () => {
+    // Invalidate any Start still waiting on Android permission/settings/scheduling.
+    startGeneration.current += 1;
     const stoppedAt = Date.now();
     const elapsedMs = accumulateElapsedMs(data.elapsedMs, data.startedAt, stoppedAt);
     log('ट्रिगर टाइमर रोका। समय और रिमाइंडर रिकॉर्ड सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null, nextReminderAt:null });
