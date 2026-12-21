@@ -287,3 +287,44 @@ The same Owner-approved single pipeline is still in force and was not switched, 
 - Preserve the Owner requirement `BDG_AUTO_POST=true`; never silently change production settings.
 - Screen Capture remains a separate required deliverable and is NOT BUILT until full source and operating evidence exist.
 - Overall completion: NOT CALCULATED. CI success is not phone acceptance; no 100% claim.
+
+
+---
+
+## Master work record — 2026-12-21 08:40 IST (additive; pipeline unchanged)
+
+### Stage 1 — Master Tracker + Timer + Android Reminder / AIJ-001
+- PR #12 remains OPEN / DRAFT / UNMERGED on `feat/master-tracker-id-binder`; inspected head: `5253c75d491112bb56833b8b61935e52cf2cba92`.
+- GitHub Actions Run #217 (ID `50585414725`) completed SUCCESS for that head.
+- Web job `156087475838`: tracker validation tests, app build and Chromium render all PASS.
+- Android job `156087578934`: Android project generation, exact-alarm manifest step, asset sync, APK assembly, checksum step and artifact upload all PASS.
+- Artifact `AI-Guruji-debug-APK`, ID `17349602297`, size 3,809,034 bytes, not expired; GitHub digest SHA-256 `6b4e268305aa717e969e2a8df10dbcb78f38fff2acfd6e4b58ceac6dd6490a04`.
+- Downloaded ZIP integrity test PASS. It contains `app-debug.apk` (4,168,098 bytes); extracted APK SHA-256 `8a00a02f4a1b2895feb5b3cbb6ad9710f4f783b857f28c1745c192b4973bfab4`. APK archive test PASS; AndroidManifest.xml present; 446 entries; `META-INF/CERT.RSA` present.
+- Package ID and cryptographic signature were not independently extracted/verified because `apksigner`, `aapt` and `apkanalyzer` are unavailable in this runtime. Physical handset install, permission prompts, reminder delivery, timer behavior and copied Ticket IDs remain NOT VERIFIED.
+- PR #22 (fixed debug signing key) is OPEN and unmerged. Its description explicitly labels the key test-only and says release signing must use a private key. No merge or release-signing change was made.
+
+### Stage 2 — AI Guruji core / AIJ-002
+- Existing issue #1 (offline engine) and issue #2 (provider/Telegram integration) remain OPEN.
+- No AI provider or Telegram runtime connection was established by this run. EarnReferIndia Supabase was not reused as an AI Guruji backend.
+
+### Stage 5 — EarnReferIndia / ERI-001 (Vercel → Java/Android → GitHub)
+- Read-only Vercel project inspection: Owner Control Panel latest deployment READY (target not marked production); Customer Portal latest deployment READY with target production; Bot Webhook latest deployment READY with target production; Worker Portal latest deployment READY (target not marked production). No deployment or alias was changed.
+- Owner Control Panel environment inventory shows `SUPABASE_URL` and `TELEGRAM_BOT_TOKEN` on Preview; it does not establish a production backend connection for the relay.
+- Bot Webhook environment inventory shows BDG source/destination channel variables on Preview and production Telegram token/webhook-secret entries. The returned Bot Webhook environment inventory contains no `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY`; relay server-side Supabase configuration is therefore not evidenced. No secret values were decrypted.
+- Existing PR #24 remains OPEN / DRAFT / UNMERGED. Its Telegram Relay Tests Run #4 (ID `50315256791`) passed; its Java Integration Run #134 (ID `50315256895`) and three-panel APK Run #169 (ID `50315256794`) passed. Run #169 uploaded artifact `EarnReferIndia-Panel-APKs-0.2.4-debug`, ID `17235058266`, size 7,192,525 bytes, not expired at inspection. This is CI evidence, not handset acceptance or live relay proof.
+- No migration was applied, no environment variable was changed, no webhook was changed, and no production deploy was made.
+
+### Stage 6 — BDG WinGo 30s + 1m / BDG-001
+- Read-only Supabase inspection: `engine_control.live=true`; `last_problem` is empty. The `market_connector_heartbeats` table returned zero rows, so a current connector heartbeat was not established.
+- Profiles 1 (30s) and 2 (1m) are enabled, but both are classified `THIRD_PARTY_EXPERIMENTAL_DEMO`; their provider is `indialotteryapi.com` and `official_bdg_source=false`.
+- Latest signal records are `signal_status=demo`. Their payload includes a `period` key but no explicit period_id / issue_id field in the inspected payload schema. Period alignment against an official BDG result feed is NOT VERIFIED.
+- Latest database delivery rows are marked `sent` to the stored Telegram destination refs `@Earn_Refer_India` (30s) and `@EarnReferIndiaOffers63` (1m), with one attempt and no database error. The delivery table does not contain a Telegram message ID; no Telegram connector/API action was available in this run. These rows prove database delivery-state recording only, not independently verified Telegram receipt.
+- No new Telegram delivery was triggered. No prediction output was generated or promoted as an official result. `BDG_AUTO_POST=true` remains an Owner requirement; no production setting was changed.
+
+### Stage 6A — Screen Capture + OCR / BDG-SC-001
+- No MediaProjection/OCR implementation or handset capture evidence was established in this run. Keep it separate from the server-side result feed.
+
+### Preservation log
+- 2026-12-21 08:40 IST: inspected GitHub Actions Run #217, fetched and integrity-tested its APK artifact, and read back existing Vercel, GitHub and Supabase state.
+- No PR was merged, no original file or record was overwritten/deleted, no database/schema/RLS change was made, no production deployment or webhook change was made, and no paid service was activated.
+- The Owner-approved pipeline order remains unchanged. Overall completion is NOT CALCULATED; CI success is not handset acceptance or live Telegram proof.
