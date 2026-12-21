@@ -74,6 +74,8 @@ jobs:
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Install fixed debug signing key
+        run: python3 scripts/use_fixed_signing_key.py
       - name: Sync web assets into Android project
         run: npx cap sync android
       - name: Assemble debug APK
