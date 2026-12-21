@@ -408,3 +408,17 @@ No stage was switched, reordered, split, replaced, duplicated, or skipped.
 - Obtain a fresh GitHub Actions run for the current head; inspect web tests/build and Android APK job. Do not label local tests as CI.
 - After CI, reconnect the existing handset and perform the permission, reminder, Stop/cancel and copy-ID acceptance tests without uninstalling the existing app or resetting the current 24–30 hour tracker window.
 - No merge, production deployment, schema/RLS change, webhook change, data deletion, secret read, channel post, APK install, or paid service activation occurred. Overall Stage 1 remains PARTIAL until CI and physical-device acceptance are complete.
+
+
+---
+
+## CI status refresh — 2026-12-21 (Run #230)
+
+- Current head commit: `39a474699258b1f38516a1263d166a4cee4b852c`.
+- GitHub Actions Run #230 / ID `50782606019` is associated with this head.
+- Web tests and build job: **COMPLETED / SUCCESS**. Tracker data validation tests, application build and headless Chromium render all passed.
+- Android debug APK job: **IN PROGRESS** at Android SDK setup in the latest read. Java setup and initial checkout completed; dependency install, Android project generation, APK assembly, SHA-256 and artifact upload had not yet run.
+- No APK artifact or final overall workflow conclusion is claimed for Run #230 yet.
+- Physical Android device: OFFLINE (Desktop Commander inventory; last seen 100 hours ago). Real-device notification permission, exact-alarm, delivery and Stop/cancel acceptance remain NOT TESTED.
+- PR #12 remains OPEN / DRAFT / UNMERGED. No merge, production deploy, device command, install, data change or deletion occurred.
+- Pipeline lock remains unchanged; Stage 1 is still PARTIAL pending Android CI and physical-device acceptance.
