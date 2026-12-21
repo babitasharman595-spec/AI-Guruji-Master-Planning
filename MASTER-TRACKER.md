@@ -328,3 +328,63 @@ The same Owner-approved single pipeline is still in force and was not switched, 
 - 2026-12-21 08:40 IST: inspected GitHub Actions Run #217, fetched and integrity-tested its APK artifact, and read back existing Vercel, GitHub and Supabase state.
 - No PR was merged, no original file or record was overwritten/deleted, no database/schema/RLS change was made, no production deployment or webhook change was made, and no paid service was activated.
 - The Owner-approved pipeline order remains unchanged. Overall completion is NOT CALCULATED; CI success is not handset acceptance or live Telegram proof.
+
+
+---
+
+## Master work record — 2026-12-21 16:04 IST (additive; Owner pipeline lock preserved)
+
+### Pipeline lock check
+The exact single Owner-approved pipeline remains unchanged:
+1. Master Tracker + Timer + Android Reminder verification and completion.
+2. AI Guruji core system.
+3. AI automation pipeline.
+4. First Paper Owner + Customer gate, verified before Step-2.
+5. EarnReferIndia: Vercel → Java/Android → GitHub.
+6. BDG WinGo separately: 30-second and 1-minute only; Screen Capture/OCR remains a distinct deliverable.
+7. Final handover.
+No stage was switched, reordered, split, replaced, duplicated, or skipped.
+
+### Stage 1 — Master Tracker + Timer + Android Reminder / AIJ-001
+- PR #12 remains OPEN / DRAFT / UNMERGED on `feat/master-tracker-id-binder`.
+- GitHub Actions Run #217 / ID `50585414725`, head `5253c75d491112bb56833b8b61935e52cf2cba92`: Web tests/build/Chromium render PASS; Android debug APK job PASS including exact-alarm manifest step, APK assembly, SHA-256 step and artifact upload.
+- Artifact `AI-Guruji-debug-APK`, ID `17349602297`, size 3,809,034 bytes, not expired; GitHub artifact ZIP digest SHA-256 `6b4e268305aa717e969e2a8df10dbcb78f38fff2acfd6e4b58ceac6dd6490a04`. This digest is for the artifact ZIP, not the extracted APK.
+- Source recheck: `src/TriggerTicketTracker.jsx` includes a Start generation guard; it checks after permission/settings prompts and after native scheduling, and cancels scheduled reminders if Stop invalidated the pending Start. Stop increments the generation before cancellation. Exact-alarm denied is labeled separately from granted.
+- The inspected `src/triggerTrackerLogic.test.js` does not contain the specific Start → permission pending → Stop → permission granted regression test. Existing CI success does not prove that exact scenario.
+- Updated existing PR #12 review comment ID `7892974777` with the corrected source-level assessment and remaining test/device gaps.
+- Registered Desktop Commander `localhost` device is OFFLINE (last seen 100 hours ago). Physical Android permission prompts, reminder delivery, Stop/cancel, timer countdown, ID copy, reboot/force-stop behavior remain NOT TESTED.
+- Owner/next action: reconnect the existing handset and run the synthetic acceptance tests without resetting the current 24–30h tracker window or uninstalling the existing app. AI assistant: retain source/CI review responsibility. Deadline NOT SET. Phone timer NOT STARTED by this audit.
+
+### Stage 2 — AI Guruji core / AIJ-002
+- No new live AI provider, offline inference runtime, or phone acceptance evidence was established in this review.
+- Status remains PARTIAL; do not treat CI success for the tracker APK as core AI completion.
+- Owner/next action: continue after Stage 1 handset acceptance. External provider credentials/credits and any account connection remain gated. Deadline NOT SET.
+
+### Stage 3 — AI automation pipeline / AIJ-003
+- No new end-to-end automation execution receipt was established.
+- Status remains PARTIAL. Continue only safe local/read-only work; outbound actions require the existing consent/approval gates. Deadline NOT SET.
+
+### Stage 4 — First Paper Owner + Customer / AIJ-004
+- Two-party Owner + Customer acceptance evidence was not retrieved or verified in this review.
+- Status remains NOT VERIFIED and remains a gate before Step-2. Owner + Customer are responsible for acceptance evidence. Deadline NOT SET.
+
+### Stage 5 — EarnReferIndia / ERI-001 (Vercel → Java/Android → GitHub)
+- Vercel-first read-only recheck: existing project `earnreferindia-bot-webhook` is present; latest production deployment metadata is READY. No deployment, alias, environment variable, or webhook was changed.
+- Supabase `EarnReferIndia` project `ravksityhiteskvmwqmf` reports ACTIVE_HEALTHY. Public tables returned by the read-only table inventory all show RLS enabled.
+- Existing channel automation settings currently read `auto_post_enabled=true` for the five existing channel keys. `engine_control.live=true`; latest stored result at `2026-12-21T10:34:40.992Z` reports sent=0, no errors, and channel status OK for official, updates, offers, workers and customers. This is database state only, not proof of a Telegram message receipt.
+- The queue currently records 4,971 sent and 3 failed rows; the most recent manager-log entries are from 2026-12-19 and show failed-post counts. Do not infer a current delivery from those historical rows.
+- Java/Android and GitHub steps were not advanced in this review; maintain the required Vercel → Java/Android → GitHub order. No migration, RLS change, secret read, webhook change, Telegram post, or production deploy was performed.
+- Owner/next action: continue Vercel configuration/runtime verification, then Java/Android, then GitHub. Deadline NOT SET.
+
+### Stage 6 — BDG WinGo / BDG-001 and Screen Capture/OCR / BDG-SC-001
+- No new official BDG source, period synchronization, 30s/1m result, or Telegram receipt was established in this review.
+- Screen Capture/OCR remains a separate required deliverable; no handset capture was attempted because the registered device is offline. Any future capture requires explicit Android MediaProjection consent and visible OS capture indication.
+- Keep scope to 30 seconds and 1 minute only. No prediction, official-result, or delivery claim is added. Deadline NOT SET; OCR timer NOT STARTED.
+
+### Stage 7 — Final handover / HANDOVER-001
+- NOT STARTED. Required stage gates and physical-device/live-service evidence remain incomplete.
+
+### Evidence and preservation log
+- 2026-12-21 16:04 IST: rechecked PR #12 comments/reviews, Run #217 jobs and artifact metadata; fetched current tracker source and test file; rechecked Android device inventory, Vercel project/deployment metadata, Supabase project/table inventory, engine state, channel automation settings, queue counts and manager log.
+- No PR was merged; no production deployment, database/schema/RLS change, webhook change, secret decryption, channel post, APK installation, device command, data deletion, paid service activation, or pipeline change was performed.
+- Due dates remain NOT SET where no approved date exists. Phone timer and OCR timer were not started by this audit. Overall completion remains NOT CALCULATED; no 100% claim.
