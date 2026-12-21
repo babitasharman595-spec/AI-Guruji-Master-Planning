@@ -422,3 +422,16 @@ No stage was switched, reordered, split, replaced, duplicated, or skipped.
 - Physical Android device: OFFLINE (Desktop Commander inventory; last seen 100 hours ago). Real-device notification permission, exact-alarm, delivery and Stop/cancel acceptance remain NOT TESTED.
 - PR #12 remains OPEN / DRAFT / UNMERGED. No merge, production deploy, device command, install, data change or deletion occurred.
 - Pipeline lock remains unchanged; Stage 1 is still PARTIAL pending Android CI and physical-device acceptance.
+
+
+## Android APK build completion — 2026-12-21
+
+- GitHub Actions Run #230 / ID `50782606019`: both jobs **COMPLETED / SUCCESS**.
+- Web tests/build and Android debug APK build passed.
+- APK path in runner: `android/app/build/outputs/apk/debug/app-debug.apk`.
+- APK SHA-256 (file): `e6f280608f7c9426bdd1ebe95f7ad0510ba7dac9842f836753cd334916d8667b`.
+- Uploaded artifact: `AI-Guruji-debug-APK`, artifact ID `17430141873`, size 3,809,119 bytes; artifact ZIP SHA-256: `0b981dd2cc0f5e00fb01e6d9cf53bf43654f1855d49635c4a1df5704b22cb47b`.
+- Artifact download page: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/50782606019/artifacts/17430141873
+- CI ran against commit `39a474699258b1f38516a1263d166a4cee4b852c`. PR #12 remains OPEN / DRAFT / UNMERGED; current branch head later advanced with tracker documentation only.
+- Physical handset acceptance is still pending; Desktop Commander previously reported the Android device OFFLINE. APK CI success does not prove install, reminder delivery, exact alarm behavior or Stop/cancel behavior on the phone.
+- No production deployment, PR merge, database/security change or data deletion performed.
