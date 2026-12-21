@@ -388,3 +388,23 @@ No stage was switched, reordered, split, replaced, duplicated, or skipped.
 - 2026-12-21 16:04 IST: rechecked PR #12 comments/reviews, Run #217 jobs and artifact metadata; fetched current tracker source and test file; rechecked Android device inventory, Vercel project/deployment metadata, Supabase project/table inventory, engine state, channel automation settings, queue counts and manager log.
 - No PR was merged; no production deployment, database/schema/RLS change, webhook change, secret decryption, channel post, APK installation, device command, data deletion, paid service activation, or pipeline change was performed.
 - Due dates remain NOT SET where no approved date exists. Phone timer and OCR timer were not started by this audit. Overall completion remains NOT CALCULATED; no 100% claim.
+
+
+---
+
+## Master work record — 2026-12-21 16:22 IST (Stage-1 Start/Stop regression work)
+
+### Work performed on existing PR #12 branch
+- Preserved the existing branch `feat/master-tracker-id-binder`; no new branch or project created.
+- Added pure helper `createStartGenerationGuard()` in `src/triggerTrackerLogic.js`.
+- Updated `src/TriggerTicketTracker.jsx` to use the helper for Start generation, Stop invalidation, and the post-native-scheduling re-cancel path.
+- Added three tests to `src/triggerTrackerLogic.test.js`: (1) Stop while Android permission is pending invalidates the old Start; (2) Stop while native scheduling is pending causes cancellation after scheduling resolves; (3) a new Start invalidates an older pending Start.
+- Local isolated Node test run using the exact committed helper/test contents: `node --test src/triggerTrackerLogic.test.js` — **10 tests passed, 0 failed**. This is local test evidence only, not GitHub Actions CI.
+- Updated existing PR #12 review comment ID `7892974777` with the new source and test evidence.
+- Current PR #12 head: `520d9174d4c4f9603a104618324c383813ac974f`; PR remains OPEN / DRAFT / UNMERGED. GitHub Actions workflow-run lookup for this exact head returned no run.
+- Physical Android device remains unavailable/offline in the most recent device inventory. Notification permission prompts, exact-alarm access, scheduled notification delivery, and real-device Stop/cancel remain NOT TESTED.
+
+### Next action and preservation
+- Obtain a fresh GitHub Actions run for the current head; inspect web tests/build and Android APK job. Do not label local tests as CI.
+- After CI, reconnect the existing handset and perform the permission, reminder, Stop/cancel and copy-ID acceptance tests without uninstalling the existing app or resetting the current 24–30 hour tracker window.
+- No merge, production deployment, schema/RLS change, webhook change, data deletion, secret read, channel post, APK install, or paid service activation occurred. Overall Stage 1 remains PARTIAL until CI and physical-device acceptance are complete.
