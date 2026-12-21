@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import VoiceGuru from './VoiceGuru.jsx';
 import './styles.css';
 
 class AppErrorBoundary extends React.Component {
@@ -36,7 +37,7 @@ if (!rootElement) {
   document.body.innerHTML = '<main style="padding:20px;font-family:sans-serif"><h1>AI Guruji</h1><p>त्रुटि: HTML में root element नहीं मिला।</p></main>';
 } else {
   try {
-    createRoot(rootElement).render(<AppErrorBoundary><React.StrictMode><App /></React.StrictMode></AppErrorBoundary>);
+    createRoot(rootElement).render(<AppErrorBoundary><React.StrictMode><VoiceGuru /><App /></React.StrictMode></AppErrorBoundary>);
   } catch (error) {
     rootElement.innerHTML = '<main style="padding:20px;font-family:sans-serif"><h1>AI Guruji शुरू नहीं हो सका</h1><pre style="white-space:pre-wrap"></pre></main>';
     rootElement.querySelector('pre').textContent = String(error?.stack || error).slice(0, 1000);
