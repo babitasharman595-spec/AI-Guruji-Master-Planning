@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { safeStorage } from './storage';
-import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, accumulateElapsedMs } from './triggerTrackerLogic';
+import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, accumulateElapsedMs, createStartGenerationGuard } from './triggerTrackerLogic';
 import { VERIFIED_STEP2_OUTPUT } from './verifiedStep2Output';
 import { attachTrackerWindow, isValidTrackerBinding, getTrackerWindowStatus } from './masterTrackerIdBinder';
 import { Capacitor } from '@capacitor/core';
@@ -45,7 +45,8 @@ export default function TriggerTicketTracker() {
   const [error, setError] = useState('');
   const [notificationState, setNotificationState] = useState('अलर्ट अनुमति जाँचें');
   const [copyState, setCopyState] = useState('');
-  const startGeneration = useRef(0);
+  const startGeneration = useRef(null);
+  if (startGeneration.current === null) startGeneration.current = createStartGenerationGuard();
   const copyTrackerId = async (label, value) => {
     try {
       await navigator.clipboard.writeText(String(value));
@@ -68,7 +69,7 @@ export default function TriggerTicketTracker() {
   const windowStatus = getTrackerWindowStatus(data.trackerBinding, now);
   const log = (text, patch = {}) => setData(prev => ({ ...prev, ...patch, events: [...prev.events, { at: iso(), text }] }));
   const start = async () => {
-    const generation = ++startGeneration.current;
+    const generation = startGeneration.current.begin();
     const at = Date.now();
     const firstReminderAt = new Date(at + 15 * 60000).toISOString();
     log('ट्रिगर टाइमर शुरू: ' + data.intervalMinutes + ' मिनट। मोड: ' + data.mode, {
@@ -85,7 +86,7 @@ export default function TriggerTicketTracker() {
     try {
       let permission = await LocalNotifications.checkPermissions();
       if (permission.display !== 'granted') permission = await LocalNotifications.requestPermissions();
-      if (generation !== startGeneration.current) return;
+      if (!startGeneration.current.isCurrent(generation)) return;
       if (permission.display !== 'granted') {
         setNotificationState('अलर्ट अनुमति आवश्यक');
         return;
@@ -118,7 +119,7 @@ export default function TriggerTicketTracker() {
   };
   const stop = () => {
     // Invalidate any Start still waiting on Android permission/settings/scheduling.
-    startGeneration.current += 1;
+    startGeneration.current.invalidate();
     const stoppedAt = Date.now();
     const elapsedMs = accumulateElapsedMs(data.elapsedMs, data.startedAt, stoppedAt);
     log('ट्रिगर टाइमर रोका। समय और रिमाइंडर रिकॉर्ड सुरक्षित किया गया।', { running:false, elapsedMs, startedAt:null, nextTriggerAt:null, nextReminderAt:null });
