@@ -1,0 +1,76 @@
+import React, { useState } from 'react';
+import { SpeechRecognition } from '@capacitor-community/speech-recognition';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+
+const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const TOOLS = [
+  ['WhatsApp', 'https://web.whatsapp.com'], ['Gmail', 'https://mail.google.com'],
+  ['Drive', 'https://drive.google.com'], ['Sheets', 'https://sheets.google.com'],
+  ['Maps', 'https://maps.google.com'], ['YouTube', 'https://youtube.com'],
+  ['Facebook', 'https://facebook.com'], ['Telegram', 'https://web.telegram.org']
+];
+const style = { fontSize: 16, padding: '10px 14px', margin: '6px 6px 0 0', borderRadius: 10 };
+const read = (name) => { try { return localStorage.getItem(name) || ''; } catch { return ''; } };
+
+export default function GuruBrain() {
+  const [key, setKey] = useState(() => read('guruji-gemini-key'));
+  const [answer, setAnswer] = useState(() => read('guruji-blueprint'));
+  const [busy, setBusy] = useState(false);
+
+  async function ask(text) {
+    if (!key) return setAnswer('पहले अपनी मुफ़्त Gemini key नीचे डालिए।');
+    setBusy(true);
+    let reply = '';
+    try {
+      for (const model of MODELS) {
+        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: 'आप AI गुरुजी हैं। आसान हिंदी में छोटा, साफ़ जवाब दें। जो पक्का न हो, वह साफ़ बताएँ।' }] },
+            contents: [{ parts: [{ text }] }]
+          })
+        });
+        const data = await response.json();
+        reply = data.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('') || '';
+        if (reply) break;
+        reply = 'जवाब नहीं मिला: ' + (data.error?.message || response.status);
+      }
+    } catch (error) {
+      reply = 'इंटरनेट या सेवा में दिक्कत: ' + error.message;
+    }
+    setAnswer(reply);
+    try { localStorage.setItem('guruji-blueprint', reply); } catch { /* stays on screen */ }
+    setBusy(false);
+    try { await TextToSpeech.speak({ text: reply.replace(/[*#`]/g, '').slice(0, 3500), lang: 'hi-IN' }); } catch { /* text stays */ }
+  }
+
+  async function talk() {
+    try {
+      await TextToSpeech.stop();
+      await SpeechRecognition.requestPermissions();
+      const result = await SpeechRecognition.start({ language: 'hi-IN', popup: true, partialResults: false });
+      if (result?.matches?.[0]) await ask(result.matches[0]);
+    } catch (error) {
+      setAnswer('आवाज़ शुरू नहीं हुई: ' + (error?.message || error));
+    }
+  }
+
+  function blueprint() {
+    const meeting = read('guruji-meeting');
+    if (!meeting) return setAnswer('पहले मीटिंग का विषय बोलिए।');
+    ask('इस मीटिंग (विषय और सबकी राय) से अंतिम फ़ैसला, ब्लूप्रिंट, क्रमवार पाइपलाइन और पहला काम लिखें: ' + meeting);
+  }
+
+  return (
+    <section style={{ padding: 16 }}>
+      <button style={{ ...style, width: '100%', fontSize: 20 }} disabled={busy} onClick={talk}>{busy ? 'गुरुजी सोच रहे हैं…' : '🎙️ गुरुजी से कुछ भी पूछिए'}</button>
+      <button style={style} disabled={busy} onClick={blueprint}>📋 फ़ाइनल ब्लूप्रिंट बनाओ</button>
+      <button style={style} onClick={() => TextToSpeech.stop()}>⏹ चुप</button>
+      <p style={{ whiteSpace: 'pre-wrap' }}>{answer}</p>
+      <input type="password" style={{ ...style, width: '100%', boxSizing: 'border-box' }} placeholder="Gemini API key (सिर्फ़ इस फ़ोन में)" value={key}
+        onChange={(event) => { const value = event.target.value.trim(); setKey(value); try { localStorage.setItem('guruji-gemini-key', value); } catch { /* memory only */ } }} />
+      <div>{TOOLS.map(([name, url]) => <button key={name} style={style} onClick={() => window.open(url, '_blank')}>{name}</button>)}</div>
+    </section>
+  );
+}
