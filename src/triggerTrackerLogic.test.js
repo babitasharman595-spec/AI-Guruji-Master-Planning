@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, nextTriggerDeadline, accumulateElapsedMs } from './triggerTrackerLogic.js';
+import { calculateSpeedGap, canAdvanceStep3, shouldRunThirtyMinuteCheck, nextTriggerDeadline, accumulateElapsedMs, createStartGenerationGuard } from './triggerTrackerLogic.js';
 
 test('Speed-Gap is actual trigger time minus target time', () => {
   assert.equal(calculateSpeedGap('2026-12-16T10:05:10.000Z', '2026-12-16T10:05:00.000Z'), 10000);
@@ -35,4 +35,58 @@ test('stopping and resuming preserves previously accumulated elapsed time', () =
 
 test('invalid resume timestamps do not corrupt accumulated elapsed time', () => {
   assert.equal(accumulateElapsedMs(1200, 'invalid', 5000), 1200);
+});
+
+test('Stop while Android permission is pending invalidates the old Start', async () => {
+  const guard = createStartGenerationGuard();
+  let resolvePermission;
+  const permissionPending = new Promise(resolve => { resolvePermission = resolve; });
+  let scheduled = 0;
+  const token = guard.begin();
+
+  const startFlow = async () => {
+    const permission = await permissionPending;
+    if (!guard.isCurrent(token)) return;
+    if (permission === 'granted') scheduled += 1;
+  };
+
+  const pendingStart = startFlow();
+  guard.invalidate(); // Stop pressed while the Android prompt is still open.
+  resolvePermission('granted');
+  await pendingStart;
+
+  assert.equal(scheduled, 0);
+  assert.equal(guard.isCurrent(token), false);
+});
+
+test('Stop while native scheduling is pending cancels reminders after schedule resolves', async () => {
+  const guard = createStartGenerationGuard();
+  let resolveSchedule;
+  const schedulePending = new Promise(resolve => { resolveSchedule = resolve; });
+  let cancelled = 0;
+  const token = guard.begin();
+
+  const startFlow = async () => {
+    await schedulePending;
+    if (!guard.isCurrent(token)) {
+      cancelled += 1;
+      return;
+    }
+  };
+
+  const pendingStart = startFlow();
+  guard.invalidate(); // Stop is pressed while the native scheduling call is pending.
+  resolveSchedule();
+  await pendingStart;
+
+  assert.equal(cancelled, 1);
+  assert.equal(guard.isCurrent(token), false);
+});
+
+test('a new Start invalidates any older pending Start generation', () => {
+  const guard = createStartGenerationGuard();
+  const first = guard.begin();
+  const second = guard.begin();
+  assert.equal(guard.isCurrent(first), false);
+  assert.equal(guard.isCurrent(second), true);
 });
