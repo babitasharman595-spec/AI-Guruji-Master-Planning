@@ -56,15 +56,29 @@ export default function GuruBrain() {
     }
   }
 
+  async function meeting() {
+    try {
+      await TextToSpeech.stop();
+      await SpeechRecognition.requestPermissions();
+      const result = await SpeechRecognition.start({ language: 'hi-IN', popup: true, partialResults: false });
+      const topic = result?.matches?.[0];
+      if (!topic) return setAnswer('विषय दोबारा बोलिए।');
+      await ask('विषय: ' + topic + '\nतीन भूमिकाओं की छोटी मीटिंग लिखें: डेवलपर, मार्केट सलाहकार, जाँचकर्ता। हर एक बारी से बोले। अंत में फ़ाइनल फ़ैसला, ब्लूप्रिंट, पाइपलाइन और पहला काम दें। आख़िर में हाँ या ना में पूछें कि काम शुरू करें या नहीं।');
+    } catch (error) {
+      setAnswer('आवाज़ शुरू नहीं हुई: ' + (error?.message || error));
+    }
+  }
+
   function blueprint() {
-    const meeting = read('guruji-meeting');
-    if (!meeting) return setAnswer('पहले मीटिंग का विषय बोलिए।');
-    ask('इस मीटिंग (विषय और सबकी राय) से अंतिम फ़ैसला, ब्लूप्रिंट, क्रमवार पाइपलाइन और पहला काम लिखें: ' + meeting);
+    const saved = read('guruji-meeting');
+    if (!saved) return setAnswer('पहले मीटिंग का विषय बोलिए।');
+    ask('इस मीटिंग (विषय और सबकी राय) से अंतिम फ़ैसला, ब्लूप्रिंट, क्रमवार पाइपलाइन और पहला काम लिखें: ' + saved);
   }
 
   return (
     <section style={{ padding: 16 }}>
       <button style={{ ...style, width: '100%', fontSize: 20 }} disabled={busy} onClick={talk}>{busy ? 'गुरुजी सोच रहे हैं…' : '🎙️ गुरुजी से कुछ भी पूछिए'}</button>
+      <button style={style} disabled={busy} onClick={meeting}>👥 3 भूमिकाओं की मीटिंग</button>
       <button style={style} disabled={busy} onClick={blueprint}>📋 फ़ाइनल ब्लूप्रिंट बनाओ</button>
       <button style={style} onClick={() => TextToSpeech.stop()}>⏹ चुप</button>
       <p style={{ whiteSpace: 'pre-wrap' }}>{answer}</p>
