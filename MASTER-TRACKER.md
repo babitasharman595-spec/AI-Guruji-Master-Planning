@@ -435,3 +435,18 @@ No stage was switched, reordered, split, replaced, duplicated, or skipped.
 - CI ran against commit `39a474699258b1f38516a1263d166a4cee4b852c`. PR #12 remains OPEN / DRAFT / UNMERGED; current branch head later advanced with tracker documentation only.
 - Physical handset acceptance is still pending; Desktop Commander previously reported the Android device OFFLINE. APK CI success does not prove install, reminder delivery, exact alarm behavior or Stop/cancel behavior on the phone.
 - No production deployment, PR merge, database/security change or data deletion performed.
+
+
+## Android APK rebuild completion — Run #232 — 2026-12-21
+
+- Run ID: `50783381827`; both Web tests/build and Android debug APK jobs **COMPLETED / SUCCESS**.
+- Head commit built: `031e0ffca14ac27470c6b987cde6469dc678a39c`.
+- APK runner path: `android/app/build/outputs/apk/debug/app-debug.apk`.
+- APK SHA-256: `2d0a55080b0a7a681a91ae62c80142e746d9ff7c23cbdd23076c0825a9e7394b`.
+- Artifact: `AI-Guruji-debug-APK`, ID `17430241228`, size 3,809,119 bytes.
+- Artifact ZIP SHA-256: `654502707737c09d81e71214b9f25436baf6b9809e7876f626e7885b60583af9`.
+- Download page: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/50783381827/artifacts/17430241228
+- PR #12 remains OPEN / DRAFT / UNMERGED.
+- Android handset validation remains pending because the connected Desktop Commander device is OFFLINE. Build success does not certify installation or real reminder behavior.
+- Stage 1 remains PARTIAL until physical Android acceptance. Do not advance to later gated stages until the Owner + Customer First Paper acceptance gate is complete and verified.
+- No production deploy, merge, database/security change, Telegram webhook change or data deletion performed.
