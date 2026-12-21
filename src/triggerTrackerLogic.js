@@ -21,3 +21,20 @@ export function accumulateElapsedMs(previousElapsed, startedAt, stoppedAt) {
   if (!Number.isFinite(start) || !Number.isFinite(stoppedAt)) return previous;
   return previous + Math.max(0, stoppedAt - start);
 }
+
+export function createStartGenerationGuard() {
+  let generation = 0;
+  return {
+    begin() {
+      generation += 1;
+      return generation;
+    },
+    invalidate() {
+      generation += 1;
+      return generation;
+    },
+    isCurrent(token) {
+      return token === generation;
+    }
+  };
+}
