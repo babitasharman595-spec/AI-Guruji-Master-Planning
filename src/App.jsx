@@ -191,7 +191,7 @@ export default function App() {
     <section className="panel-section">
       <div className="section-heading"><div><div className="section-kicker">PLATFORM STATUS</div><h2>प्लेटफॉर्म कनेक्शन</h2></div><span className="demo-tag">कनेक्शन जाँच लंबित</span></div>
       <div className="platform-grid">
-        <article className="platform-card"><span className="platform-icon">TG</span><div><strong>Telegram</strong><small>मुख्य प्लेटफॉर्म</small></div><b className="state pending">NOT VERIFIED</b></article>
+        <article className="platform-card"><span className="platform-icon">TG</span><div><strong>Telegram</strong><small>मालिक ने कनेक्शन चालू होने की पुष्टि की; डिलीवरी टेस्ट बाकी</small></div><b className="state pending">OWNER-REPORTED CONNECTED</b></article>
         <article className="platform-card"><span className="platform-icon">WA</span><div><strong>WhatsApp</strong><small>बैकअप चैनल</small></div><b className="state pending">NOT CONNECTED</b></article>
         <article className="platform-card"><span className="platform-icon">f</span><div><strong>Facebook</strong><small>अनुमति/कनेक्टर बाकी</small></div><b className="state pending">NOT CONNECTED</b></article>
         <article className="platform-card"><span className="platform-icon">＋</span><div><strong>अन्य प्लेटफॉर्म</strong><small>अधिकृत होने पर जोड़ें</small></div><b className="state neutral">NOT VERIFIED</b></article>
