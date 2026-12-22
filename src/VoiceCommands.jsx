@@ -29,7 +29,15 @@ export function runCommand(heard, doc = document) {
     button.click();
     return 'टाइमर शुरू किया: ' + task.querySelector('h3').textContent;
   }
-  return 'बोलिए: "नया काम" और नाम, "टाइमर शुरू", या "टाइमर बंद"।';
+  if (/टिकट/.test(text)) {
+    const line = [...doc.querySelectorAll('p')].find((p) => p.textContent.startsWith('Ticket स्थिति'));
+    return line ? line.textContent : 'टिकट नहीं मिला।';
+  }
+  if (/डाउनलोड|अपडेट/.test(text)) {
+    doc.defaultView.open('https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/workflows/ai-guruji-build.yml', '_blank');
+    return 'डाउनलोड का पेज खोल रहा हूँ।';
+  }
+  return 'बोलिए: "नया काम" और नाम, "टाइमर शुरू", "टाइमर बंद", "टिकट" या "डाउनलोड"।';
 }
 
 export default function VoiceCommands() {
