@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { startAIGuruji, attachAIGurujiToWindow } from '../engine/browser-start.js';
+import { createStrictLineRunner, createEngineLineExecutor } from '../engine/strict-line-runner.js';
 import { safeStorage, STORAGE_KEYS } from './storage.js';
 
 const capabilities = [
@@ -67,6 +68,7 @@ export default function EngineOperations() {
   const [engineInfo, setEngineInfo] = useState('स्थानीय इंजन शुरू हो रहा है…');
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState('');
+  const [strictReport, setStrictReport] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -90,6 +92,55 @@ export default function EngineOperations() {
     return () => { mounted = false; };
   }, []);
 
+  const runStrictDiagnostic = async () => {
+    try {
+      const engine = window.__AI_GURUJI_ENGINE__;
+      if (!engine) throw new Error('Engine is not available');
+
+      const executeLine = createEngineLineExecutor(engine, async line => {
+        if (line === 'storage-status') {
+          const status = safeStorage.getStatus();
+          return { success: Boolean(status && status.mode), data: status };
+        }
+        if (line === 'tracker-count') {
+          const tracker = safeStorage.readJSON(STORAGE_KEYS.tracker, { tasks: [] }).value;
+          if (!tracker || !Array.isArray(tracker.tasks)) throw new Error('Tracker data is invalid');
+          return { success: true, data: { taskCount: tracker.tasks.length } };
+        }
+        if (line === 'receipt-count') {
+          const receipts = safeStorage.readJSON('ai-guruji-page-receipts-v1', []).value;
+          if (!Array.isArray(receipts)) throw new Error('Receipt data is invalid');
+          return { success: true, data: { receiptCount: receipts.length } };
+        }
+        if (line === 'network-indicator') {
+          return { success: true, data: { browserOnline: Boolean(navigator.onLine) } };
+        }
+        throw new Error('UNREGISTERED_DIAGNOSTIC_LINE');
+      });
+
+      const runner = createStrictLineRunner({ executeLine });
+      const result = await runner.runLineByLine([
+        'storage-status',
+        'tracker-count',
+        'receipt-count',
+        'network-indicator'
+      ]);
+      setStrictReport(result);
+      setSnapshot(engine.snapshot());
+      if (result.failed) throw new Error(result.results.at(-1)?.error || 'Strict diagnostic failed');
+      setEngineInfo(result.saved
+        ? 'चारों जाँचें क्रम से पूरी हुईं और परिणाम स्थानीय स्टोरेज में सेव हुआ।'
+        : 'चारों जाँचें पूरी हुईं, लेकिन परिणाम सेव नहीं हुआ: ' + (result.saveError || 'STORAGE_UNAVAILABLE'));
+      if (!result.saved) {
+        setError('जाँच का परिणाम सेव नहीं हुआ: ' + (result.saveError || 'STORAGE_UNAVAILABLE'));
+      } else {
+        setError('');
+      }
+    } catch (err) {
+      setError(String(err?.message || err));
+    }
+  };
+
   const runDiagnostic = async () => {
     try {
       const engine = window.__AI_GURUJI_ENGINE__;
@@ -104,7 +155,7 @@ export default function EngineOperations() {
       const result = await engine.runNext();
       setSnapshot(engine.snapshot());
       if (result?.status !== 'complete') throw new Error(result?.error || 'Diagnostic did not complete');
-      setEngineInfo('डायग्नोस्टिक सफल: स्थानीय स्टोरेज, ट्रैकर, रसीद और इंटरनेट संकेत पढ़े गए।');
+      setEngineInfo('डायग्नोस्टिक सफल: स्थानीय स्टोरेज, ट्रैकर, रसीद और browser online संकेत पढ़े गए। Browser online संकेत वास्तविक इंटरनेट/API उपलब्धता की पुष्टि नहीं करता।');
       setError('');
     } catch (err) {
       setError(String(err?.message || err));
@@ -124,6 +175,12 @@ export default function EngineOperations() {
       <div><strong>स्टोरेज</strong><small>{safeStorage.getStatus().mode}</small></div>
     </div>
     <button type="button" onClick={runDiagnostic} disabled={engineStatus !== 'RUNNING'}>इंजन डायग्नोस्टिक चलाएँ</button>
+    <button type="button" onClick={runStrictDiagnostic} disabled={engineStatus !== 'RUNNING'}>क्रमवार 4 जाँचें चलाएँ</button>
+    {strictReport && <div className="demo-note" role="status">
+      क्रमवार जाँच: {strictReport.completedLines}/{strictReport.totalLines} सफल ·
+      {strictReport.failed ? 'त्रुटि मिली' : 'सभी जाँचें सफल'} ·
+      {strictReport.saved ? 'परिणाम सेव' : 'परिणाम सेव नहीं हुआ'}
+    </div>}
     {error && <p className="save-error" role="alert">त्रुटि: {error}</p>}
     <h3>काम का विभाजन — किस टूल की क्या जिम्मेदारी</h3>
     <div className="planner-list">
