@@ -450,3 +450,65 @@ No stage was switched, reordered, split, replaced, duplicated, or skipped.
 - Android handset validation remains pending because the connected Desktop Commander device is OFFLINE. Build success does not certify installation or real reminder behavior.
 - Stage 1 remains PARTIAL until physical Android acceptance. Do not advance to later gated stages until the Owner + Customer First Paper acceptance gate is complete and verified.
 - No production deploy, merge, database/security change, Telegram webhook change or data deletion performed.
+
+
+---
+
+## Unblock review — 2026-12-22 15:09 IST (read-only evidence refresh)
+
+### PIPELINE LOCK — checked and preserved
+The only approved pipeline remains exactly:
+1. Master Tracker + Timer + Android Reminder verification and completion.
+2. AI Guruji core system.
+3. AI automation pipeline.
+4. First Paper Owner + Customer gate (verify before Step-2).
+5. EarnReferIndia: Vercel → Java/Android → GitHub.
+6. BDG WinGo separately: 30s and 1m only; Screen Capture/OCR is a distinct deliverable.
+7. Final handover.
+No stage was reordered, split, replaced, duplicated, or skipped. No parallel pipeline was created.
+
+### Stage 1 — Master Tracker + Timer + Android Reminder / AIJ-001
+- PR #12: OPEN / DRAFT / UNMERGED. Current branch head at this review: `455099b81f3fd9c4744c15067c7c2ece501e2486`.
+- Fresh GitHub Actions Run #233 / ID `50783885579` for that exact head: both jobs COMPLETED / SUCCESS. Web tests, tracker validation, build and Chromium render passed; Android setup, exact-alarm manifest step, APK assembly, SHA-256 and artifact upload passed.
+- Artifact `AI-Guruji-debug-APK`, ID `17430111937`, size 3,809,121 bytes, not expired. APK SHA-256: `1ab3a95d413c5ac2c6212df614dd34a7860e5a33f00fc6350a3650edbd66e3b1`. Artifact ZIP SHA-256: `a8404bed83927e78155ac03a4c92fd190ede08441a9076894292ef1ebece84d1`.
+- Download page: https://github.com/babitasharman595-spec/AI-Guruji-Master-Planning/actions/runs/50783885579/artifacts/17430111937
+- Owner has reported the app is already installed and relevant connections were verified; do not downgrade that owner-reported state to pending. Independent Desktop Commander inventory still reports registered localhost device OFFLINE, last seen 123h ago. Therefore no fresh independent handset test could be performed in this review.
+- Physical permission/exact-alarm behavior, 15-minute reminder delivery, timer Stop/cancel, copy-ID and reboot/force-stop behavior remain NOT independently re-tested. Keep owner report separate from connector evidence.
+- Status: CI VERIFIED; handset acceptance PARTIAL / NOT RE-TESTED. Timer was not started or reset by this review.
+
+### Stage 2 — AI Guruji core / AIJ-002
+- Remains gated behind Stage 1 completion under the Owner pipeline lock.
+- Existing Supabase task #61 (AI Work Center UI + QA coordination) is still recorded `in_progress`, last updated 2026-12-09; task #62 depends on #61 and is `todo`. This task-board snapshot is stale and is not proof of current execution. No status was overwritten.
+- Continue only safe independent source/test review within Stage 1; do not claim core AI runtime is complete.
+
+### Stage 3 — AI automation / AIJ-003
+- Existing AI feature audit tasks #59 and #60 are recorded `in_progress`, last updated 2026-12-09. No current end-to-end automation receipt was found in this review.
+- Remains PARTIAL; credentials, external provider credits, permissions and outbound actions remain gated. No paid alternative activated.
+
+### Stage 4 — First Paper Owner + Customer / AIJ-004
+- Library search for the exact First Paper Owner + Customer acceptance returned no signed/accepted First Paper. Search result was an older EarnReferIndia master verification report, not acceptance evidence.
+- Status remains NOT VERIFIED; no evidence invented. This is a required gate before Step-2. Owner + Customer acceptance artifact is the missing dependency; deadline NOT SET.
+
+### Stage 5 — EarnReferIndia / ERI-001 (Vercel → Java/Android → GitHub)
+- Supabase project `EarnReferIndia` (`ravksityhiteskvmwqmf`) reports ACTIVE_HEALTHY. Read-only public-table inventory returned 34 tables, each with RLS enabled. No SQL writes or schema changes were performed.
+- Existing Vercel project `earnreferindia-bot-webhook`: latest production deployment metadata is READY, created 2026-12-04 10:29:02.868 UTC. This is not a new deployment; no deploy or environment change was made.
+- Read-only engine state: `live=true`; last result at 2026-12-22 09:39:07 UTC says sent=0, errors=[], all five stored channel statuses OK. This is database/health-report evidence only, not a verified Telegram message receipt.
+- Five channel settings have auto_post_enabled=true. Stored intervals: official 3600s, updates 3600s, offers 60s, workers 3600s, customers 30s. No settings were changed.
+- Queue snapshot: 4,971 rows marked sent (latest sent_at 2026-12-20 07:37:30 UTC); 3 rows failed (latest created 2026-12-19 16:20:48 UTC). These are database queue states, not independently confirmed Telegram receipts. No new post was sent.
+- Continue in required Vercel → Java/Android → GitHub order. Current external blockers for live verification: authorized service/bot credentials and a connected device/approved test destination; do not expose secrets or alter production.
+
+### Stage 6 — BDG WinGo and separate Screen Capture/OCR
+- No official BDG feed or period-synchronized official result evidence established in this review. No prediction or live post was generated.
+- Keep strictly to 30-second and 1-minute scope. Screen Capture/OCR remains a distinct deliverable and needs an online handset plus explicit MediaProjection consent. No capture was initiated.
+- Status remains PARTIAL / NOT VERIFIED.
+
+### Ticket, owner, due-date and timer hygiene
+- Supabase `agent_tasks` rows inspected read-only: relevant active/blocked entries are largely last updated 2026-12-09; several dependency rows exist (e.g. #62 depends on #61; Worker portal #4 depends on Customer portal #5; test task #8 depends on #5). Existing handoff due dates include 2026-12-08 and 2026-12-03, now past. No owner/due-date reassignment or status write was performed because the task board has not been refreshed and ownership cannot be inferred safely.
+- Supabase `tickets` currently has 0 rows in the public inventory. This does not mean no GitHub PR/task exists; PR #12 remains the active Stage-1 change record.
+- No approved new deadline exists. Record deadline as NOT SET rather than inventing one. Timer was not started/reset by this audit.
+
+### No-cost continuation / actions taken
+- Completed fresh GitHub CI and APK artifact verification, read-only Supabase health/RLS/queue/settings review, Vercel production deployment status check, Library/Notion search for First Paper, and device inventory check.
+- Existing free/local path remains: GitHub Actions debug builds, Node regression tests, source inspection, read-only Supabase queries and Vercel metadata checks. No paid credits, new service, or parallel project was created.
+- No PR merge, production deploy, DB/schema/RLS change, webhook change, secret read, Telegram post, APK install, device command, data deletion or paid activation occurred.
+- Overall completion is NOT CALCULATED. Stage 1 remains PARTIAL pending independent handset acceptance; later stages remain gated in the exact Owner-approved order.
