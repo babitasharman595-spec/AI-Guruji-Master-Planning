@@ -95,7 +95,7 @@ export default function TriggerTicketTracker() {
       if (exactPermission.exact_alarm !== 'granted') {
         exactPermission = await LocalNotifications.changeExactNotificationSetting();
       }
-      if (generation !== startGeneration.current) return;
+      if (!startGeneration.current.isCurrent(generation)) return;
       await LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) });
       await LocalNotifications.schedule({
         notifications: buildTrackerReminderNotifications({
@@ -106,7 +106,7 @@ export default function TriggerTicketTracker() {
       });
       // Stop may be pressed while the native scheduling call is still pending.
       // Re-cancel after it resolves so an old Start cannot resurrect reminders.
-      if (generation !== startGeneration.current) {
+      if (!startGeneration.current.isCurrent(generation)) {
         await LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) });
         return;
       }
