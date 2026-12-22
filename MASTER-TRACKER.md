@@ -213,3 +213,16 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **STALE TRACKER CORRECTION:** This file previously said “Last tracker update: 2026-12-14” and referenced Run #60 as latest. That historical checkpoint is superseded by the 2026-12-22 build evidence above. Earlier entries are retained as history, not deleted.
 - **NEXT ACCEPTANCE ORDER:** (1) Owner review of PR #28 before any merge; (2) download and inspect APK package ID/signature, then install side-by-side only with explicit Owner direction and preserve old app/data; (3) verify Page-02 save/read-back, error recovery and backup/restore on the handset; (4) complete genuine Step-2 Gemini planning evidence and populate the ticket output; (5) keep Step-3 blocked until its gate passes; (6) verify local/background timer behavior and external connectors separately.
 - **OVERALL STATUS:** IN PROGRESS. CI build success is not equivalent to phone acceptance, live AI integration, Telegram connection, or 100% project completion.
+
+
+## Follow-up verification — 2026-12-22 (Run #250)
+
+- **VERIFIED:** Documentation branch CI run #250, ID `50979366972`, commit `98c289a0f6d0d22e371751b86407ce9c528c992b`, completed SUCCESS.
+- **VERIFIED:** Web tests and build job passed: tracker data validation, Vite build, and headless Chromium render.
+- **VERIFIED:** Android debug APK job passed: Android project generation, asset sync, debug APK assembly, SHA-256 print, and artifact upload.
+- **ARTIFACT:** `AI-Guruji-debug-APK`, ID `17514900259`, 3,797,108 bytes, artifact digest `sha256:7cd1767af3cc790aa6adeb3d0cf7e8132912385e15b33ea937d79b329804b142`, expiry 2027-03-22. This is the workflow artifact ZIP digest; it is not a separately verified embedded APK signature.
+- **PR #29:** Documentation-only PR remains open/draft at this checkpoint; CI passing does not merge it. No production changes.
+- **PR #21 SECURITY REVIEW:** Existing draft removes the unrestricted JavaScript-to-Termux command bridge. Latest inspected comments report an earlier CI pass but also identify that the physical-device security behavior and typed biometric-gated interface are not verified/implemented. Keep the security change separate; do not claim the Termux integration is secure or active.
+- **PR #19 STEP-2 PREVIEW:** The code renders previously received Gemini planning text; its own description explicitly says it is not evidence of a Google AI Studio Build run. It does not satisfy the missing Step-2 ticket output gate.
+- **PR #18 ENGINE RESTART:** Proposed change marks in-flight tasks interrupted rather than silently rerunning them. It remains an open change and requires current CI/merge review before it can be treated as part of main.
+- **NEXT SAFE ACTIONS:** Inspect current checks and diffs for PRs #18, #19, #21, #28 and #29; prioritize security review and current CI evidence; preserve all open PRs until their owner gates and compatibility checks are satisfied. Continue to keep Step-3 blocked until genuine Step-2 evidence is supplied.
