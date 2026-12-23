@@ -512,3 +512,27 @@ No stage was reordered, split, replaced, duplicated, or skipped. No parallel pip
 - Existing free/local path remains: GitHub Actions debug builds, Node regression tests, source inspection, read-only Supabase queries and Vercel metadata checks. No paid credits, new service, or parallel project was created.
 - No PR merge, production deploy, DB/schema/RLS change, webhook change, secret read, Telegram post, APK install, device command, data deletion or paid activation occurred.
 - Overall completion is NOT CALCULATED. Stage 1 remains PARTIAL pending independent handset acceptance; later stages remain gated in the exact Owner-approved order.
+
+
+## Availability and dependency review — 2026-12-23 06:44 IST
+
+### Availability watch (read-only evidence)
+- Supabase project `EarnReferIndia` (`ravksityhiteskvmwqmf`) reports `ACTIVE_HEALTHY`; database engine PostgreSQL 17. Health Advisor returned zero lints at observation time.
+- Vercel project `ai-guruji-demo` (`prj_L2Y3mbaCCoCxQ71ubOjKIGnv82tm`) latest Production deployment `dpl_1KLEvBx5U85fDnP96CyFS3nodCcw` reports `READY`, alias `ai-guruji-demo.vercel.app`, no alias error. Runtime Errors query for the preceding 24 hours returned no runtime errors.
+- Production is behind GitHub main: deployed SHA `3f7b24145d4a042cce40d9b041978ead6dbf340a`; current main SHA `ff842d173f236653691f6e498037fc048342d3c1`. This is a freshness/deployment gap, not an observed outage. Do not redeploy without Owner approval; inspect preview/source diff and deployment history first.
+- Latest main commit CI found: Run #248 / ID `50908318259`, head `ff842d173f236653691f6e498037fc048342d3c1`; Web tests/build/Chromium and Android debug APK jobs all SUCCESS. Artifact `17483904743`, 3,797,111 bytes; artifact ZIP SHA-256 `c5c52b3b7c9b6d80ea219a53d21afd71a71a9acdd6fb72d076984ae5ef9256b8`.
+- Desktop Commander device `localhost` is OFFLINE; last seen 138 hours ago. No handset Timer/Reminder test was possible in this run.
+
+### Supabase advisor evidence (observed 2026-12-23 01:14:05 UTC)
+- Security: 43 RLS-enabled/no-policy findings (including archived `backup_20261205` schema and 10 listed public-schema tables); 1 anon-executable SECURITY DEFINER function `public.referral_code_valid(p_code text)`; 5 authenticated-executable SECURITY DEFINER functions; leaked-password protection disabled.
+- Performance: 11 unindexed foreign keys, 11 multiple-permissive-policy findings, 1 duplicate index and 13 unused-index notices. These are review items, not authorization to change schema or policies.
+- Health Advisor: no lints.
+- No database changes made. Next safe action is read-only review of function definitions, grants, and intended caller requirements; any permission/Auth/RLS/index/schema change requires Owner approval and impact review.
+
+### Pipeline and blockers
+- Owner's seven-stage pipeline order remains unchanged: Stage 1 Tracker/Timer/Android Reminder; Stage 2 AI Guruji core; Stage 3 automation; Stage 4 First Paper Owner+Customer gate; Stage 5 EarnReferIndia Vercel → Java/Android → GitHub; Stage 6 separate BDG 30s/1m plus distinct Screen Capture/OCR; Stage 7 handover.
+- Stage 1 remains PARTIAL: CI passes, but handset validation is blocked by device OFFLINE. This does not block independent read-only audits or source/CI checks.
+- First Paper acceptance evidence remains unverified; Stage 4 gate must be evidenced before crossing its dependency.
+- No ticket owner or due date was changed because no authorized assignee or confirmed deadline was returned by this read-only run. Existing unset deadlines remain NOT SET; timer not started/reset.
+- No production deploy, merge, restart, configuration change, Telegram post, DB/Auth/RLS/schema change, deletion, new project/pipeline, or paid spend occurred.
+- No-cost path used: existing GitHub Actions, Vercel metadata/runtime read APIs, Supabase Advisors and existing device inventory. No new service or credits required.
