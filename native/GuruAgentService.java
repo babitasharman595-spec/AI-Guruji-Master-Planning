@@ -48,6 +48,7 @@ public class GuruAgentService extends AccessibilityService {
     goal.setTextColor(0xFF000000);
     goal.setHint("काम (कीबोर्ड 🎤 से बोलें): लिखो Name = Ram, क्लिक Submit");
     panel.addView(goal);
+    button(panel, "🎯 छूकर चुनें", v -> pick());
     button(panel, "▶ शुरू", v -> start());
     button(panel, "⏸ रोकें / ▶ जारी", v -> { paused = !paused; if (running) { say(paused ? "PAUSED" : "जारी"); if (!paused) next(0); } });
     button(panel, "⏹ बंद", v -> finishRun("STOPPED"));
@@ -85,6 +86,42 @@ public class GuruAgentService extends AccessibilityService {
     panel.setVisibility(open ? View.VISIBLE : View.GONE);
     lp.flags = open ? WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL : WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
     wm.updateViewLayout(box, lp);
+  }
+
+  /** The next tap picks a button or field and adds its command; nothing is clicked. */
+  private void pick() {
+    if (running) finishRun("STOPPED");
+    show(false);
+    final View cover = new View(this);
+    cover.setBackgroundColor(0x220000FF);
+    cover.setOnTouchListener((v, e) -> {
+      if (e.getAction() == android.view.MotionEvent.ACTION_UP) {
+        wm.removeView(cover);
+        picked((int) e.getRawX(), (int) e.getRawY());
+      }
+      return true;
+    });
+    wm.addView(cover, new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT));
+  }
+
+  private void picked(int x, int y) {
+    List<AccessibilityNodeInfo> nodes = new ArrayList<>();
+    collect(appRoot(), nodes);
+    android.graphics.Rect r = new android.graphics.Rect();
+    AccessibilityNodeInfo best = null;
+    long area = Long.MAX_VALUE;
+    for (AccessibilityNodeInfo n : nodes) {
+      n.getBoundsInScreen(r);
+      long a = (long) r.width() * r.height();
+      if (r.contains(x, y) && a <= area && (n.isEditable() || !label(n).isEmpty())) { best = n; area = a; }
+    }
+    show(true);
+    String name = best == null ? "" : label(best).split("[,\\n]")[0].trim();
+    if (name.isEmpty()) { say("BLOCKED: इस जगह का नाम नहीं मिला"); return; }
+    String old = goal.getText().toString().trim();
+    goal.setText((old.isEmpty() ? "" : old + ", ") + (best.isEditable() ? "लिखो " + name + " = " : "क्लिक " + name));
+    goal.setSelection(goal.length());
   }
 
   private void start() {
