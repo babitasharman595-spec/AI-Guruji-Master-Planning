@@ -205,7 +205,7 @@ export default function TriggerTicketTracker() {
         <div><strong>Master Ticket ID:</strong> <code>{data.trackerBinding.masterTicketId}</code> <button type="button" onClick={() => copyTrackerId('Master Ticket ID', data.trackerBinding.masterTicketId)}>कॉपी</button></div>
         <div><strong>Page-4 Ticket ID:</strong> <code>{data.trackerBinding.page4TicketId}</code> <button type="button" onClick={() => copyTrackerId('Page-4 Ticket ID', data.trackerBinding.page4TicketId)}>कॉपी</button></div>
         <div><strong>Current Ticket ID:</strong> <code>{data.ticketId}</code> <button type="button" onClick={() => copyTrackerId('Current Ticket ID', data.ticketId)}>कॉपी</button></div>
-        <div><strong>Tracker Update:</strong> {binderStatus === 'COMPLETE' ? '100%' : 'जाँच जारी'} · <strong>Binder:</strong> {binderStatus} · <strong>Window:</strong> {windowStatus}</div>
+        <div><strong>Tracker ID Binder:</strong> {binderStatus} · <strong>वास्तविक कार्य-प्रगति:</strong> अलग से सत्यापित होगी · <strong>Window:</strong> {windowStatus}</div>
         <div><strong>Tracker Entry:</strong> <code>{data.trackerBinding.entryId}</code> <button type="button" onClick={() => copyTrackerId('Tracker Entry ID', data.trackerBinding.entryId)}>कॉपी</button></div>
         {copyState && <p role="status">{copyState}</p>}
         <strong>Tracking Window:</strong> {data.trackerBinding.windowHours}<br />
