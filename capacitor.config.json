@@ -1,5 +1,5 @@
 {
-  "appId": "com.aiguruji.appnext.test",
+  "appId": "com.aiguruji.appnext",
   "appName": "AI Guruji",
   "webDir": "dist"
 }
