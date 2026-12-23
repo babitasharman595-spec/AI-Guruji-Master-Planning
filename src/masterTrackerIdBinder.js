@@ -41,17 +41,23 @@ export function attachTrackerWindow(startedAtIso = new Date().toISOString()) {
 }
 
 export function isValidTrackerBinding(value) {
-  return Boolean(
-    value &&
-    value.masterTicketId === MASTER_TRACKER_BOUND_IDS.masterTicketId &&
-    value.page4TicketId === MASTER_TRACKER_BOUND_IDS.page4TicketId &&
-    typeof value.entryId === 'string' && value.entryId.startsWith('TRK_') &&
-    Number.isFinite(Date.parse(value.windowStart)) &&
-    Number.isFinite(Date.parse(value.window24hEnd)) &&
-    Number.isFinite(Date.parse(value.window30hEnd)) &&
-    Date.parse(value.window24hEnd) > Date.parse(value.windowStart) &&
-    Date.parse(value.window30hEnd) > Date.parse(value.window24hEnd)
-  );
+  if (!value ||
+      value.masterTicketId !== MASTER_TRACKER_BOUND_IDS.masterTicketId ||
+      value.page4TicketId !== MASTER_TRACKER_BOUND_IDS.page4TicketId ||
+      typeof value.entryId !== 'string' ||
+      !value.entryId.startsWith('TRK_') ||
+      value.windowHours !== TRACKER_WINDOW_HOURS_MIN + '-' + TRACKER_WINDOW_HOURS_MAX + 'h') {
+    return false;
+  }
+
+  const start = Date.parse(value.windowStart);
+  const minimumEnd = Date.parse(value.window24hEnd);
+  const maximumEnd = Date.parse(value.window30hEnd);
+  return Number.isFinite(start) &&
+    Number.isFinite(minimumEnd) &&
+    Number.isFinite(maximumEnd) &&
+    minimumEnd - start === TRACKER_WINDOW_HOURS_MIN * 3600000 &&
+    maximumEnd - start === TRACKER_WINDOW_HOURS_MAX * 3600000;
 }
 
 export function getTrackerWindowStatus(binding, now = Date.now()) {
