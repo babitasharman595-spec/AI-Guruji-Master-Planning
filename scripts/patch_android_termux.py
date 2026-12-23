@@ -36,13 +36,13 @@ if any(marker in java_text for marker in blocked_markers):
 
 # All security preflight checks passed; mutations may now begin.
 manifest_text = re.sub(
-    r"""^\\s*<uses-permission\\s+android:name=["']com\\.termux\\.permission\\.RUN_COMMAND["']\\s*/>\\s*\\n?""",
+    r"""^\s*<uses-permission\s+android:name=["']com\.termux\.permission\.RUN_COMMAND["']\s*/>\s*\n?""",
     "",
     manifest_text,
     flags=re.MULTILINE,
 )
 manifest_text = re.sub(
-    r"""\\s*<queries>\\s*<package\\s+android:name=["']com\\.termux["']\\s*/>\\s*</queries>""",
+    r"""\s*<queries>\s*<package\s+android:name=["']com\.termux["']\s*/>\s*</queries>""",
     "",
     manifest_text,
     flags=re.DOTALL,
