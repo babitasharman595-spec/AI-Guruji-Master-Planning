@@ -546,3 +546,30 @@ No stage was reordered, split, replaced, duplicated, or skipped. No parallel pip
 - **NOT VERIFIED:** APK installation/update compatibility, Android notification permission, exact-alarm behavior, real 15-minute reminder delivery, reboot/force-stop behavior, and Stop/cancel on the owner's handset. Desktop Commander currently reports the device OFFLINE; this is a device test blocker only and does not negate the owner's prior report that the app is installed.
 - **NEXT SAFE ACTION:** Preserve PR #12 as Draft; continue source-level checks and independent read-only work. Re-run physical handset acceptance when the existing device reconnects. No merge, production deployment, schema/RLS/auth change, Telegram post, deletion, paid service, or new project.
 - **Overall Stage 1:** PARTIAL — source/CI evidence passes; real-device acceptance remains outstanding. Do not label the project 100% complete.
+
+
+## Availability and unblock check — 2026-12-23 09:44 IST
+
+### Owner pipeline lock — preserved
+The single approved pipeline remains unchanged and in exact order: (1) Master Tracker + Timer + Android Reminder; (2) AI Guruji core; (3) AI automation; (4) First Paper Owner + Customer gate before Step-2; (5) EarnReferIndia Vercel → Java/Android → GitHub; (6) separate BDG WinGo 30s/1m and distinct Screen Capture/OCR; (7) final handover. No stage was reordered, skipped, split, replaced, or duplicated.
+
+### Availability watch — fresh connector evidence
+- Vercel project `ai-guruji-demo` production deployment `dpl_1KLEvBx5U85fDnP96CyFS3nodCcw`: READY; aliases include `ai-guruji-demo.vercel.app`; aliasError=null. Runtime error query for the preceding 24 hours returned no runtime errors.
+- Production freshness gap: deployed commit `3f7b24145d4a042cce40d9b041978ead6dbf340a`; current GitHub main is `ff842d173f236653691f6e498037fc048342d3c1`. Production is behind main. This is not an observed outage. No deployment or environment change performed.
+- EarnReferIndia Supabase project `ravksityhiteskvmwqmf`: `ACTIVE_HEALTHY`, PostgreSQL 17. Health Advisor returned zero lints.
+- Security Advisor still reports 43 RLS-enabled/no-policy findings (including archived backup schema and 10 public tables), one anon-executable SECURITY DEFINER function `public.referral_code_valid`, five authenticated-executable SECURITY DEFINER functions, and leaked-password protection disabled. These require function/grant/policy/Auth review and Owner approval before any change. No database/Auth/RLS changes performed.
+- GitHub current main `ff842d173f236653691f6e498037fc048342d3c1`: Actions Run #248 / ID `50908318259` completed SUCCESS.
+- PR #12 head `5dee448130969fdd7d2ad2f87be71a78c4bfd117`: Actions Run #264 / ID `51237967157` completed SUCCESS; both Web tests and build and Android debug APK build jobs SUCCESS. PR #12 remains OPEN / DRAFT / UNMERGED.
+- Registered Android/Desktop Commander device `localhost` remains OFFLINE, last seen 141h ago. Owner's earlier report that the app is installed and connections were verified is retained; independent handset reminder/permission/Stop-cancel retest remains NOT TESTED.
+
+### Stage-1 source continuation
+- Commit `eb0baf752ec4ad478f2a8a99cdb41256fd08b989` removed automatic creation of a new 24–30h tracker window when a saved binding is invalid; invalid state remains visibly unverified.
+- Commit `5dee448130969fdd7d2ad2f87be71a78c4bfd117` disables Master/Page-4/Tracker Entry copy controls when the saved binding is unverified.
+- Run #264 now validates the latest code head. Do not claim physical-device acceptance or overall Stage-1 completion.
+
+### Dependencies, owners, due dates, timers
+- Stage 1 physical acceptance depends on the existing handset reconnecting; no device command, app install, timer start/reset, or reminder scheduling was attempted.
+- Stage 4 remains gated on verifiable Owner + Customer First Paper acceptance; no evidence was invented.
+- Stage 5 remains in Vercel → Java/Android → GitHub order. The Vercel freshness gap is reported, not deployed.
+- Existing owner/worker assignments and due dates were not changed; no new authorized assignee or deadline was evidenced. Do not invent one. Existing 24–30h tracker window and elapsed records were not reset.
+- Safe no-cost work used existing GitHub Actions and read-only Vercel/Supabase/device checks. No paid service, new project, production deploy, merge, Telegram post, database/config change, data deletion, or pipeline change occurred.
