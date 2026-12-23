@@ -6,7 +6,8 @@ import shutil
 main = pathlib.Path("android/app/src/main")
 java = main / "java/com/aiguruji/agent"
 java.mkdir(parents=True, exist_ok=True)
-shutil.copy("native/GuruAgentService.java", java)
+for name in ("GuruAgentService.java", "GuruBrainService.java"):
+    shutil.copy("native/" + name, java)
 
 xml = main / "res/xml"
 xml.mkdir(parents=True, exist_ok=True)
@@ -19,9 +20,9 @@ xml.mkdir(parents=True, exist_ok=True)
 
 manifest = main / "AndroidManifest.xml"
 text = manifest.read_text(encoding="utf-8")
-if "GuruAgentService" not in text:
+if "GuruAgentService" not in text and "GuruBrainService" not in text:
     service = (
-        '    <service android:name="com.aiguruji.agent.GuruAgentService" android:label="AI Guruji Agent"\n'
+        '    <service android:name="com.aiguruji.agent.GuruBrainService" android:label="AI Guruji Agent"\n'
         '        android:exported="false" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">\n'
         '        <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>\n'
         '        <meta-data android:name="android.accessibilityservice" android:resource="@xml/guru_agent" />\n'
