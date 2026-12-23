@@ -27,9 +27,9 @@ const valid = v => Boolean(v && INTERVALS.includes(v.intervalMinutes) &&
   [v.startedAt, v.nextTriggerAt, v.nextReminderAt, v.lastReminderAt, v.lastCheckAt, v.lastTriggerAt, v.lastTargetAt].every(x => x == null || (typeof x === 'string' && Number.isFinite(Date.parse(x)))));
 const load = () => {
   const value = safeStorage.readJSON(KEY, initial, valid).value;
-  const trackerBinding = isValidTrackerBinding(value.trackerBinding)
-    ? value.trackerBinding
-    : attachTrackerWindow(value.startedAt || iso());
+  // Never manufacture a fresh 24–30h window when a saved binding is invalid.
+  // Keep the tracker visibly unverified until the original binding is repaired.
+  const trackerBinding = isValidTrackerBinding(value.trackerBinding) ? value.trackerBinding : null;
   return { ...value, trackerBinding, ticketId: value.ticketId || makeTicketId(), receiptStatus: value.receiptStatus || 'IN PROGRESS' };
 };
 const stamp = value => value ? new Date(value).toLocaleString('hi-IN', { dateStyle:'short', timeStyle:'short' }) : 'अभी नहीं';
@@ -202,16 +202,16 @@ export default function TriggerTicketTracker() {
     <div className="ticket-block">
       <h3>PAGE-4 · Ticket Tracker</h3>
       <div className="demo-note">
-        <div><strong>Master Ticket ID:</strong> <code>{data.trackerBinding.masterTicketId}</code> <button type="button" onClick={() => copyTrackerId('Master Ticket ID', data.trackerBinding.masterTicketId)}>कॉपी</button></div>
-        <div><strong>Page-4 Ticket ID:</strong> <code>{data.trackerBinding.page4TicketId}</code> <button type="button" onClick={() => copyTrackerId('Page-4 Ticket ID', data.trackerBinding.page4TicketId)}>कॉपी</button></div>
+        <div><strong>Master Ticket ID:</strong> <code>{data.trackerBinding?.masterTicketId || 'NOT VERIFIED'}</code> <button type="button" onClick={() => copyTrackerId('Master Ticket ID', data.trackerBinding.masterTicketId)}>कॉपी</button></div>
+        <div><strong>Page-4 Ticket ID:</strong> <code>{data.trackerBinding?.page4TicketId || 'NOT VERIFIED'}</code> <button type="button" onClick={() => copyTrackerId('Page-4 Ticket ID', data.trackerBinding.page4TicketId)}>कॉपी</button></div>
         <div><strong>Current Ticket ID:</strong> <code>{data.ticketId}</code> <button type="button" onClick={() => copyTrackerId('Current Ticket ID', data.ticketId)}>कॉपी</button></div>
         <div><strong>Tracker ID Binder:</strong> {binderStatus} · <strong>वास्तविक कार्य-प्रगति:</strong> अलग से सत्यापित होगी · <strong>Window:</strong> {windowStatus}</div>
-        <div><strong>Tracker Entry:</strong> <code>{data.trackerBinding.entryId}</code> <button type="button" onClick={() => copyTrackerId('Tracker Entry ID', data.trackerBinding.entryId)}>कॉपी</button></div>
+        <div><strong>Tracker Entry:</strong> <code>{data.trackerBinding?.entryId || 'NOT VERIFIED'}</code> <button type="button" onClick={() => copyTrackerId('Tracker Entry ID', data.trackerBinding.entryId)}>कॉपी</button></div>
         {copyState && <p role="status">{copyState}</p>}
-        <strong>Tracking Window:</strong> {data.trackerBinding.windowHours}<br />
-        <strong>24 घंटे का न्यूनतम समय:</strong> {stamp(data.trackerBinding.window24hEnd)}<br />
-        <strong>30 घंटे की अधिकतम सीमा:</strong> {stamp(data.trackerBinding.window30hEnd)}<br />
-        <strong>पुराना समय (reference only):</strong> Master {data.trackerBinding.referenceSnapshot.masterElapsed} · Page-4 {data.trackerBinding.referenceSnapshot.page4Elapsed}
+        <strong>Tracking Window:</strong> {data.trackerBinding?.windowHours || 'NOT VERIFIED'}<br />
+        <strong>24 घंटे का न्यूनतम समय:</strong> {stamp(data.trackerBinding?.window24hEnd)}<br />
+        <strong>30 घंटे की अधिकतम सीमा:</strong> {stamp(data.trackerBinding?.window30hEnd)}<br />
+        <strong>पुराना समय (reference only):</strong> Master {data.trackerBinding?.referenceSnapshot?.masterElapsed || 'NOT VERIFIED'} · Page-4 {data.trackerBinding?.referenceSnapshot?.page4Elapsed || 'NOT VERIFIED'}
       </div>
       <p>Ticket स्थिति: <b>{data.ticketStatus}</b> · Step-3: <b>{data.step3Status}</b></p>
       <label htmlFor="step2-output">Step-2 का परिणाम / Output</label>
