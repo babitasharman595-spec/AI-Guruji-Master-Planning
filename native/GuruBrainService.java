@@ -14,10 +14,13 @@ import java.util.Scanner;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Adds Gemini planning: goal + visible labels in, reviewable commands out. */
+/** Adds Gemini planning and chat, spoken replies and video search to the floating agent. */
 public class GuruBrainService extends GuruAgentService {
   private final Handler ui = new Handler();
   private EditText goal;
+
+  private final JSONArray chat = new JSONArray();
+  private android.speech.tts.TextToSpeech voice;
 
   @Override protected void onServiceConnected() {
     super.onServiceConnected();
@@ -40,6 +43,22 @@ public class GuruBrainService extends GuruAgentService {
       });
       panel.addView(key, 1);
       panel.addView(plan, 2);
+      voice = new android.speech.tts.TextToSpeech(this, st -> { if (st == 0) voice.setLanguage(new java.util.Locale("hi", "IN")); });
+      final android.widget.TextView answer = new android.widget.TextView(this);
+      answer.setTextColor(0xFF000000);
+      answer.setMaxLines(8);
+      answer.setMovementMethod(new android.text.method.ScrollingMovementMethod());
+      Button talk = new Button(this);
+      talk.setText("💬 गुरुजी से पूछें");
+      talk.setOnClickListener(v -> talk(talk, answer));
+      Button find = new Button(this);
+      find.setText("🔎 वीडियो खोजें");
+      find.setOnClickListener(v -> startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+          android.net.Uri.parse("https://www.youtube.com/results?search_query=" + android.net.Uri.encode(goal.getText().toString())))
+          .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)));
+      panel.addView(talk, 3);
+      panel.addView(find, 4);
+      panel.addView(answer, 5);
     } catch (Exception e) {
       android.util.Log.e("GuruBrain", "setup failed", e);
     }
@@ -66,21 +85,7 @@ public class GuruBrainService extends GuruAgentService {
     new Thread(() -> {
       String result = null, error = "";
       try {
-        HttpURLConnection c = (HttpURLConnection) new URL(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent").openConnection();
-        c.setConnectTimeout(20000);
-        c.setReadTimeout(60000);
-        c.setRequestProperty("Content-Type", "application/json");
-        c.setRequestProperty("x-goog-api-key", key);
-        c.setDoOutput(true);
-        JSONObject body = new JSONObject().put("contents", new JSONArray().put(
-            new JSONObject().put("parts", new JSONArray().put(new JSONObject().put("text", prompt)))));
-        try (OutputStream out = c.getOutputStream()) { out.write(body.toString().getBytes("UTF-8")); }
-        if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
-        try (Scanner s = new Scanner(c.getInputStream(), "UTF-8").useDelimiter("\\A")) {
-          result = new JSONObject(s.next()).getJSONArray("candidates").getJSONObject(0)
-              .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim();
-        }
+        result = send(key, new JSONObject().put("contents", new JSONArray().put(turn("user", prompt))));
       } catch (Exception e) { error = String.valueOf(e.getMessage()); }
       final String done = result, why = error;
       ui.post(() -> {
@@ -90,6 +95,56 @@ public class GuruBrainService extends GuruAgentService {
       });
     }).start();
   }
+
+  private void talk(Button button, android.widget.TextView answer) {
+    final String said = goal.getText().toString().trim();
+    final String key = getSharedPreferences("guru", MODE_PRIVATE).getString("key", "");
+    if (said.isEmpty() || key.isEmpty()) { goal.setError("सवाल और key चाहिए (key डालकर 🧠 एक बार दबाएँ)"); return; }
+    button.setEnabled(false);
+    try { chat.put(turn("user", said)); } catch (Exception ignored) { }
+    new Thread(() -> {
+      String result;
+      try {
+        JSONObject body = new JSONObject().put("contents", chat).put("system_instruction", new JSONObject().put("parts",
+            new JSONArray().put(new JSONObject().put("text", "You are AI Guruji, a software helper made by the user, who is your owner. "
+                + "Reply in simple Hindi, short and direct. Say plainly when you do not know or cannot do something."))));
+        result = send(key, body);
+        chat.put(turn("model", result));
+        while (chat.length() > 12) chat.remove(0);
+      } catch (Exception e) {
+        chat.remove(chat.length() - 1);
+        result = "Gemini FAILED: " + e.getMessage();
+      }
+      final String reply = result;
+      ui.post(() -> {
+        button.setEnabled(true);
+        answer.setText(reply);
+        voice.speak(reply, 0, null, "guru");
+      });
+    }).start();
+  }
+
+  private JSONObject turn(String role, String text) throws Exception {
+    return new JSONObject().put("role", role).put("parts", new JSONArray().put(new JSONObject().put("text", text)));
+  }
+
+  private String send(String key, JSONObject body) throws Exception {
+    HttpURLConnection c = (HttpURLConnection) new URL(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent").openConnection();
+    c.setConnectTimeout(20000);
+    c.setReadTimeout(60000);
+    c.setRequestProperty("Content-Type", "application/json");
+    c.setRequestProperty("x-goog-api-key", key);
+    c.setDoOutput(true);
+    try (OutputStream out = c.getOutputStream()) { out.write(body.toString().getBytes("UTF-8")); }
+    if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+    try (Scanner s = new Scanner(c.getInputStream(), "UTF-8").useDelimiter("\\A")) {
+      return new JSONObject(s.next()).getJSONArray("candidates").getJSONObject(0)
+          .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim();
+    }
+  }
+
+  @Override public void onDestroy() { if (voice != null) voice.shutdown(); super.onDestroy(); }
 
   private void read(AccessibilityNodeInfo n, StringBuilder out) {
     if (n == null || out.length() > 6000) return;
