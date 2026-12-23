@@ -536,3 +536,13 @@ No stage was reordered, split, replaced, duplicated, or skipped. No parallel pip
 - No ticket owner or due date was changed because no authorized assignee or confirmed deadline was returned by this read-only run. Existing unset deadlines remain NOT SET; timer not started/reset.
 - No production deploy, merge, restart, configuration change, Telegram post, DB/Auth/RLS/schema change, deletion, new project/pipeline, or paid spend occurred.
 - No-cost path used: existing GitHub Actions, Vercel metadata/runtime read APIs, Supabase Advisors and existing device inventory. No new service or credits required.
+
+
+## Stage-1 continuation checkpoint — 2026-12-23 (latest PR #12 evidence)
+
+- **VERIFIED:** PR #12 remains OPEN, DRAFT and UNMERGED. No production deployment or merge was performed.
+- **VERIFIED:** Tracker UI wording correction committed as `c4850623c64b28abf9dc82b409dbf270211344f3`: the Ticket ID Binder's validity label no longer displays `100%` as if it represented overall work completion. Binder validity and actual project progress are now explicitly separated.
+- **VERIFIED:** GitHub Actions Run #26036594877 (`AI Guruji Build Check`) completed SUCCESS for the correction; both `Web tests and build` and `Build Android debug APK` jobs completed SUCCESS.
+- **NOT VERIFIED:** APK installation/update compatibility, Android notification permission, exact-alarm behavior, real 15-minute reminder delivery, reboot/force-stop behavior, and Stop/cancel on the owner's handset. Desktop Commander currently reports the device OFFLINE; this is a device test blocker only and does not negate the owner's prior report that the app is installed.
+- **NEXT SAFE ACTION:** Preserve PR #12 as Draft; continue source-level checks and independent read-only work. Re-run physical handset acceptance when the existing device reconnects. No merge, production deployment, schema/RLS/auth change, Telegram post, deletion, paid service, or new project.
+- **Overall Stage 1:** PARTIAL — source/CI evidence passes; real-device acceptance remains outstanding. Do not label the project 100% complete.
