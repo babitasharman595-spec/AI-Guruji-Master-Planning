@@ -51,6 +51,11 @@ public class GuruAgentService extends AccessibilityService {
     button(panel, "▶ शुरू", v -> start());
     button(panel, "⏸ रोकें / ▶ जारी", v -> { paused = !paused; if (running) { say(paused ? "PAUSED" : "जारी"); if (!paused) next(0); } });
     button(panel, "⏹ बंद", v -> finishRun("STOPPED"));
+    button(panel, "💾 काम सेव करें", v -> {
+      getSharedPreferences("guru", MODE_PRIVATE).edit().putString("flow", goal.getText().toString()).apply();
+      say("फ़ोन में सेव हुआ");
+    });
+    button(panel, "📂 सेव काम लाएँ", v -> goal.setText(getSharedPreferences("guru", MODE_PRIVATE).getString("flow", "")));
     approve = button(panel, "✅ मंज़ूरी दें", v -> { approved = true; approve.setVisibility(View.GONE); next(0); });
     approve.setVisibility(View.GONE);
     status = new TextView(this);
