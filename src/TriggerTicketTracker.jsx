@@ -202,11 +202,11 @@ export default function TriggerTicketTracker() {
     <div className="ticket-block">
       <h3>PAGE-4 · Ticket Tracker</h3>
       <div className="demo-note">
-        <div><strong>Master Ticket ID:</strong> <code>{data.trackerBinding?.masterTicketId || 'NOT VERIFIED'}</code> <button type="button" onClick={() => copyTrackerId('Master Ticket ID', data.trackerBinding.masterTicketId)}>कॉपी</button></div>
-        <div><strong>Page-4 Ticket ID:</strong> <code>{data.trackerBinding?.page4TicketId || 'NOT VERIFIED'}</code> <button type="button" onClick={() => copyTrackerId('Page-4 Ticket ID', data.trackerBinding.page4TicketId)}>कॉपी</button></div>
+        <div><strong>Master Ticket ID:</strong> <code>{data.trackerBinding?.masterTicketId || 'NOT VERIFIED'}</code> <button type="button" disabled={!data.trackerBinding} onClick={() => copyTrackerId('Master Ticket ID', data.trackerBinding?.masterTicketId)}>कॉपी</button></div>
+        <div><strong>Page-4 Ticket ID:</strong> <code>{data.trackerBinding?.page4TicketId || 'NOT VERIFIED'}</code> <button type="button" disabled={!data.trackerBinding} onClick={() => copyTrackerId('Page-4 Ticket ID', data.trackerBinding?.page4TicketId)}>कॉपी</button></div>
         <div><strong>Current Ticket ID:</strong> <code>{data.ticketId}</code> <button type="button" onClick={() => copyTrackerId('Current Ticket ID', data.ticketId)}>कॉपी</button></div>
         <div><strong>Tracker ID Binder:</strong> {binderStatus} · <strong>वास्तविक कार्य-प्रगति:</strong> अलग से सत्यापित होगी · <strong>Window:</strong> {windowStatus}</div>
-        <div><strong>Tracker Entry:</strong> <code>{data.trackerBinding?.entryId || 'NOT VERIFIED'}</code> <button type="button" onClick={() => copyTrackerId('Tracker Entry ID', data.trackerBinding.entryId)}>कॉपी</button></div>
+        <div><strong>Tracker Entry:</strong> <code>{data.trackerBinding?.entryId || 'NOT VERIFIED'}</code> <button type="button" disabled={!data.trackerBinding} onClick={() => copyTrackerId('Tracker Entry ID', data.trackerBinding?.entryId)}>कॉपी</button></div>
         {copyState && <p role="status">{copyState}</p>}
         <strong>Tracking Window:</strong> {data.trackerBinding?.windowHours || 'NOT VERIFIED'}<br />
         <strong>24 घंटे का न्यूनतम समय:</strong> {stamp(data.trackerBinding?.window24hEnd)}<br />
