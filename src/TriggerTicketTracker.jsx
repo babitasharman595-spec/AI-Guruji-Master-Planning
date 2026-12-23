@@ -93,7 +93,11 @@ export default function TriggerTicketTracker() {
       }
       let exactPermission = await LocalNotifications.checkExactNotificationSetting();
       if (exactPermission.exact_alarm !== 'granted') {
-        exactPermission = await LocalNotifications.changeExactNotificationSetting();
+        await LocalNotifications.changeExactNotificationSetting();
+        if (!startGeneration.current.isCurrent(generation)) return;
+        // Re-read Android's setting after the settings screen returns; do not
+        // assume the user granted exact alarms merely because the screen opened.
+        exactPermission = await LocalNotifications.checkExactNotificationSetting();
       }
       if (!startGeneration.current.isCurrent(generation)) return;
       await LocalNotifications.cancel({ notifications: TRACKER_NOTIFICATION_IDS.map(id => ({ id })) });
