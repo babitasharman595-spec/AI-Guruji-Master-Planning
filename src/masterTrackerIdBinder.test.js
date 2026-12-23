@@ -45,3 +45,21 @@ test('reports the correct live 24–30 hour window state', () => {
   assert.equal(getTrackerWindowStatus(binding, Date.parse('2026-12-17T07:00:00.000Z')), '30H LIMIT REACHED');
   assert.equal(getTrackerWindowStatus({}, Date.now()), 'NOT VERIFIED');
 });
+
+test('rejects a saved binding whose 24-hour boundary was altered', () => {
+  const binding = attachTrackerWindow('2026-12-16T10:00:00.000Z');
+  binding.window24hEnd = new Date(Date.parse(binding.window24hEnd) + 60000).toISOString();
+  assert.equal(isValidTrackerBinding(binding), false);
+});
+
+test('rejects a saved binding whose 30-hour boundary was altered', () => {
+  const binding = attachTrackerWindow('2026-12-16T10:00:00.000Z');
+  binding.window30hEnd = new Date(Date.parse(binding.window30hEnd) - 60000).toISOString();
+  assert.equal(isValidTrackerBinding(binding), false);
+});
+
+test('rejects a saved binding with a mismatched window label', () => {
+  const binding = attachTrackerWindow('2026-12-16T10:00:00.000Z');
+  binding.windowHours = '24-31h';
+  assert.equal(isValidTrackerBinding(binding), false);
+});
