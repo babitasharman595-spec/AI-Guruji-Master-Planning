@@ -12,6 +12,25 @@ const TOOLS = [
 const style = { fontSize: 16, padding: '10px 14px', margin: '6px 6px 0 0', borderRadius: 10 };
 const read = (name) => { try { return localStorage.getItem(name) || ''; } catch { return ''; } };
 
+const VOICES = { 'डेवलपर': { pitch: 0.7, rate: 0.95 }, 'सलाहकार': { pitch: 1.3, rate: 1.05 }, 'जाँचकर्ता': { pitch: 1.0, rate: 0.85 } };
+let speakRun = 0;
+
+async function stopSpeaking() {
+  speakRun += 1;
+  await TextToSpeech.stop();
+}
+
+async function speakRoles(text) {
+  const run = ++speakRun;
+  let voice = {};
+  for (const line of text.replace(/[*#`]/g, '').slice(0, 3500).split('\n')) {
+    const role = Object.keys(VOICES).find((name) => line.trim().startsWith(name + ':'));
+    if (role) voice = VOICES[role];
+    if (run !== speakRun) return;
+    if (line.trim()) await TextToSpeech.speak({ text: line, lang: 'hi-IN', ...voice });
+  }
+}
+
 export default function GuruBrain() {
   const [key, setKey] = useState(() => read('guruji-gemini-key'));
   const [answer, setAnswer] = useState(() => read('guruji-blueprint'));
@@ -42,12 +61,12 @@ export default function GuruBrain() {
     setAnswer(reply);
     try { localStorage.setItem('guruji-blueprint', reply); } catch { /* stays on screen */ }
     setBusy(false);
-    try { await TextToSpeech.speak({ text: reply.replace(/[*#`]/g, '').slice(0, 3500), lang: 'hi-IN' }); } catch { /* text stays */ }
+    try { await speakRoles(reply); } catch { /* text stays */ }
   }
 
   async function talk() {
     try {
-      await TextToSpeech.stop();
+      await stopSpeaking();
       await SpeechRecognition.requestPermissions();
       const result = await SpeechRecognition.start({ language: 'hi-IN', popup: true, partialResults: false });
       if (result?.matches?.[0]) await ask(result.matches[0]);
@@ -58,12 +77,12 @@ export default function GuruBrain() {
 
   async function meeting() {
     try {
-      await TextToSpeech.stop();
+      await stopSpeaking();
       await SpeechRecognition.requestPermissions();
       const result = await SpeechRecognition.start({ language: 'hi-IN', popup: true, partialResults: false });
       const topic = result?.matches?.[0];
       if (!topic) return setAnswer('विषय दोबारा बोलिए।');
-      await ask('विषय: ' + topic + '\nतीन भूमिकाओं की छोटी मीटिंग लिखें: डेवलपर, मार्केट सलाहकार, जाँचकर्ता। हर एक बारी से बोले। अंत में फ़ाइनल फ़ैसला, ब्लूप्रिंट, पाइपलाइन और पहला काम दें। आख़िर में हाँ या ना में पूछें कि काम शुरू करें या नहीं।');
+      await ask('विषय: ' + topic + '\nतीन भूमिकाओं की छोटी मीटिंग लिखें: डेवलपर, मार्केट सलाहकार, जाँचकर्ता। हर एक बारी से बोले। हर बोलने वाली पंक्ति "डेवलपर:", "सलाहकार:" या "जाँचकर्ता:" से शुरू करें। अंत में फ़ाइनल फ़ैसला, ब्लूप्रिंट, पाइपलाइन और पहला काम दें। आख़िर में हाँ या ना में पूछें कि काम शुरू करें या नहीं।');
     } catch (error) {
       setAnswer('आवाज़ शुरू नहीं हुई: ' + (error?.message || error));
     }
@@ -80,7 +99,7 @@ export default function GuruBrain() {
       <button style={{ ...style, width: '100%', fontSize: 20 }} disabled={busy} onClick={talk}>{busy ? 'गुरुजी सोच रहे हैं…' : '🎙️ गुरुजी से कुछ भी पूछिए'}</button>
       <button style={style} disabled={busy} onClick={meeting}>👥 3 भूमिकाओं की मीटिंग</button>
       <button style={style} disabled={busy} onClick={blueprint}>📋 फ़ाइनल ब्लूप्रिंट बनाओ</button>
-      <button style={style} onClick={() => TextToSpeech.stop()}>⏹ चुप</button>
+      <button style={style} onClick={() => stopSpeaking()}>⏹ चुप</button>
       <p style={{ whiteSpace: 'pre-wrap' }}>{answer}</p>
       <input type="password" style={{ ...style, width: '100%', boxSizing: 'border-box' }} placeholder="Gemini API key (सिर्फ़ इस फ़ोन में)" value={key}
         onChange={(event) => { const value = event.target.value.trim(); setKey(value); try { localStorage.setItem('guruji-gemini-key', value); } catch { /* memory only */ } }} />
