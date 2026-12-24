@@ -226,3 +226,22 @@ Run the AIJ-008 GitHub Actions workflow, inspect the seven storage tests and APK
 - **PR #19 STEP-2 PREVIEW:** The code renders previously received Gemini planning text; its own description explicitly says it is not evidence of a Google AI Studio Build run. It does not satisfy the missing Step-2 ticket output gate.
 - **PR #18 ENGINE RESTART:** Proposed change marks in-flight tasks interrupted rather than silently rerunning them. It remains an open change and requires current CI/merge review before it can be treated as part of main.
 - **NEXT SAFE ACTIONS:** Inspect current checks and diffs for PRs #18, #19, #21, #28 and #29; prioritize security review and current CI evidence; preserve all open PRs until their owner gates and compatibility checks are satisfied. Continue to keep Step-3 blocked until genuine Step-2 evidence is supplied.
+
+
+## Availability and pipeline evidence refresh — 2026-12-24 14:44 IST
+
+- **VERIFIED — Vercel production:** Existing project `ai-guruji-demo`, deployment `dpl_1KLEvBx5U85fDnP96CyFS3nodCcw`, target `production`, branch `main`, commit `3f7b24145d4a042cce40d9b041978ead6dbf340a`, state `READY`. No deployment or restart performed.
+- **VERIFIED — EarnReferIndia Supabase:** Project `ravksityhiteskvmwqmf` (`EarnReferIndia`) status `ACTIVE_HEALTHY`, PostgreSQL 17.12. No schema, RLS, or data changes performed in this check.
+- **VERIFIED — latest inspected AI Guruji PR CI:** PR #31 head `449f7ca05967f4086cf4f3bd7577d1a97fc44a78`; workflow run #283 completed `success`. PR remains open and unmerged. Physical Android acceptance and accessibility permission/overlay execution remain NOT TESTED.
+- **VERIFIED — latest inspected EarnReferIndia PR CI:** Telegram PR #29 head `e00076191d5b12da4fe0f0dbafc0074c0f3954ea`; Java Integration run #159 and Panel APK run #194 completed `success`. These runs validate Java/APK workflows, not Telegram delivery or the Telegram relay. PR #29 remains open and unmerged.
+- **TICKET / OWNER / DUE DATE:** Existing project owner remains the repository/Project Owner. No new due date was supplied; due date remains `NOT SET`. Do not fabricate a deadline or reset any timer. Keep timestamps and evidence attached to the existing tracker.
+- **STEP 1 — MASTER TRACKER + TIMER + ANDROID REMINDER:** Still IN PROGRESS. Source history documents app-process timers and localStorage fallback; durable Android background execution, process-death recovery, and handset reminder delivery remain NOT VERIFIED. Continue source-level tests and documentation independently; real-device acceptance is a separate dependency.
+- **STEP 2 — AI GURUJI CORE:** IN PROGRESS. PR #31 CI pass is not physical-device acceptance. Step-2 planning/build evidence remains distinct from a static preview of prior Gemini text.
+- **STEP 3 — AI AUTOMATION:** IN PROGRESS / dependent on core and secure connector verification. No live connector execution is claimed.
+- **STEP 4 — FIRST PAPER OWNER + CUSTOMER GATE:** NOT VERIFIED in this check. Keep the gate closed until both required approvals/evidence exist; do not advance Step 2 work past the gate.
+- **STEP 5 — EARNREFERINDIA:** Preserve the established order Vercel, Java/Android, GitHub. Current Vercel and CI evidence above does not authorize merge or production changes.
+- **STEP 6 — BDG WINGO:** Separate scope remains only 30-second and 1-minute. Prediction-engine PRs are experimental; verified official results feed, exact issue synchronization, Telegram delivery, and Screen Capture/OCR acceptance remain NOT VERIFIED. Do not publish or imply prediction certainty.
+- **STEP 7 — FINAL HANDOVER:** BLOCKED until earlier gates and evidence are complete.
+- **NO-COST PATH:** Continue local unit tests, mock API fixtures, offline Room/SQLite and WorkManager design/tests, and read-only GitHub/Vercel/Supabase checks. Do not provision paid services or consume credits.
+- **SAFETY / PIPELINE LOCK:** No deploy, merge, restart, production configuration change, Telegram post, data deletion, schema migration, or spend. Continue the same single Owner-approved pipeline in exact order: (1) Master Tracker + Timer + Android Reminder; (2) AI Guruji core; (3) AI automation; (4) First Paper Owner + Customer gate; (5) EarnReferIndia Vercel → Java/Android → GitHub; (6) BDG 30s + 1m with Screen Capture/OCR as a separate deliverable; (7) final handover. No parallel pipeline or project created.
+- **CHECK LIMIT:** This is a point-in-time monitor, not an uptime guarantee. Current checked production deployment and database are healthy; no new outage was detected.
