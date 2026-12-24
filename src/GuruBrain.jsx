@@ -27,7 +27,7 @@ export default function GuruBrain() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: 'आप AI गुरुजी हैं। आसान हिंदी में छोटा, साफ़ जवाब दें। जो पक्का न हो, वह साफ़ बताएँ।' }] },
+            systemInstruction: { parts: [{ text: 'आप AI गुरुजी हैं। आसान हिंदी में छोटा, साफ़ जवाब दें। जो पक्का न हो, वह साफ़ बताएँ। तारांकन या # जैसे चिह्न न लिखें। आप इस ऐप में हैं; फ़ोन की स्क्रीन पर क्लिक या टाइप करने का काम Accessibility में AI Guruji Agent चालू करने पर दिखने वाले 🙏 AI बटन से होता है, इस चैट से नहीं।' }] },
             contents: [{ parts: [{ text }] }]
           })
         });
@@ -39,6 +39,7 @@ export default function GuruBrain() {
     } catch (error) {
       reply = 'इंटरनेट या सेवा में दिक्कत: ' + error.message;
     }
+    reply = reply.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*\* /gm, '• ');
     setAnswer(reply);
     try { localStorage.setItem('guruji-blueprint', reply); } catch { /* stays on screen */ }
     setBusy(false);
@@ -77,6 +78,7 @@ export default function GuruBrain() {
 
   return (
     <section style={{ padding: 16 }}>
+      <style>{'.guruji-avatar{object-position:100% 50%}'}</style>
       <button style={{ ...style, width: '100%', fontSize: 20 }} disabled={busy} onClick={talk}>{busy ? 'गुरुजी सोच रहे हैं…' : '🎙️ गुरुजी से कुछ भी पूछिए'}</button>
       <button style={style} disabled={busy} onClick={meeting}>👥 3 भूमिकाओं की मीटिंग</button>
       <button style={style} disabled={busy} onClick={blueprint}>📋 फ़ाइनल ब्लूप्रिंट बनाओ</button>
