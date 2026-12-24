@@ -585,3 +585,31 @@ The single approved pipeline remains unchanged and in exact order: (1) Master Tr
 - **NEXT SAFE ACTION:** Obtain fresh CI evidence for the updated PR head, then inspect its new APK package ID, manifest permissions and signing certificate before any handset test. Preserve the existing app and data. Actual reminder delivery, reboot/force-stop behavior and Stop cancellation remain NOT VERIFIED.
 - **Pipeline:** The Owner-locked seven-stage pipeline remains unchanged. Stage 1 is PARTIAL; no later stage is marked complete by this checkpoint. No production deploy, merge, restart, DB/RLS/Auth/config change, Telegram post, deletion or paid service was used.
 - **Owners / deadlines / timers:** No new assignee or deadline was authorized or evidenced. Existing tracker timers and recorded elapsed values were not reset.
+
+
+## Stage-1 evidence refresh — 2026-12-24 16:29 IST
+
+### Owner pipeline lock — unchanged
+The single Owner-approved pipeline remains in the exact order: (1) Master Tracker + Timer + Android Reminder; (2) AI Guruji core; (3) AI automation; (4) First Paper Owner + Customer gate before Step-2; (5) EarnReferIndia Vercel → Java/Android → GitHub; (6) separate BDG WinGo 30s/1m with Screen Capture/OCR as a distinct deliverable; (7) final handover. No stage was reordered, skipped, split, replaced, or duplicated.
+
+### Availability watch — read-only evidence
+- Vercel production deployment `dpl_1KLEvBx5U85fDnP96CyFS3nodCcw`: READY; production commit `3f7b24145d4a042cce40d9b041978ead6dbf340a`.
+- EarnReferIndia Supabase project `ravksityhiteskvmwqmf`: ACTIVE_HEALTHY, PostgreSQL 17, region ap-northeast-1.
+- AI Guruji main commit `3f7b24145d4a042cce40d9b041978ead6dbf340a`: Actions Run #202 / ID `49808616922` completed SUCCESS; Web tests/build and Android debug APK jobs both SUCCESS.
+- PR #12 head `80782cfe7fa6f8d51175bc410c7d2c21d3482d28`: Actions Run #279 / ID `51359785865` completed SUCCESS. Web tests/data validation/build/headless Chromium and Android project generation, exact-reminder manifest step, asset sync, APK assembly, SHA-256 print and artifact upload all SUCCESS.
+- PR #12 artifact `AI-Guruji-debug-APK`, ID `17672484651`, size 3,824,903 bytes, expires `2027-03-23T14:45:30Z`. Recorded digest `sha256:f8fdd9491f696a4c62e5cf16c6b71bfe79101730fde9a5df429a6bffa2c2e931` is the artifact ZIP digest, not an independently inspected APK binary digest or signature.
+- PR #12 remains OPEN / DRAFT / UNMERGED. Compared with deployed production commit `3f7b24145d4a042cce40d9b041978ead6dbf340a`, the PR head is 52 commits ahead and 1 commit behind (diverged); do not merge or rebase automatically.
+- No availability failure was observed in this check. No deploy, merge, restart, production setting change, database change, Telegram post, deletion or paid action was performed.
+
+### Stage-1 source/test review
+- Source contains a 120-alert schedule at 15-minute intervals, Android notification permission request, exact-alarm setting re-check, and a generation guard intended to prevent an old Start from rescheduling after Stop.
+- CI tests cover elapsed-time accumulation, tracker ID/window validation, invalid timestamps, Stop during a pending permission flow, and Stop during a pending scheduling flow.
+- These are source/CI results only. Actual Android permission acceptance, exact-time delivery, force-stop/reboot behavior, and cancellation on the owner's handset remain NOT TESTED.
+- The app timer starts before Android notification permission is confirmed. If notification permission is denied, the app timer remains running while the notification state reports permission required. Treat timer-running and reminders-delivered as separate states; do not claim reminders are active from the timer state alone.
+- Current registered device acceptance is not available in this run. Owner's earlier report that the app is installed remains recorded separately from independent handset re-testing.
+
+### Owners, due dates and timer
+- Stage-1 source and CI: AI implementation; owner handset acceptance: Owner.
+- Due date: NOT SET; no new deadline was authorized.
+- Existing tracker binding IDs and 24–30h window were not changed. No timer was started, stopped, or reset by this review.
+- Stage 1 remains PARTIAL until handset acceptance is evidenced. Later pipeline stages are not marked complete by this checkpoint.
