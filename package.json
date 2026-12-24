@@ -8,8 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
-    "capacitor:add:after": "python3 scripts/patch_android_termux.py && python3 scripts/patch_voice.py && python3 scripts/use_fixed_signing_key.py",
-    "capacitor:sync:after": "python3 scripts/patch_android_termux.py && python3 scripts/patch_voice.py && python3 scripts/use_fixed_signing_key.py"
+    "capacitor:add:after": "python3 scripts/patch_android_termux.py && python3 scripts/patch_voice.py && python3 scripts/use_fixed_signing_key.py && python3 scripts/patch_agent.py",
+    "capacitor:sync:after": "python3 scripts/patch_android_termux.py && python3 scripts/patch_voice.py && python3 scripts/use_fixed_signing_key.py && python3 scripts/patch_agent.py"
   },
   "dependencies": {
     "@capacitor-community/speech-recognition": "^7.0.1",
