@@ -633,3 +633,12 @@ The single Owner-approved pipeline remains in the exact order: (1) Master Tracke
 - Purpose: turn the permissions verified in the downloaded Run #285 APK into a repeatable build-time gate, so a future APK cannot silently lose one of these manifest permissions and still pass the Android job.
 - No app runtime logic, package ID, timer data, notification schedule, production deployment, merge, device install, database/config, Telegram post, or user data was changed.
 - Existing PR #12 remains OPEN / DRAFT / UNMERGED; mergeable=false at last read. Stage 1 remains PARTIAL until physical handset acceptance. No new owner, deadline, or timer reset; the seven-stage Owner-approved pipeline remains unchanged.
+
+
+## Stage-1 failure found and corrected — 2026-12-25
+
+- **REAL CI FAILURE FOUND:** Runs #287 (ID `51776557018`) and #288 (ID `51776595675`) both passed Web tests/build but failed Android job at the new manifest check. Downloaded job log shows the generated Android manifest had `SCHEDULE_EXACT_ALARM` but lacked `POST_NOTIFICATIONS`; APK assembly was correctly skipped. This is a real build/config-generation defect, not a handset-only issue.
+- **FIX APPLIED ON EXISTING PR #12 BRANCH:** Workflow commit `3d5d463c769d76d56214fc9b4105cc388114a18b` adds a pre-verification step after `cap sync` that inserts any missing reminder permissions (`SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`) into the generated manifest, then verifies all four before APK assembly.
+- **RETEST:** Matching PR workflow Run #290 / ID `51776757003` was QUEUED when recorded. No success is claimed until the Android job and APK are complete.
+- **TRACKER STORAGE DEFECT FIXED IN SOURCE:** Commit `25acaf1aa6c99fa4c9cd10ea8fac696e436e98ee` changes Stage-1 UI to visibly warn when safeStorage falls back to volatile MEMORY mode, rather than clearing the error banner and implying the record is durably saved. Matching Run #289 / ID `51776701246` was still running at last check; its result must be read before claiming CI validation.
+- Existing PR #12 remains OPEN / DRAFT / UNMERGED; no production merge/deploy. Physical handset install and reminder behavior remain untested. No owner, due date or timer reset was invented. The exact seven-stage pipeline remains unchanged.
