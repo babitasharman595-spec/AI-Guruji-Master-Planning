@@ -11,7 +11,7 @@ const capabilities = [
   { name: 'Android APK build', status: 'AVAILABLE', capacity: 'CI runner', note: 'Install on phone not verified' },
   { name: 'Gemini Free API', status: 'BLOCKED', capacity: '0 requests', note: 'No secure server-side key configured' },
   { name: 'Offline AI model', status: 'NOT IMPLEMENTED', capacity: '0 inference', note: 'Device benchmark/model integration pending' },
-  { name: 'Telegram connector', status: 'NOT CONNECTED', capacity: '0 actions', note: 'Official authorization required' },
+  { name: 'Telegram connector', status: 'OWNER-REPORTED CONNECTED', capacity: 'Delivery test pending', note: 'Owner reports existing connection; app-to-bot/channel delivery must be independently read-back verified before LIVE' },
   { name: 'WhatsApp connector', status: 'NOT CONNECTED', capacity: '0 actions', note: 'Official authorization required' },
   { name: 'Other external connectors', status: 'NOT VERIFIED', capacity: '0 verified actions', note: 'Tool availability is not the same as an active connection' },
   { name: 'Dropbox file workspace', status: 'AVAILABLE', capacity: 'Search/read/write when connected', note: 'Assigned: master files, reports and backup archive; dashboard sync not verified' },
