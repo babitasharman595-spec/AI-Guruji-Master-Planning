@@ -613,3 +613,14 @@ The single Owner-approved pipeline remains in the exact order: (1) Master Tracke
 - Due date: NOT SET; no new deadline was authorized.
 - Existing tracker binding IDs and 24–30h window were not changed. No timer was started, stopped, or reset by this review.
 - Stage 1 remains PARTIAL until handset acceptance is evidenced. Later pipeline stages are not marked complete by this checkpoint.
+
+
+## Stage-1 APK binary inspection — 2026-12-25
+
+- **VERIFIED FROM DOWNLOADED RUN #285 ARTIFACT:** PR #12 exact head `bab59b76c258f34a4b447a0f0a548f01a05896f5`; Actions Run #285 / ID `51570926264` completed SUCCESS for both Web tests/build and Android debug APK jobs.
+- Downloaded artifact ID `17762036810` (`AI-Guruji-debug-APK`) and independently verified its ZIP SHA-256: `47c4b2f53fa349091dc735143277edf3107c5b62d86ce65708a1c8ffbfc5d8d0`.
+- Extracted `app-debug.apk`, size 4,183,922 bytes; independently calculated APK SHA-256: `99b6c6a54932ed2c3c6f1ca900d64123b9c1c189f64729fc7ccd433276f87bef`.
+- Inspected APK Capacitor config and binary Android manifest: application ID `com.aiguruji.appnext`; manifest includes `SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, and `WAKE_LOCK`; local-notification publisher/restore receivers are present.
+- JAR/v1 signature verification via `jarsigner`: `jar verified`. Certificate is self-signed Android Debug certificate (SHA-256 fingerprint `0B:03:9A:92:A1:4E:FA:EF:61:F6:78:18:1E:E9:5F:69:A9:0F:87:8A:DC:08:77:DC:41:D0:0B:A4:A8:11:77:12`). This is a debug build, not a production/release signing certificate; Android SDK `apksigner` was unavailable for independent v2/v3 verification.
+- **NOT TESTED ON OWNER HANDSET:** install/side-by-side acceptance, permission prompts, exact-time notification delivery, reboot/force-stop delivery, and cancellation after Stop. CI and binary inspection do not prove handset runtime.
+- PR #12 remains OPEN / DRAFT / UNMERGED. No install, merge, deployment, timer reset, database/config edit, Telegram post, deletion or paid action was performed. Stage 1 remains PARTIAL; the Owner-locked seven-stage pipeline and existing tracker timers/deadlines/assignments are unchanged.
