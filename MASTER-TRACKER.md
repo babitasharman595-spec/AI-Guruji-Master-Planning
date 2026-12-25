@@ -642,3 +642,13 @@ The single Owner-approved pipeline remains in the exact order: (1) Master Tracke
 - **RETEST:** Matching PR workflow Run #290 / ID `51776757003` was QUEUED when recorded. No success is claimed until the Android job and APK are complete.
 - **TRACKER STORAGE DEFECT FIXED IN SOURCE:** Commit `25acaf1aa6c99fa4c9cd10ea8fac696e436e98ee` changes Stage-1 UI to visibly warn when safeStorage falls back to volatile MEMORY mode, rather than clearing the error banner and implying the record is durably saved. Matching Run #289 / ID `51776701246` was still running at last check; its result must be read before claiming CI validation.
 - Existing PR #12 remains OPEN / DRAFT / UNMERGED; no production merge/deploy. Physical handset install and reminder behavior remain untested. No owner, due date or timer reset was invented. The exact seven-stage pipeline remains unchanged.
+
+
+## Fresh CI evidence — 2026-12-25 17:44 IST
+
+- **Corrected workflow retest PASS:** GitHub Actions Run #291, ID `51776788368`, head `242799c6b5e2cd43884aa3693c2de742c9fb7c94`, completed SUCCESS. Both jobs passed: Web tests/build/headless Chromium and Android debug APK.
+- Android job specifically passed both `Ensure required Android reminder permissions` and `Verify Android reminder permissions`, then `Assemble debug APK`, `Print APK SHA-256`, and `Upload debug APK`.
+- Artifact `AI-Guruji-debug-APK`, artifact ID `17845800006`, size 3,825,012 bytes, SHA-256 `75e40a8a8c922d1d77884638a985596b878d2e95444a032a283c922623b33be5`, created 2026-12-25 11:21:36 UTC, expires 2027-03-25 11:19:17 UTC.
+- This proves a CI debug APK artifact exists; it does **not** prove installation or reminder behavior on the Owner's handset. Physical device verification and Owner acceptance remain open.
+- PR #12 remains OPEN / DRAFT / UNMERGED. Vercel production is still READY on main commit `3f7b24145d4a042cce40d9b041978ead6dbf340a`; no production deployment was initiated.
+- Pipeline lock reconfirmed: Stage 1 (Master Tracker + Timer + Android Reminder verification/completion) remains current. Do not proceed to Stage 2 until Stage 1 is verified and the First Paper Owner + Customer gate is satisfied as specified.
