@@ -624,3 +624,12 @@ The single Owner-approved pipeline remains in the exact order: (1) Master Tracke
 - JAR/v1 signature verification via `jarsigner`: `jar verified`. Certificate is self-signed Android Debug certificate (SHA-256 fingerprint `0B:03:9A:92:A1:4E:FA:EF:61:F6:78:18:1E:E9:5F:69:A9:0F:87:8A:DC:08:77:DC:41:D0:0B:A4:A8:11:77:12`). This is a debug build, not a production/release signing certificate; Android SDK `apksigner` was unavailable for independent v2/v3 verification.
 - **NOT TESTED ON OWNER HANDSET:** install/side-by-side acceptance, permission prompts, exact-time notification delivery, reboot/force-stop delivery, and cancellation after Stop. CI and binary inspection do not prove handset runtime.
 - PR #12 remains OPEN / DRAFT / UNMERGED. No install, merge, deployment, timer reset, database/config edit, Telegram post, deletion or paid action was performed. Stage 1 remains PARTIAL; the Owner-locked seven-stage pipeline and existing tracker timers/deadlines/assignments are unchanged.
+
+
+## Stage-1 CI guard improvement — 2026-12-25
+
+- **IMPLEMENTED ON EXISTING PR #12 BRANCH:** Updated `.github/workflows/ai-guruji-build.yml` in commit `2ec8b4aac217af6dd9699140ea8c936dfa0e5fc2` to check the generated Android manifest after `npx cap sync android` and fail the build if any required reminder permission is missing: `SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, or `WAKE_LOCK`.
+- **CI STATUS AT CHECKPOINT:** Matching PR workflow Run #287 / ID `51776557018` was QUEUED when checked. No pass/fail claim until completion.
+- Purpose: turn the permissions verified in the downloaded Run #285 APK into a repeatable build-time gate, so a future APK cannot silently lose one of these manifest permissions and still pass the Android job.
+- No app runtime logic, package ID, timer data, notification schedule, production deployment, merge, device install, database/config, Telegram post, or user data was changed.
+- Existing PR #12 remains OPEN / DRAFT / UNMERGED; mergeable=false at last read. Stage 1 remains PARTIAL until physical handset acceptance. No new owner, deadline, or timer reset; the seven-stage Owner-approved pipeline remains unchanged.
