@@ -80,6 +80,21 @@ jobs:
           grep -q 'android.permission.SCHEDULE_EXACT_ALARM' "$MANIFEST" || sed -i '/<manifest/a\    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />' "$MANIFEST"
       - name: Sync web assets into Android project
         run: npx cap sync android
+      - name: Verify Android reminder permissions
+        run: |
+          set -euo pipefail
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          for permission in \
+            android.permission.SCHEDULE_EXACT_ALARM \
+            android.permission.POST_NOTIFICATIONS \
+            android.permission.RECEIVE_BOOT_COMPLETED \
+            android.permission.WAKE_LOCK; do
+            if ! grep -q "$permission" "$MANIFEST"; then
+              echo "FAIL: required Android permission missing: $permission"
+              exit 1
+            fi
+            echo "PASS: $permission"
+          done
       - name: Assemble debug APK
         working-directory: android
         run: ./gradlew assembleDebug
