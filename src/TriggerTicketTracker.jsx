@@ -58,8 +58,15 @@ export default function TriggerTicketTracker() {
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(id); }, []);
   useEffect(() => {
     const result = safeStorage.writeJSON(KEY, data);
-    if (!result.ok) { setError(result.error || 'रिकॉर्ड सेव नहीं हुआ'); setReceipt('ERROR'); }
-    else setError('');
+    if (!result.ok) {
+      setError(result.error || 'रिकॉर्ड सेव नहीं हुआ');
+      setReceipt('ERROR');
+    } else if (result.mode === 'MEMORY' || result.warning) {
+      // Do not present volatile in-memory state as durable device storage.
+      setError(result.warning || 'डिवाइस में स्थायी सेव उपलब्ध नहीं; रिकॉर्ड ऐप बंद होने पर मिट सकता है।');
+    } else {
+      setError('');
+    }
   }, [data]);
   const elapsed = (Number.isFinite(data.elapsedMs) ? data.elapsedMs : 0) + (data.running && data.startedAt ? Math.max(0, now - Date.parse(data.startedAt)) : 0);
   const remaining = data.nextTriggerAt ? Math.max(0, Date.parse(data.nextTriggerAt) - now) : 0;
