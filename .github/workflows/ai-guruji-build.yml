@@ -80,6 +80,19 @@ jobs:
           grep -q 'android.permission.SCHEDULE_EXACT_ALARM' "$MANIFEST" || sed -i '/<manifest/a\    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />' "$MANIFEST"
       - name: Sync web assets into Android project
         run: npx cap sync android
+      - name: Ensure required Android reminder permissions
+        run: |
+          set -euo pipefail
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          for permission in \
+            android.permission.SCHEDULE_EXACT_ALARM \
+            android.permission.POST_NOTIFICATIONS \
+            android.permission.RECEIVE_BOOT_COMPLETED \
+            android.permission.WAKE_LOCK; do
+            if ! grep -q "$permission" "$MANIFEST"; then
+              sed -i "/<\\/manifest>/i\\    <uses-permission android:name=\"$permission\" />" "$MANIFEST"
+            fi
+          done
       - name: Verify Android reminder permissions
         run: |
           set -euo pipefail
