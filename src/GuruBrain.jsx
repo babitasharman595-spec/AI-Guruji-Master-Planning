@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
+import { loadMemory, saveMemory, memoryText, parsePlan, applyPlan, actionUrl } from '../engine/guruji-memory.js';
+
+const SYSTEM = 'आप AI गुरुजी हैं। आसान हिंदी में छोटा, साफ़ जवाब दें। आपके पास इस ऐप की याददाश्त है और आप टूल खोल या खोज सकते हैं। काम की बात खुद याद रखें, बिना पूछे। भेजना, पोस्ट करना, मिटाना या भुगतान आप नहीं करते। जो काम हुआ नहीं, उसे हुआ न कहें। सिर्फ़ JSON दें: {"reply":"","remember":[],"addTasks":[],"doneTasks":[],"open":{"tool":"chrome|youtube|maps|whatsapp|gmail|drive|sheets|facebook|telegram","query":""}}। टूल न चाहिए तो open को null रखें।';
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 const TOOLS = [
   ['WhatsApp', 'https://web.whatsapp.com'], ['Gmail', 'https://mail.google.com'],
@@ -17,7 +20,7 @@ export default function GuruBrain() {
   const [answer, setAnswer] = useState(() => read('guruji-blueprint'));
   const [busy, setBusy] = useState(false);
 
-  async function ask(text) {
+  async function ask(text, isMeeting = false) {
     if (!key) return setAnswer('पहले अपनी मुफ़्त Gemini key नीचे डालिए।');
     setBusy(true);
     let reply = '';
@@ -27,7 +30,8 @@ export default function GuruBrain() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: 'आप AI गुरुजी हैं। आसान हिंदी में छोटा, साफ़ जवाब दें। जो पक्का न हो, वह साफ़ बताएँ।' }] },
+            systemInstruction: { parts: [{ text: SYSTEM + '\n' + memoryText(loadMemory(localStorage)) }] },
+            generationConfig: { responseMimeType: 'application/json' },
             contents: [{ parts: [{ text }] }]
           })
         });
@@ -39,8 +43,16 @@ export default function GuruBrain() {
     } catch (error) {
       reply = 'इंटरनेट या सेवा में दिक्कत: ' + error.message;
     }
+    const plan = parsePlan(reply);
+    saveMemory(localStorage, applyPlan(loadMemory(localStorage), text, plan));
+    reply = plan.reply;
     setAnswer(reply);
-    try { localStorage.setItem('guruji-blueprint', reply); } catch { /* stays on screen */ }
+    try {
+      localStorage.setItem('guruji-blueprint', reply);
+      if (isMeeting) localStorage.setItem('guruji-meeting', reply);
+    } catch { /* stays on screen */ }
+    const url = actionUrl(plan.open);
+    if (url) window.open(url, '_blank');
     setBusy(false);
     try { await TextToSpeech.speak({ text: reply.replace(/[*#`]/g, '').slice(0, 3500), lang: 'hi-IN' }); } catch { /* text stays */ }
   }
@@ -63,7 +75,7 @@ export default function GuruBrain() {
       const result = await SpeechRecognition.start({ language: 'hi-IN', popup: true, partialResults: false });
       const topic = result?.matches?.[0];
       if (!topic) return setAnswer('विषय दोबारा बोलिए।');
-      await ask('विषय: ' + topic + '\nतीन भूमिकाओं की छोटी मीटिंग लिखें: डेवलपर, मार्केट सलाहकार, जाँचकर्ता। हर एक बारी से बोले। अंत में फ़ाइनल फ़ैसला, ब्लूप्रिंट, पाइपलाइन और पहला काम दें। आख़िर में हाँ या ना में पूछें कि काम शुरू करें या नहीं।');
+      await ask('विषय: ' + topic + '\nतीन भूमिकाओं की छोटी मीटिंग लिखें: डेवलपर, मार्केट सलाहकार, जाँचकर्ता। हर एक बारी से बोले। अंत में फ़ाइनल फ़ैसला, ब्लूप्रिंट, पाइपलाइन और पहला काम दें। आख़िर में हाँ या ना में पूछें कि काम शुरू करें या नहीं।', true);
     } catch (error) {
       setAnswer('आवाज़ शुरू नहीं हुई: ' + (error?.message || error));
     }
