@@ -35,7 +35,19 @@ export class AIGurujiEngine {
   async start() {
     const saved = await this.store.load();
     if (saved?.version === 1) this.state = saved;
+    // A task that was running when the app/process stopped must never be
+    // silently re-executed: its external side effects may already have happened.
+    let interrupted = 0;
+    for (const task of this.state.tasks) {
+      if (task.status === "running") {
+        task.status = "interrupted";
+        task.updatedAt = this.now();
+        task.error = "Execution was interrupted by an engine restart; owner review is required before retry.";
+        interrupted += 1;
+      }
+    }
     this.state.running = true;
+    if (interrupted) this.#event("TASKS_INTERRUPTED_ON_RESTART", { count: interrupted });
     this.#event("ENGINE_STARTED");
     await this.#save();
     return this.snapshot();
