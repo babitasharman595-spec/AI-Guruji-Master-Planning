@@ -14,3 +14,9 @@ export function nextTriggerDeadline(fromMs, intervalMinutes) {
   if (!Number.isFinite(fromMs) || ![5, 15, 30].includes(intervalMinutes)) throw new Error('Invalid trigger interval');
   return fromMs + intervalMinutes * 60 * 1000;
 }
+export function accumulateElapsedMs(previousElapsed, startedAt, stoppedAt) {
+  const previous = Number.isFinite(previousElapsed) && previousElapsed >= 0 ? previousElapsed : 0;
+  const start = Date.parse(startedAt);
+  if (!Number.isFinite(start) || !Number.isFinite(stoppedAt)) return previous;
+  return previous + Math.max(0, stoppedAt - start);
+}
