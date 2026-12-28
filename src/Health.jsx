@@ -16,9 +16,9 @@ export default function Health({ storageStatus = 'UNKNOWN', saveStatus = 'UNKNOW
     ['Storage', storageStatus],
     ['Save', saveStatus],
     ['Internet', online ? 'ONLINE' : 'OFFLINE'],
-    ['Telegram', 'NOT CONNECTED'],
-    ['WhatsApp', 'NOT CONNECTED'],
-    ['AI Runtime', 'NOT CONNECTED']
+    ['Telegram', 'NOT LIVE-CHECKED'],
+    ['WhatsApp', 'NOT LIVE-CHECKED'],
+    ['AI Runtime', 'NOT LIVE-CHECKED']
   ];
   return <section className="panel-section" aria-labelledby="health-heading">
     <div className="section-kicker">DEVICE & APP DIAGNOSTICS</div>
@@ -26,6 +26,6 @@ export default function Health({ storageStatus = 'UNKNOWN', saveStatus = 'UNKNOW
     <div className="approval-grid">
       {rows.map(([label, value]) => <div key={label}><strong>{label}</strong><small>{value}</small></div>)}
     </div>
-    <p className="demo-note">Telegram, WhatsApp और AI Runtime इस बिल्ड में कनेक्ट नहीं किए गए हैं।</p>
+    <p className="demo-note">इस बिल्ड में Telegram, WhatsApp और AI Runtime की लाइव कनेक्शन-जाँच उपलब्ध नहीं है। NOT LIVE-CHECKED का अर्थ सेवा OFF या DISCONNECTED होना नहीं है।</p>
   </section>;
 }
