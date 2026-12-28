@@ -4,6 +4,7 @@ import EngineOperations from './EngineOperations';
 import HomeOperations from './HomeOperations';
 import Health from './Health';
 import TriggerTicketTracker from './TriggerTicketTracker';
+import LiveProjectStatus from './LiveProjectStatus';
 import { safeStorage, STORAGE_KEYS } from './storage';
 import { isValidStoredData, isValidBackup } from './trackerData';
 
@@ -187,6 +188,8 @@ export default function App() {
       <p>AI Guruji का मुख्य नियंत्रण केंद्र। वास्तविक कनेक्शन की स्थिति केवल जाँच के प्रमाण के बाद बदलेगी।</p>
       <div className="welcome-pills"><span>मोबाइल-फ्रेंडली</span><span>मालिक की अनुमति जरूरी</span><span>कोई वित्तीय लेन-देन नहीं</span></div>
     </section>
+
+    <LiveProjectStatus />
 
     <section className="panel-section">
       <div className="section-heading"><div><div className="section-kicker">PLATFORM STATUS</div><h2>प्लेटफॉर्म कनेक्शन</h2></div><span className="demo-tag">कनेक्शन जाँच लंबित</span></div>
