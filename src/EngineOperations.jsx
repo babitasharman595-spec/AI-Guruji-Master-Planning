@@ -67,10 +67,14 @@ export default function EngineOperations() {
   const [engineInfo, setEngineInfo] = useState('स्थानीय इंजन शुरू हो रहा है…');
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState('');
+  const [workerTicks, setWorkerTicks] = useState(0);
+  const [lastWorkerRun, setLastWorkerRun] = useState('अभी नहीं चला');
 
   useEffect(() => {
     let mounted = true;
     let engine;
+    let workerTimer;
+    let workerBusy = false;
     startAIGuruji()
       .then(instance => {
         engine = instance;
@@ -79,7 +83,31 @@ export default function EngineOperations() {
         const snap = instance.snapshot();
         setSnapshot(snap);
         setEngineStatus(snap.running ? 'RUNNING' : 'STOPPED');
-        setEngineInfo('इंजन शुरू हुआ और स्थानीय स्टोरेज से स्थिति पढ़ी गई।');
+        setEngineInfo('इंजन शुरू हुआ। अब 5 सेकंड के अंतराल पर स्थानीय runtime health task चलेंगे (ऐप खुला रहने पर)।');
+        instance.registerHandler('system.runtime-heartbeat', async () => ({
+          checkedAt: new Date().toISOString(),
+          online: typeof navigator !== 'undefined' ? navigator.onLine : false,
+          storageMode: safeStorage.getStatus().mode
+        }));
+        const runHeartbeat = async () => {
+          if (!mounted || workerBusy || !instance.snapshot().running) return;
+          workerBusy = true;
+          try {
+            await instance.enqueue({ type: 'system.runtime-heartbeat', payload: {}, id: 'runtime-heartbeat-' + Date.now() });
+            const result = await instance.runNext();
+            if (result?.status === 'complete' && mounted) {
+              setWorkerTicks(value => value + 1);
+              setLastWorkerRun(new Date().toLocaleTimeString('hi-IN'));
+              setSnapshot(instance.snapshot());
+            }
+          } catch (workerError) {
+            if (mounted) setError(String(workerError?.message || workerError));
+          } finally {
+            workerBusy = false;
+          }
+        };
+        workerTimer = window.setInterval(runHeartbeat, 5000);
+        runHeartbeat();
       })
       .catch(err => {
         if (!mounted) return;
@@ -87,7 +115,7 @@ export default function EngineOperations() {
         setEngineInfo('इंजन शुरू नहीं हो सका।');
         setError(String(err?.message || err));
       });
-    return () => { mounted = false; };
+    return () => { mounted = false; if (workerTimer) window.clearInterval(workerTimer); };
   }, []);
 
   const runDiagnostic = async () => {
@@ -122,7 +150,10 @@ export default function EngineOperations() {
       <div><strong>टास्क रिकॉर्ड</strong><small>{snapshot?.tasks?.length ?? 'लोड हो रहा है'}</small></div>
       <div><strong>इवेंट लॉग</strong><small>{snapshot?.events?.length ?? 'लोड हो रहा है'}</small></div>
       <div><strong>स्टोरेज</strong><small>{safeStorage.getStatus().mode}</small></div>
+      <div><strong>Worker heartbeat</strong><small>{workerTicks} सफल रन</small></div>
+      <div><strong>अंतिम रन</strong><small>{lastWorkerRun}</small></div>
     </div>
+    <p className="demo-note">Live worker: {engineStatus === 'RUNNING' ? 'ऐप खुला रहने तक 5 सेकंड में स्थानीय health task' : 'इंजन शुरू होने की प्रतीक्षा'}. यह फोन का OS background worker या AI inference नहीं है।</p>
     <button type="button" onClick={runDiagnostic} disabled={engineStatus !== 'RUNNING'}>इंजन डायग्नोस्टिक चलाएँ</button>
     {error && <p className="save-error" role="alert">त्रुटि: {error}</p>}
     <h3>काम का विभाजन — किस टूल की क्या जिम्मेदारी</h3>
