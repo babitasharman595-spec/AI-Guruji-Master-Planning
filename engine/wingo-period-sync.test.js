@@ -36,7 +36,8 @@ test("missing provider ordering check blocks synchronization", () => {
 test("stale result is blocked", () => {
   const result = validateFeedSnapshot({
     ...base,
-    latestResult: { periodId: "P1", receivedAtMs: 1 }
+    latestResult: { periodId: "P1", receivedAtMs: 1 },
+    maxResultAgeMs: 1000
   });
   assert.ok(result.blockers.includes("RESULT_STALE"));
 });
