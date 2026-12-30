@@ -139,7 +139,11 @@ export function createSafeStorage(options = {}) {
     let parsed;
     try { parsed = JSON.parse(text); }
     catch { return { ok: false, error: 'बैकअप JSON सही नहीं है। मौजूदा रिकॉर्ड सुरक्षित है।' }; }
-    const data = parsed?.data && parsed?.app === 'AI Guruji' ? parsed.data : parsed;
+    const isAppBackup = parsed?.app === 'AI Guruji';
+    if (isAppBackup && parsed.key !== key) {
+      return { ok: false, error: 'बैकअप की Storage Key मेल नहीं खाती। मौजूदा रिकॉर्ड सुरक्षित है।' };
+    }
+    const data = isAppBackup ? parsed.data : parsed;
     if (!validate(data)) return { ok: false, error: 'बैकअप का प्रारूप सही नहीं है। मौजूदा रिकॉर्ड सुरक्षित है।' };
     const result = writeJSON(key, data);
     return result.ok ? { ok: true, data } : result;

@@ -28,10 +28,17 @@ export function isValidStoredData(value) {
 }
 
 export function isValidBackup(value) {
-  return Boolean(
+  const legacy = Boolean(
     value &&
     value.app === 'AI Guruji Master Tracker' &&
     value.version === 1 &&
     isValidStoredData(value)
   );
+  const exported = Boolean(
+    value &&
+    value.app === 'AI Guruji' &&
+    value.key === 'ai-guruji-work-tracker-v1' &&
+    isValidStoredData(value.data)
+  );
+  return legacy || exported;
 }
