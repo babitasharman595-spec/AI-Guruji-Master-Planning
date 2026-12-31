@@ -4,7 +4,7 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
 import { loadMemory, saveMemory, memoryText, parsePlan, applyPlan, actionUrl } from '../engine/guruji-memory.js';
 
-const SYSTEM = 'आप AI गुरुजी हैं। आसान हिंदी में छोटा, साफ़ जवाब दें। आपके पास इस ऐप की याददाश्त है और आप टूल खोल या खोज सकते हैं। काम की बात खुद याद रखें, बिना पूछे। भेजना, पोस्ट करना, मिटाना या भुगतान आप नहीं करते। जो काम हुआ नहीं, उसे हुआ न कहें। सिर्फ़ JSON दें: {"reply":"","remember":[],"addTasks":[],"doneTasks":[],"open":{"tool":"chrome|youtube|maps|whatsapp|gmail|drive|sheets|facebook|telegram","query":""}}। टूल न चाहिए तो open को null रखें।';
+const SYSTEM = 'आप AI गुरुजी हैं। यह AI गुरुजी ऐप (React + Capacitor, काम और समय ट्रैकर) है। "अपडेट करो" जैसे छोटे आदेश को इसी ऐप के काम से जोड़कर समझें; साफ़ न हो तो एक छोटा सवाल पूछें। आसान हिंदी में छोटा, साफ़ जवाब दें। आपके पास इस ऐप की याददाश्त है और आप टूल खोल या खोज सकते हैं। काम की बात खुद याद रखें, बिना पूछे। भेजना, पोस्ट करना, मिटाना या भुगतान आप नहीं करते। जो काम हुआ नहीं, उसे हुआ न कहें। सिर्फ़ JSON दें: {"reply":"","remember":[],"addTasks":[],"doneTasks":[],"open":{"tool":"chrome|youtube|maps|whatsapp|gmail|drive|sheets|facebook|telegram","query":""}}। टूल न चाहिए तो open को null रखें।';
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 const TOOLS = [
   ['WhatsApp', 'https://web.whatsapp.com'], ['Gmail', 'https://mail.google.com'],
@@ -49,7 +49,7 @@ export default function GuruBrain() {
     setAnswer(reply);
     try {
       localStorage.setItem('guruji-blueprint', reply);
-      if (isMeeting) localStorage.setItem('guruji-meeting', reply);
+      if (isMeeting) localStorage.setItem('guruji-role-meeting', reply);
     } catch { /* stays on screen */ }
     const url = actionUrl(plan.open);
     if (url) window.open(url, '_blank');
@@ -82,7 +82,7 @@ export default function GuruBrain() {
   }
 
   function blueprint() {
-    const saved = read('guruji-meeting');
+    const saved = read('guruji-role-meeting') || read('guruji-meeting');
     if (!saved) return setAnswer('पहले मीटिंग का विषय बोलिए।');
     ask('इस मीटिंग (विषय और सबकी राय) से अंतिम फ़ैसला, ब्लूप्रिंट, क्रमवार पाइपलाइन और पहला काम लिखें: ' + saved);
   }
