@@ -31,9 +31,9 @@ export function parsePlan(raw) {
 export function applyPlan(m, userText, plan) {
   const clean = (list) => list.filter((x) => typeof x === 'string' && x && !SECRET.test(x));
   return {
-    facts: [...new Set([...m.facts, ...clean(plan.remember)])].slice(-100),
-    tasks: [...new Set([...m.tasks, ...clean(plan.addTasks)])].filter((t) => !plan.doneTasks.includes(t)).slice(-30),
-    chat: [...m.chat, ...(SECRET.test(userText + plan.reply) ? [] : [{ u: userText.slice(0, 500), g: plan.reply.slice(0, 500) }])].slice(-8)
+    facts: [...new Set([...m.facts, ...clean(plan.remember)])].slice(-500),
+    tasks: [...new Set([...m.tasks, ...clean(plan.addTasks)])].filter((t) => !plan.doneTasks.includes(t)).slice(-100),
+    chat: [...m.chat, ...(SECRET.test(userText + plan.reply) ? [] : [{ u: userText.slice(0, 500), g: plan.reply.slice(0, 500) }])].slice(-30)
   };
 }
 export function actionUrl(open) {
