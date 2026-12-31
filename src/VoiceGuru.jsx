@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
+import { cleanMeeting, isOwnPrompt } from './meetingLogic.js';
+
 const AIS = [
   ['Gemini', 'https://gemini.google.com'],
   ['ChatGPT', 'https://chatgpt.com'],
@@ -13,7 +15,7 @@ const field = { width: '100%', boxSizing: 'border-box', fontSize: 16, padding: 8
 const button = { fontSize: 16, padding: '10px 14px', marginTop: 8, marginRight: 8, borderRadius: 10 };
 
 function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || { topic: '', replies: {} }; }
+  try { return cleanMeeting(JSON.parse(localStorage.getItem(KEY))); }
   catch { return { topic: '', replies: {} }; }
 }
 
@@ -24,6 +26,9 @@ export default function VoiceGuru() {
   const [query, setQuery] = useState('');
 
   function save(next) {
+    if (isOwnPrompt(next.topic) || Object.values(next.replies).some(isOwnPrompt)) {
+      return setNote('यह ऐप का ही प्रश्न है। यहाँ AI का जवाब पेस्ट करें।');
+    }
     setData(next);
     try { localStorage.setItem(KEY, JSON.stringify(next)); }
     catch { setNote('फ़ोन में सेव नहीं हो सका।'); }
@@ -59,7 +64,7 @@ export default function VoiceGuru() {
 
   async function ask(url) {
     if (!data.topic) return say('पहले विषय बोलिए या लिखिए।');
-    const ok = await copy(summary() + '\n\nइस मीटिंग में अपनी राय हिंदी में दें: यह काम कैसे होगा? पहले की राय में क्या सुधार हो?');
+    const ok = await copy(summary() + '\n\nप्रोजेक्ट: AI गुरुजी ऐप (React + Capacitor, काम और समय ट्रैकर)।\n\nइस मीटिंग में अपनी राय हिंदी में दें: यह काम कैसे होगा? पहले की राय में क्या सुधार हो?');
     if (ok) window.open(url, '_blank');
   }
 
@@ -72,6 +77,8 @@ export default function VoiceGuru() {
         <button style={button} onClick={listen}>🎤 बोलिए</button>
         <button style={button} onClick={() => say(summary())}>🔊 सब राय सुनाओ</button>
         <button style={button} onClick={async () => {
+          if (!data.topic) return say('पहले विषय बोलिए या लिखिए।');
+          if (!Object.values(data.replies).some((reply) => reply.trim())) return say('पहले कम से कम एक AI की राय पेस्ट करें।');
           if (await copy(summary() + '\n\nइन रायों के आधार पर सॉफ़्टवेयर का काम चरण-दर-चरण शुरू करें।')) say('काम का सार कॉपी हो गया।');
         }}>▶ सॉफ़्टवेयर का सार</button>
         <p>{note}</p>
