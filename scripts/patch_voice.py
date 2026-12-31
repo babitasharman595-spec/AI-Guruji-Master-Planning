@@ -13,3 +13,6 @@ if "android.speech.RecognitionService" not in text:
         '    </queries>\n'
     )
     manifest.write_text(text.replace("</manifest>", addition + "</manifest>"), encoding="utf-8")
+
+import runpy
+runpy.run_path("scripts/patch_control.py")
